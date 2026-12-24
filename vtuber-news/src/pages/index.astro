@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleList from '../components/ArticleList.astro';
+import Rail from '../components/Rail.astro';
+import { published, date, imageUrl } from '../lib/news';
+import { colorClass } from '../lib/design';
+
+const { results: articles } = await published(Astro.locals);
+const categories = await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT * FROM categories ORDER BY id').all<{ name: string; slug: string }>();
+const [lead, ...others] = articles;
+const side = others.slice(0, 2);
+const discussed = articles.filter(article => article.comment_count).sort((a, b) => (b.comment_count ?? 0) - (a.comment_count ?? 0)).slice(0, 5);
+const pickups = categories.results.map(category => ({ ...category, articles: articles.filter(article => article.category_slug === category.slug).slice(0, 3) })).filter(category => category.articles.length);
+---
+<Base>
+  <div class="news-home-wide-layout">
+    <aside class="wide-info-rail wide-info-left" aria-label="話題の記事"><Rail title="コメントが多い記事" articles={discussed} /></aside>
+    <div class="news-home-center">
+      {lead ? <section class="portal-section news-focus-section">
+        <div class="section-head"><h1>今日の注目</h1><span>新着からピックアップ</span></div>
+        <div class="portal-focus-grid">
+          <a class:list={['portal-hero', colorClass(lead.category_slug)]} href={`/articles/${lead.slug}`}>
+            <span class="portal-hero-image">{lead.thumbnail_key ? <img src={imageUrl(lead.thumbnail_key)!} alt="" width="1280" height="720" /> : <span class:list={['image-placeholder', colorClass(lead.category_slug)]}>{lead.category_name.slice(0, 2)}</span>}</span>
+            <span class="portal-hero-copy"><span class:list={['category-label', colorClass(lead.category_slug)]}>{lead.category_name}</span><strong>{lead.title}</strong><span>{date(lead.published_at, false)}</span></span>
+          </a>
+          <div class="portal-focus-side"><ArticleList articles={side} side /></div>
+        </div>
+      </section> : <section class="portal-section"><div class="section-head"><h1>最新記事</h1></div><p class="news-empty">記事はまだありません。</p></section>}
+      {articles.length > 0 && <section id="latest" class="portal-section latest-section home-latest">
+        <div class="section-head"><h2>最新記事</h2><a href="/archive">すべて見る →</a></div>
+        <ArticleList articles={articles.slice(0, 9)} />
+      </section>}
+      {pickups.map(category => <section class:list={['portal-section', 'topic-section', colorClass(category.slug)]}>
+        <div class="section-head"><h2>{category.name}</h2><a href={`/category/${category.slug}`}>もっと見る →</a></div>
+        <ArticleList articles={category.articles} />
+      </section>)}
+    </div>
+    <aside class="wide-info-rail wide-info-right" aria-label="新着記事"><Rail title="新着記事" articles={articles.slice(0, 8)} /></aside>
+  </div>
+</Base>

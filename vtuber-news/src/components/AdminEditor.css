@@ -1,0 +1,26 @@
+.editor-preview h1 {
+  font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.02em;
+}
+.section-editor > .muted { margin-top: -.5rem; }
+.article-section-editor { margin-top: 1.25rem; padding: 1rem; border: 1px solid #dbe3e8; background: #fbfdfd; }
+.section-editor-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding-bottom: .75rem; border-bottom: 1px solid #dbe3e8; }
+.section-editor-head div { display: flex; flex-wrap: wrap; gap: .35rem; }
+.section-image-row { display: grid; grid-template-columns: 132px 1fr; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #dbe3e8; }
+.section-image-row > img { width: 132px; aspect-ratio: 4 / 3; object-fit: contain; border: 1px solid #dbe3e8; }
+.section-image-row label { margin: 0 0 .55rem; }
+.section-image-row label select { width: 100%; margin-top: .3rem; padding: .55rem; border: 1px solid #bfcbd1; background: #fff; }
+.section-image-row > div > div { display: flex; flex-wrap: wrap; gap: .35rem; }
+@media (max-width: 700px) { .section-editor-head { align-items: flex-start; flex-direction: column; } .section-image-row { grid-template-columns: 1fr; } .section-image-row > img { width: 100%; max-width: 260px; } }
+.paste-zone { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding: .75rem; border: 1px dashed #8ba1a8; background: #fff; cursor: pointer; }
+.paste-zone:focus { outline: 2px solid #087e8b; outline-offset: 2px; }
+.paste-zone label { margin: 0; }
+.paste-zone span { color: #6b7682; font-size: .78rem; }
+.crop-error { margin: .5rem 0 0; color: #b42318; font-size: .8rem; }
+.original-preview { display: grid; place-items: center; min-height: 180px; max-height: 400px; padding: 1rem; background: #f4f8fa; }
+.original-preview img { display: block; max-width: 100%; max-height: 368px; width: auto; height: auto; object-fit: contain; }
+.image-dimensions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.image-dimensions input { width: 100%; }
+.editor-preview .preview-section figure img { max-width: 100%; height: auto; }
+@media (max-width: 700px) { .image-dimensions { grid-template-columns: 1fr; } }

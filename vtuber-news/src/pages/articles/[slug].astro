@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import Comments from '../../components/Comments.astro';
+import { published, date, imageUrl, markdown, type Article } from '../../lib/news';
+import { readSections } from '../../lib/sections';
+import Rail from '../../components/Rail.astro';
+import { colorClass } from '../../lib/design';
+
+const article = await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT a.*,c.name category_name,c.slug category_slug FROM articles a JOIN categories c ON c.id=a.category_id WHERE a.slug=? AND a.status='published'").bind(Astro.params.slug).first<Article>();
+if (!article) return new Response('記事が見つかりません。', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': 'noindex' } });
+const sources = await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT * FROM sources WHERE article_id=? ORDER BY sort_order,id').bind(article.id).all<{ label: string; url: string; source_type: string }>();
+const sections = await readSections(Astro.locals.runtime.env.NEWS_DB, article.id);
+const related = (await published(Astro.locals, 'AND a.category_id=? AND a.id!=?', [article.category_id, article.id])).results.slice(0, 3);
+const latest = (await published(Astro.locals, 'AND a.id!=?', [article.id])).results.slice(0, 4);
+const image = imageUrl(article.thumbnail_key);
+const articleUrl = new URL(Astro.url.pathname, Astro.site).href;
+const renderedContent = markdown(article.content);
+const legacyHeadings = [...renderedContent.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((heading, index) => ({ id: `section-${index + 1}`, text: heading[1].replace(/<[^>]+>/g, '') }));
+let headingIndex = 0;
+const legacyContent = renderedContent.replace(/<h2([^>]*)>/g, (_, attributes) => `<h2${attributes} id="${legacyHeadings[headingIndex++].id}">`);
+const publisher = { '@type': 'Organization', name: 'VTuberトピックス', url: 'https://news.vtooldock.com/about' };
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: article.title, description: article.summary, datePublished: article.published_at ?? article.created_at, dateModified: article.updated_at, image: image ? [new URL(image, Astro.site).href] : undefined, author: article.author_name ? { '@type': 'Person', name: article.author_name } : publisher, publisher, mainEntityOfPage: articleUrl },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'ホーム', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: article.category_name, item: new URL(`/category/${article.category_slug}`, Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: article.title, item: articleUrl },
+  ] },
+];
+const commentCount = await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT COUNT(*) count FROM comments WHERE article_id=? AND status='published'").bind(article.id).first<{ count: number }>();
+---
+
+<Base title={`${article.title} | VTuberトピックス`} description={article.summary} image={image ? new URL(image, Astro.site).href : undefined} type="article" publishedAt={article.published_at ?? article.created_at} modifiedAt={article.updated_at}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+  <div class="news-home-wide-layout article-detail-wide-layout">
+    <aside class="wide-info-rail wide-info-left" aria-label="同じカテゴリの記事"><Rail title="同じカテゴリ" articles={related} /></aside>
+    <div class="news-home-center"><div class="news-columns">
+      <article class:list={['article-detail', 'news-main', colorClass(article.category_slug)]}>
+        <nav class="breadcrumbs" aria-label="パンくずリスト"><a href="/">ホーム</a> / <a href={`/category/${article.category_slug}`}>{article.category_name}</a> / <span>{article.title}</span></nav>
+        <div class="meta"><a class:list={['pill', colorClass(article.category_slug)]} href={`/category/${article.category_slug}`}>{article.category_name}</a></div>
+        <h1>{article.title}</h1>
+        <p class="news-summary">{article.summary}</p>
+        {image && <figure class="article-cover"><img src={image} alt="" /></figure>}
+        <section class="article-end">
+          {sections.length ? sections.map((section, index) => <section class="prose" id={`section-${index + 1}`}>{section.title && section.title !== '本文' && <h2>{section.title}</h2>}<div set:html={markdown(section.content)}></div>{section.images.map(image => <figure class={`image-size--${image.image_size}`} style={image.image_width ? `max-width:min(100%,${image.image_width}px)` : undefined}><img src={imageUrl(image.image_key) ?? ''} alt={image.alt} loading="lazy" style={image.image_height ? `max-height:${image.image_height}px` : undefined} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}</section>) : <div class="prose" set:html={legacyContent}></div>}
+        </section>
+        {sources.results.length > 0 && <section class="news-sources"><h2>出典</h2><ul>{sources.results.map(source => <li><a href={source.url} target="_blank" rel="noreferrer noopener">{source.label}（{source.source_type}） ↗</a></li>)}</ul></section>}
+        <div class="byline"><span>文：{article.author_name || 'VTuberトピックス編集部'}</span><time>公開 {date(article.published_at, false)}</time><time>更新 {date(article.updated_at, false)}</time><p class="article-correction-note">内容の誤りに気づいたときは、<a href="/contact">お問い合わせ</a>からお知らせください。</p></div>
+        <div class="article-share"><a class="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(articleUrl)}`} target="_blank" rel="noreferrer noopener">Xで共有</a><button type="button" data-copy-url={articleUrl}>URLをコピー</button></div>
+        <Comments articleId={article.id} count={commentCount?.count ?? 0} siteKey={Astro.locals.runtime.env.PUBLIC_TURNSTILE_SITE_KEY} />
+      </article>
+    </div>
+    <section class="portal-section latest-section"><div class="section-head"><h2>次に読む</h2></div><ArticleList articles={latest} /></section>
+    </div>
+    <aside class="wide-info-rail wide-info-right" aria-label="新着記事"><Rail title="新着記事" articles={latest} /></aside>
+  </div>
+  <script>document.querySelectorAll('[data-copy-url]').forEach((button) => button.addEventListener('click', async () => { await navigator.clipboard.writeText(button.getAttribute('data-copy-url') || location.href); button.textContent = 'コピーしました'; window.setTimeout(() => { button.textContent = 'URLをコピー'; }, 1800); }));</script>
+</Base>

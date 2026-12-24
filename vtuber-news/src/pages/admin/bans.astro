@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import { date } from '../../lib/news';
+const page=Math.max(1,Math.min(100000,Math.floor(Number(Astro.url.searchParams.get('page'))||1)));
+const {results}=await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT * FROM banned_visitors ORDER BY updated_at DESC,id DESC LIMIT 51 OFFSET ?').bind((page-1)*50).all<any>();
+const now=new Date().toISOString();
+---
+<Base title="BAN管理 | VTuberトピックス"><section class="admin-head"><h1>BAN管理</h1><a href="/admin/comments">コメント管理へ</a></section><p>一般コメントとお問い合わせが対象です。IPハッシュは接続環境の識別子であり、同じ回線を利用する他の人にも制限が及ぶ場合があります。</p>{results.slice(0,50).map(ban=><section class="editor-form"><h2>{ban.status==='lifted'?'解除済み':ban.expires_at && ban.expires_at<=now?'期限切れ':'BAN中'}</h2><p style="overflow-wrap:anywhere">ip_hash: {ban.ip_hash}</p><p>理由：{ban.reason||'未入力'}<br/>開始：{date(ban.banned_at)}<br/>期限：{ban.expires_at?date(ban.expires_at):'無期限'}<br/>status: {ban.status}</p><form method="post" action={`/api/admin/bans/${ban.id}`}><label>理由<input name="reason" maxlength="500" value={ban.reason}/></label><label>期限（UTC・空欄は無期限）<input name="expires_at" type="datetime-local" value={ban.expires_at?.slice(0,16)??''}/></label><button name="action" value="update">理由・期限を保存</button> <button name="action" value="lift" disabled={ban.status==='lifted'}>BAN解除</button></form></section>)}{results.length===0 && <p>BANはありません。</p>}<nav>{page>1 && <a href={`?page=${page-1}`}>前のページ</a>}{results.length>50 && <a href={`?page=${page+1}`}>次のページ</a>}</nav></Base>

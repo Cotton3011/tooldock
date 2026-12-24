@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync, readdirSync } from 'node:fs';
+import { build } from 'esbuild';
+process.on('uncaughtException',error=>{console.error(error.message);process.exit(1);});
+const load=async path=>{const result=await build({entryPoints:[path],bundle:true,write:false,platform:'node',format:'esm',banner:{js:'import { createRequire } from "node:module"; const require=createRequire(process.cwd()+"/package.json");'}});return import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));};
+const {notificationSummary}=await load('src/lib/admin-notifications.ts');
+const writers=await load('src/pages/api/admin/writers/[id].ts');
+const reviews=await load('src/pages/api/admin/reviews/[id].ts');
+const sqlite=new DatabaseSync(':memory:');
+for(const name of readdirSync('migrations').filter(name=>name.endsWith('.sql')).sort()) sqlite.exec(readFileSync(`migrations/${name}`,'utf8'));
+const database={prepare(sql){let args=[];return {bind(...values){args=values;return this;},async first(){return sqlite.prepare(sql).get(...args)??null;},async all(){return {results:sqlite.prepare(sql).all(...args)};},async run(){return {meta:sqlite.prepare(sql).run(...args)};}};}};
+assert.deepEqual(await notificationSummary(database),{writerApplications:0,articleReviews:0,total:0});
+const insertWriter=sqlite.prepare("INSERT INTO writers(google_sub,email,author_name,status,created_at,updated_at) VALUES(?,?,?,?,'2026-01-01','2026-01-01')");
+for(const [i,status] of ['pending','pending','approved','rejected','revoked'].entries()) insertWriter.run(`test-${i}`,`test${i}@example.invalid`,'検証',status);
+const insertArticle=sqlite.prepare("INSERT INTO articles(title,slug,summary,content,thumbnail_key,category_id,status,author_type,author_id,review_status) VALUES('検証',?,'概要','<p>本文の検証</p>','test.png',1,'draft',?,3,?)");
+for(const [i,status] of ['pending_review','pending_review','pending_review','draft','rejected','published'].entries()) insertArticle.run(`article-${i}`,'writer',status);
+insertArticle.run('admin-article','admin','pending_review');
+assert.deepEqual(await notificationSummary(database),{writerApplications:2,articleReviews:3,total:5});
+const locals={runtime:{env:{NEWS_DB:database}}};
+const context=(path,id,value)=>({locals,params:{id:String(id)},request:new Request(`https://news.vtooldock.com${path}/${id}`,{method:'POST',headers:{origin:'https://news.vtooldock.com','cf-access-authenticated-user-email':'admin@example.invalid'},body:new URLSearchParams(value)})});
+assert.equal((await writers.POST(context('/api/admin/writers',1,{status:'approved'}))).status,303);
+assert.deepEqual(await notificationSummary(database),{writerApplications:1,articleReviews:3,total:4});
+assert.equal((await writers.POST(context('/api/admin/writers',2,{status:'rejected'}))).status,303);
+for(const [id,action,count] of [[1,'publish',2],[2,'draft',1],[3,'rejected',0]]) {
+  assert.equal((await reviews.POST(context('/api/admin/reviews',id,{action}))).status,303);
+  assert.equal((await notificationSummary(database)).articleReviews,count);
+}
+assert.deepEqual(await notificationSummary(database),{writerApplications:0,articleReviews:0,total:0});
+console.log('PASS: 0件・pending writer 2件/記事3件・承認/却下/差し戻しで減少・admin記事/下書き/公開済み/権限解除を除外');

@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { build } from 'esbuild';
+
+const load = async path => {
+  const result = await build({entryPoints:[path],bundle:true,write:false,platform:'node',format:'esm'});
+  return import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
+};
+const api = await load('src/pages/api/contact.ts');
+const admin = await load('src/pages/api/admin/contacts/[id].ts');
+const list = await load('src/pages/api/admin/contacts/index.ts');
+const { validateContact } = await load('src/lib/contacts.ts');
+const sqlite = new DatabaseSync(':memory:');
+sqlite.exec(readFileSync('migrations/0006_contacts.sql','utf8'));
+sqlite.exec(readFileSync('migrations/0007_banned_visitors.sql','utf8'));
+sqlite.exec('CREATE TABLE comment_ng_words(word TEXT, match_type TEXT, enabled INTEGER)');
+const database = {prepare(sql) {
+  let args=[];
+  return {bind(...values){args=values;return this;},async first(){return sqlite.prepare(sql).get(...args)??null;},async all(){return {results:sqlite.prepare(sql).all(...args)};},async run(){return {meta:sqlite.prepare(sql).run(...args)};}};
+}};
+const locals={runtime:{env:{NEWS_DB:database,CONTACT_IP_SALT:'test-contact-secret',COMMENT_ID_SALT:'test-comment-secret',TURNSTILE_SECRET_KEY:'test-turnstile-secret'}}};
+let verify=true;
+globalThis.fetch=async()=>new Response(JSON.stringify({success:verify,hostname:'news.vtooldock.com'}),{status:200});
+const base={category:'その他',subject:'お問い合わせテスト',message:'これは問い合わせの検証用本文です。',name:'テスト',email:'test@example.com','cf-turnstile-response':'test-token'};
+let ip=1;
+const send=(value={},currentIp=`192.0.2.${ip++}`)=>api.POST({locals,request:new Request('https://news.vtooldock.com/api/contact',{method:'POST',headers:{origin:'https://news.vtooldock.com','cf-connecting-ip':currentIp,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({...base,...value})})});
+assert.equal((await send()).status,303);
+assert.equal((await send({name:''})).status,303);
+assert.equal((await send({email:''})).status,303);
+assert.equal((await send({subject:''})).status,400);
+assert.equal((await send({message:'          '})).status,400);
+verify=false; const before=sqlite.prepare('SELECT COUNT(*) count FROM contact_messages').get().count;
+assert.equal((await send()).status,400);
+assert.equal(sqlite.prepare('SELECT COUNT(*) count FROM contact_messages').get().count,before); verify=true;
+assert.equal((await send({subject:'a'.repeat(100),message:'a'.repeat(3000),name:'a'.repeat(50)})).status,303);
+for (const fields of [{subject:'a'.repeat(101)},{message:'a'.repeat(3001)},{name:'a'.repeat(51)},{email:'a'.repeat(255)},{message:'<script>alert(1)</script>'},{message:'javascript:alert(1)'}]) assert.equal((await send(fields)).status,400);
+assert.ok(validateContact({...base,email:'a'.repeat(242)+'@example.com'}).fields);
+assert.equal((await send({},'198.51.100.1')).status,303);
+assert.equal((await send({subject:'別の件名'},'198.51.100.1')).status,429);
+const row=sqlite.prepare('SELECT * FROM contact_messages ORDER BY id DESC LIMIT 1').get();
+sqlite.prepare("UPDATE contact_messages SET created_at=?,status='deleted' WHERE id=?").run(new Date(Date.now()-60000).toISOString(),row.id);
+assert.equal((await send({},'198.51.100.1')).status,429);
+const insert=sqlite.prepare("INSERT INTO contact_messages(category,subject,message,ip_hash,status,created_at,updated_at) VALUES('その他',?, '検証本文です。十分な文字数があります。',?,'unread',?,?)");
+for(let i=0;i<2;i++) insert.run(`連投${i}`,row.ip_hash,new Date(Date.now()-90000).toISOString(),new Date().toISOString());
+assert.equal((await send({subject:'10分制限'},'198.51.100.1')).status,429);
+sqlite.prepare('UPDATE contact_messages SET created_at=? WHERE ip_hash=?').run(new Date(Date.now()-3600000).toISOString(),row.ip_hash);
+for(let i=0;i<7;i++) insert.run(`日制限${i}`,row.ip_hash,new Date(Date.now()-3600000).toISOString(),new Date().toISOString());
+assert.equal((await send({subject:'24時間制限'},'198.51.100.1')).status,429);
+sqlite.exec("INSERT INTO comment_ng_words VALUES('NG検証','partial',1)");
+assert.equal((await send({message:'これはNG検証を含む問い合わせです。'})).status,400);
+assert.equal((await list.GET({locals})).status,200);
+assert.equal((await admin.GET({locals,params:{id:'1'}})).status,200);
+for(const status of ['read','resolved','deleted','unread']) {
+  const response=await admin.POST({locals,params:{id:'1'},request:new Request('https://news.vtooldock.com/api/admin/contacts/1',{method:'POST',headers:{origin:'https://news.vtooldock.com'},body:new URLSearchParams({status})})});
+  assert.equal(response.status,303);
+  assert.equal(sqlite.prepare('SELECT status FROM contact_messages WHERE id=1').get().status,status);
+}
+assert.ok(sqlite.prepare('SELECT ip_hash FROM contact_messages').all().every(row=>/^[a-f0-9]{64}$/.test(row.ip_hash)));
+console.log('PASS: 正常・任意入力省略・必須/空白・Turnstile失敗時保存なし・上限・XSS/不正URL・30秒/10分/24時間制限・削除後重複・NGワード・管理一覧/詳細・既読/対応済み/削除/復元・IPハッシュ');

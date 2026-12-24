@@ -1,0 +1,12 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AdminEditor from '../../../components/AdminEditor';
+import { readSections } from '../../../lib/sections';
+const database = Astro.locals.runtime.env.NEWS_DB;
+const article = await database.prepare("SELECT * FROM articles WHERE id=? AND author_type='writer' AND author_id=?").bind(Astro.params.id, Astro.locals.writerIdentity!.writer_id).first<any>();
+if (!article) return new Response('記事が見つかりません。', {status:404});
+const { results: categories } = await database.prepare('SELECT id,name FROM categories ORDER BY id').all<{id:number;name:string}>();
+const sections = await readSections(database, article.id);
+const { results: sources } = await database.prepare('SELECT * FROM sources WHERE article_id=? ORDER BY sort_order').bind(article.id).all();
+---
+<Base title="記事編集 | 投稿者画面"><a href="/writer">一覧へ戻る</a>{['draft','rejected'].includes(article.review_status) ? <AdminEditor client:load writer id={String(article.id)} categories={categories} initialArticle={{...article, sections, sources}} /> : <><h1>{article.title}</h1><p>状態：{article.review_status}（編集できません）</p></>}</Base>

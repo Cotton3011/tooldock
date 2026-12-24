@@ -1,0 +1,30 @@
+/* watagee.css への追加分（VTuberトピックス固有） */
+body.news .cat-other{--cc:var(--nd-other)}
+body.news .wordmark{font-weight:900;font-size:22px;text-decoration:none;color:var(--nd-ink)}
+body.news .wordmark strong{color:var(--nd-sns)}
+body.news .home-category-nav a{box-shadow:4px 4px 0 var(--cc)}
+body.news .home-category-nav a::before{content:attr(data-g);background:var(--cc)}
+body.news .image-placeholder{display:grid;place-items:center;aspect-ratio:16/9;width:100%;background:var(--cc);color:var(--nd-ink);font-weight:900;font-size:28px}
+body.news .news-summary{margin:14px 0;padding:12px 16px;border:2px solid var(--nd-ink);border-left:8px solid var(--cc)}
+body.news .news-empty{color:#5b5b70}
+body.news .news-sources{margin:28px 0;padding:14px 18px;border:2px solid var(--nd-ink)}
+body.news .news-sources h2{margin:0 0 6px;font-size:16px}
+body.news .news-sources a{overflow-wrap:anywhere}
+body.news .legal{max-width:760px;margin:auto;line-height:1.9}
+body.news .legal input,body.news .legal textarea,body.news .legal select,body.news #comment-form input:not([type=hidden]),body.news #comment-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:2px solid var(--nd-ink);font:inherit}
+body.news .legal label,body.news #comment-form label{display:block;margin:12px 0;font-weight:800}
+body.news .legal button,body.news #comment-form>button,body.news .article-share button{padding:9px 18px;border:2px solid var(--nd-ink);background:var(--nd-anime);color:var(--nd-ink);font-weight:900;cursor:pointer}
+body.news .comments{margin-top:40px}
+body.news .comment{padding:14px 0;border-bottom:1px solid #d7d9e3}
+body.news .comment-highlight{background:#fff4c8}
+body.news .comment-heading{display:flex;flex-wrap:wrap;gap:10px;font-size:13px}
+body.news .comment-body{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+body.news .comment-actions{display:flex;gap:12px}
+body.news .comment-actions button,body.news #comments-more{border:0;background:none;text-decoration:underline;cursor:pointer}
+body.news .muted{color:#5b5b70;font-size:13px}
+body.news footer a{color:var(--nd-ink)}
+@media(max-width:760px){
+body.news .news-focus-section .portal-focus-grid{display:grid!important;grid-template-columns:1fr;gap:14px}
+body.news .news-focus-section .portal-hero{display:block;min-height:0;margin:0}
+body.news .news-focus-section .portal-focus-side{display:grid!important;gap:14px}
+}

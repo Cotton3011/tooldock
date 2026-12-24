@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';
+const user = Astro.locals.writerIdentity;
+if (user?.status === 'approved') return Astro.redirect('/writer');
+---
+<Base title="投稿者申請 | VTuberトピックス"><section class="writer-guide"><span class="eyebrow">Writer</span><h1>VTuberトピックスに記事を投稿する</h1><p>Googleアカウントで投稿者登録を申請できます。編集部が登録を承認すると記事を作成できます。記事の公開にも編集部の審査が必要です。</p>{!user ? <a class="button" href="/api/writer/auth/login">Googleでログイン</a> : user.writer_id ? <p role="status">{user.status === 'pending' ? '投稿者登録を審査中です' : '現在、投稿者として利用できません'}</p> : <form method="post" action="/api/writer/apply"><label>著者名（公開されます）<input name="author_name" required maxlength="60" autocomplete="nickname" /></label><p class="muted">Googleの認証済みメールとアカウントIDを申請の確認に利用します。メールは公開されません。</p><button type="submit">投稿者登録を申請する</button></form>}{user && <form method="post" action="/api/writer/auth/logout"><button>ログアウト</button></form>}</section></Base>

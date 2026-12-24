@@ -1,0 +1,4 @@
+---
+import Base from '../../layouts/Base.astro'; import ArticleList from '../../components/ArticleList.astro'; import { published } from '../../lib/news'; const category = await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT * FROM categories WHERE slug=?').bind(Astro.params.slug).first<{id:number;name:string}>(); if (!category) return Astro.redirect('/archive'); const {results} = await published(Astro.locals, 'AND a.category_id=?', [category.id]);
+---
+<Base title={`${category.name} | VTuberトピックス`}><section class="portal-section latest-section"><div class="section-head"><h1>{category.name}</h1></div><ArticleList articles={results} /></section></Base>

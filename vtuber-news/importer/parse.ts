@@ -1,0 +1,75 @@
+// Museが書いた原稿（<VTNEWS_ARTICLE>）を解析する。Watageeの取り込みと混ざらないようタグ名を分けている。
+export const categorySlugs: Record<string, string> = {
+  '話題': 'topic', '賛否両論': 'debate', '騒動': 'incident', '活動休止・卒業': 'hiatus-graduation', '発表': 'announcement', 'その他': 'other',
+};
+
+export type ParsedArticle = { title: string; summary: string; categorySlug: string; tags: string[]; html: string; sources: string[] };
+
+const xPost = /^https:\/\/(?:www\.)?(?:x|twitter)\.com\/[A-Za-z0-9_]+\/status\/\d+(?:\?[^\s]*)?$/;
+const httpsUrl = /^https:\/\/[^\s<>"']+$/;
+
+const escapeHtml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const inline = (value: string) => escapeHtml(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+// 記事ページと管理画面のエディタが扱えるHTMLだけを出力する。画像は権利確認のため取り込まない。
+export function toHtml(markdown: string) {
+  const output: string[] = [];
+  let paragraph: string[] = [];
+  let list: string[] = [];
+  const flush = () => {
+    if (paragraph.length) output.push(`<p>${paragraph.join('<br>')}</p>`);
+    if (list.length) output.push(`<ul>${list.map(item => `<li>${item}</li>`).join('')}</ul>`);
+    paragraph = []; list = [];
+  };
+  for (const raw of markdown.split('\n')) {
+    const line = raw.trim();
+    const heading = line.match(/^(#{2,3})\s+(.*)$/);
+    if (!line || /^!\[/.test(line)) flush();
+    else if (xPost.test(line)) { flush(); output.push(`<blockquote class="twitter-tweet"><a href="${escapeHtml(line)}">元のポストをXで見る</a></blockquote>`); }
+    else if (heading) { flush(); output.push(`<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`); }
+    else if (/^[-*]\s+/.test(line)) { if (paragraph.length) flush(); list.push(inline(line.replace(/^[-*]\s+/, ''))); }
+    else if (httpsUrl.test(line)) { flush(); output.push(`<p><a href="${escapeHtml(line)}">${escapeHtml(line)}</a></p>`); }
+    else { if (list.length) flush(); paragraph.push(inline(line)); }
+  }
+  flush();
+  return output.join('');
+}
+
+export function parseArticle(document: string): ParsedArticle {
+  // Google Docsの書き出しで付くBOMと、記号の前のバックスラッシュを取り除く
+  const text = document.replace(/^﻿/, '').replace(/\r\n?/g, '\n').replace(/^([ \t]*)\\(?=[<#*-])/gm, '$1');
+  const start = text.indexOf('<VTNEWS_ARTICLE>');
+  if (start < 0) throw new Error('開始タグ <VTNEWS_ARTICLE> がありません。');
+  const inner = text.slice(start + '<VTNEWS_ARTICLE>'.length).split('</VTNEWS_ARTICLE>')[0];
+  const [head, ...rest] = inner.split(/^[ \t]*BODY_MARKDOWN[ \t]*[:：][ \t]*$/m);
+  if (!rest.length) throw new Error('BODY_MARKDOWN: の行がありません。');
+  const [body, ...sourcePart] = rest.join('\n').split(/^[ \t]*(?:#{1,6}[ \t]*)?出典[ \t]*[:：]?[ \t]*$/m);
+
+  const field = (name: string) => head.match(new RegExp(`^[ \\t]*${name}[ \\t]*[:：](.*)$`, 'm'))?.[1].trim() ?? '';
+  const title = field('TITLE');
+  const summary = field('SUMMARY');
+  const category = field('CATEGORY');
+  if (!title || title.length > 80) throw new Error('TITLEがないか、80文字を超えています。');
+  if (!summary || summary.length > 300) throw new Error('SUMMARYがないか、300文字を超えています。');
+  if (!Object.hasOwn(categorySlugs, category)) throw new Error(`CATEGORYが不正です: ${category || '（空）'}`);
+  if (!body.trim()) throw new Error('本文がありません。');
+
+  const sources = [...new Set(sourcePart.join('\n').match(/https:\/\/[^\s<>"'）)」\]]+/g) ?? [])];
+  if (!sources.length) throw new Error('出典URLがありません。');
+
+  const tags = [...new Set(field('TAGS').split(/[,、]/).map(tag => tag.trim()).filter(tag => tag && tag.length <= 40))].slice(0, 10);
+  return { title, summary, categorySlug: categorySlugs[category], tags, html: toHtml(body), sources };
+}
+
+// 同じ話題の二重投稿を避けるための、タイトルの2文字組の一致率（0〜1）。
+export function titleSimilarity(a: string, b: string) {
+  const grams = (value: string) => {
+    const clean = value.toLocaleLowerCase('ja-JP').replace(/[\s\p{P}\p{S}]/gu, '');
+    return new Set(Array.from({ length: Math.max(clean.length - 1, 0) }, (_, index) => clean.slice(index, index + 2)));
+  };
+  const left = grams(a), right = grams(b);
+  if (!left.size || !right.size) return 0;
+  let shared = 0;
+  for (const gram of left) if (right.has(gram)) shared++;
+  return (2 * shared) / (left.size + right.size);
+}

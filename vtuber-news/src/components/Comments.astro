@@ -1,0 +1,101 @@
+---
+const { articleId, count, siteKey } = Astro.props as { articleId: number; count: number; siteKey?: string };
+---
+<section class="comments" id="comments" data-article-id={articleId}>
+  <div class="section-head"><h2>コメント <span id="comment-count">{count}</span>件</h2></div>
+  <p class="muted">投稿者IDは一定期間・接続環境をもとに生成される匿名IDです。同一人物であることを保証するものではありません。</p>
+  <div id="comment-list" aria-live="polite"></div>
+  <button type="button" id="comments-more" hidden>さらに読み込む</button>
+  <form id="comment-form">
+    <h3>コメントを投稿</h3>
+    <label>名前（任意）<input name="display_name" maxlength="40" autocomplete="nickname" placeholder="名無しさん" /></label>
+    <label>本文<textarea name="content" required maxlength="1000" rows="6" placeholder="本文を入力してください"></textarea></label>
+    <input type="hidden" name="reply_to_response_number" />
+    <p id="reply-label" class="muted"></p>
+    {siteKey ? <div class="cf-turnstile" data-sitekey={siteKey}></div> : <p class="message">Turnstileの設定後に投稿できます。</p>}
+    <button type="submit" disabled={!siteKey}>投稿する</button>
+    <p id="comment-message" role="status"></p>
+  </form>
+</section>
+{siteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>
+  // @ts-nocheck
+  type Comment = { id: number; response_number: number; display_name: string; content: string; public_user_id: string; reply_to_comment_id: number | null; created_at: string; badge: string | null };
+  const root = document.querySelector<HTMLElement>('.comments')!;
+  const list = document.querySelector<HTMLElement>('#comment-list')!;
+  const form = document.querySelector<HTMLFormElement>('#comment-form')!;
+  const more = document.querySelector<HTMLButtonElement>('#comments-more')!;
+  const message = document.querySelector<HTMLElement>('#comment-message')!;
+  let after = 0;
+  let hasMore = true;
+  const comments = new Map<number, Comment>();
+  const articleId = Number(root.dataset.articleId);
+  const getBrowserId = () => {
+    let id = localStorage.getItem('news_comment_browser_id');
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem('news_comment_browser_id', id); }
+    return id;
+  };
+  function jump(number: number) {
+    const target = document.getElementById(`comment-${number}`);
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.classList.add('comment-highlight');
+    window.setTimeout(() => target.classList.remove('comment-highlight'), 2200);
+  }
+  async function jumpAfterLoading(number: number) {
+    while (!document.getElementById(`comment-${number}`) && hasMore) await load();
+    jump(number);
+  }
+  function render(comment: Comment) {
+    const item = document.createElement('article');
+    item.className = 'comment';
+    item.id = `comment-${comment.response_number}`;
+    const heading = document.createElement('div'); heading.className = 'comment-heading';
+    const number = document.createElement('strong'); number.textContent = String(comment.response_number); heading.append(number);
+    const name = document.createElement('span'); name.textContent = `名前：${comment.display_name}`; heading.append(name);
+    if (comment.badge) { const badge = document.createElement('b'); badge.className = 'comment-badge'; badge.textContent = comment.badge; heading.append(badge); }
+    const time = document.createElement('time'); time.dateTime = comment.created_at; time.textContent = new Date(comment.created_at).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }); heading.append(time);
+    const id = document.createElement('span'); id.textContent = `ID:${comment.public_user_id}`; heading.append(id);
+    const body = document.createElement('div'); body.className = 'comment-body';
+    const pattern = />>(\d+)/g; let start = 0; let match: RegExpExecArray | null;
+    while ((match = pattern.exec(comment.content))) {
+      body.append(document.createTextNode(comment.content.slice(start, match.index)));
+      const targetNumber = Number(match[1]);
+      const link = document.createElement('a'); link.href = `#comment-${targetNumber}`; link.textContent = match[0];
+      link.addEventListener('click', event => { event.preventDefault(); void jumpAfterLoading(targetNumber); });
+      link.addEventListener('mouseenter', () => { const target = comments.get(targetNumber); if (target) link.title = target.content.slice(0, 120); });
+      body.append(link); start = pattern.lastIndex;
+    }
+    body.append(document.createTextNode(comment.content.slice(start)));
+    const actions = document.createElement('div'); actions.className = 'comment-actions';
+    const reply = document.createElement('button'); reply.type = 'button'; reply.textContent = '返信';
+    reply.addEventListener('click', () => { const textarea = form.elements.namedItem('content') as HTMLTextAreaElement; textarea.value += `${textarea.value && !textarea.value.endsWith('\n') ? '\n' : ''}>>${comment.response_number}\n`; (form.elements.namedItem('reply_to_response_number') as HTMLInputElement).value = String(comment.response_number); document.querySelector<HTMLElement>('#reply-label')!.textContent = `>>${comment.response_number} に返信`; textarea.focus(); });
+    actions.append(reply);
+    if (!comment.badge) { const report = document.createElement('button'); report.type = 'button'; report.textContent = '通報'; report.addEventListener('click', async () => { const reason = prompt('通報理由を入力してください：誹謗中傷 / 個人情報 / スパム / なりすまし / その他'); if (!reason) return; const response = await fetch('/api/comments/reports', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ comment_id: comment.id, reason, browser_id: getBrowserId() }) }); const result = await response.json(); alert(response.ok ? '通報を受け付けました。' : result.error); }); actions.append(report); }
+    item.append(heading, body, actions); list.append(item);
+  }
+  async function load() {
+    const response = await fetch(`/api/comments?article_id=${articleId}&after=${after}`);
+    if (!response.ok) return;
+    const result = await response.json() as { comments: Comment[]; count: number; hasMore: boolean };
+    for (const comment of result.comments) { if (!comments.has(comment.response_number)) { comments.set(comment.response_number, comment); render(comment); } after = Math.max(after, comment.response_number); }
+    hasMore = result.hasMore; more.hidden = !hasMore;
+    document.querySelector<HTMLElement>('#comment-count')!.textContent = String(result.count);
+    if (!comments.size) list.textContent = 'まだコメントはありません。';
+    else if (list.textContent === 'まだコメントはありません。') list.textContent = '';
+  }
+  more.addEventListener('click', () => void load());
+  form.addEventListener('submit', async event => {
+    event.preventDefault(); message.textContent = '';
+    const token = (form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]'))?.value;
+    const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!; submit.disabled = true;
+    try {
+      const response = await fetch('/api/comments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ article_id: articleId, display_name: (form.elements.namedItem('display_name') as HTMLInputElement).value, content: (form.elements.namedItem('content') as HTMLTextAreaElement).value, reply_to_response_number: (form.elements.namedItem('reply_to_response_number') as HTMLInputElement).value || null, browser_id: getBrowserId(), turnstile_token: token }) });
+      const result = await response.json(); message.textContent = response.ok ? '投稿しました。' : result.error;
+      if (response.ok) { form.reset(); document.querySelector<HTMLElement>('#reply-label')!.textContent = ''; list.textContent = ''; comments.clear(); after = 0; await load(); await jumpAfterLoading(result.response_number); }
+      (window as any).turnstile?.reset();
+    } catch { message.textContent = '通信に失敗しました。'; }
+    finally { submit.disabled = false; }
+  });
+  void load().then(() => { const number = Number(/^#comment-(\d+)$/.exec(location.hash)?.[1]); if (number) void jumpAfterLoading(number); });
+</script>

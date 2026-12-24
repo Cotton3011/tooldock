@@ -1,0 +1,44 @@
+{
+  "name": "vtuber-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "wrangler pages dev dist --config wrangler.toml",
+    "db:migrate:local": "wrangler d1 migrations apply vtuber-ledger --local --config wrangler.toml",
+    "db:migrate:remote": "wrangler d1 migrations apply vtuber-ledger --remote --config wrangler.toml"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.6.0",
+    "@astrojs/react": "^4.4.0",
+    "@astrojs/sitemap": "^3.4.1",
+    "@tiptap/extension-color": "^3.31.3",
+    "@tiptap/extension-image": "^3.31.3",
+    "@tiptap/extension-link": "^3.31.3",
+    "@tiptap/extension-placeholder": "^3.31.3",
+    "@tiptap/extension-text-style": "^3.31.3",
+    "@tiptap/extension-underline": "^3.31.3",
+    "@tiptap/react": "^3.31.3",
+    "@tiptap/starter-kit": "^3.31.3",
+    "astro": "^5.16.0",
+    "jose": "^6.2.12",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-easy-crop": "^6.2.3",
+    "sanitize-html": "^2.17.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260905.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/sanitize-html": "^2.16.1",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.129.0"
+  },
+  "type": "module",
+  "overrides": {}
+}

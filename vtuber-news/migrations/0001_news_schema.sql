@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, slug TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS articles (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, summary TEXT NOT NULL, content TEXT NOT NULL, thumbnail_key TEXT, category_id INTEGER NOT NULL REFERENCES categories(id), status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','private')), published_at TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS tags (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, slug TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS article_tags (article_id INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE, tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE, PRIMARY KEY(article_id, tag_id));
+CREATE TABLE IF NOT EXISTS sources (id INTEGER PRIMARY KEY AUTOINCREMENT, article_id INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE, label TEXT NOT NULL, url TEXT NOT NULL, source_type TEXT NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS articles_status_published_at_idx ON articles(status, published_at DESC);
+CREATE INDEX IF NOT EXISTS articles_category_published_at_idx ON articles(category_id, published_at DESC);
+INSERT OR IGNORE INTO categories (name, slug) VALUES ('話題','topic'),('賛否両論','debate'),('騒動','incident'),('活動休止・卒業','hiatus-graduation'),('発表','announcement'),('その他','other');

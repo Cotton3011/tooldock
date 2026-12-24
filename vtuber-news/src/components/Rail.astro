@@ -1,0 +1,9 @@
+---
+import type { Article } from '../lib/news';
+const { title, articles } = Astro.props as { title: string; articles: Article[] };
+---
+
+<section class="wide-info-section sidebar-section">
+  <h2>{title}</h2>
+  {articles.length ? <ol class="wide-topic-rank">{articles.map((article, index) => <li><span>{index + 1}</span><a href={`/articles/${article.slug}`}>{article.title}</a></li>)}</ol> : <p class="wide-info-empty">記事はまだありません。</p>}
+</section>

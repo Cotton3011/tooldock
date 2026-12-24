@@ -1,0 +1,4 @@
+---
+import Base from '../layouts/Base.astro'; import ArticleList from '../components/ArticleList.astro'; import { published } from '../lib/news'; const { results } = await published(Astro.locals);
+---
+<Base title="記事一覧 | VTuberトピックス"><section class="portal-section latest-section"><div class="section-head"><h1>記事一覧</h1></div><ArticleList articles={results} /></section></Base>

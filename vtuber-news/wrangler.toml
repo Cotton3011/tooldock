@@ -1,0 +1,24 @@
+name = "vtuber-news"
+compatibility_date = "2026-09-19"
+main = "./dist/_worker.js/index.js"
+
+[vars]
+PUBLIC_TURNSTILE_SITE_KEY = "0x4AAAAAAFB3UpyWbPYxzE5v"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+
+[[d1_databases]]
+binding = "NEWS_DB"
+database_name = "vtuber-ledger"
+database_id = "8f9b9b7e-ec8f-49e6-baed-60b172dd0c00"
+
+[[r2_buckets]]
+binding = "NEWS_IMAGES"
+bucket_name = "vtuber-news-images"
+
+[[routes]]
+pattern = "news.vtooldock.com"
+custom_domain = true

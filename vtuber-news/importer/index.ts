@@ -1,0 +1,121 @@
+// Google DriveのMuse原稿を news のD1に取り込む定期実行Worker。
+// 既定は下書き保存。AUTO_PUBLISH="1" のときは、騒動・賛否両論以外を公開する。
+import { parseArticle, titleSimilarity, type ParsedArticle } from './parse';
+
+export interface Env {
+  NEWS_DB: D1Database;
+  AUTO_PUBLISH?: string;
+  VTNEWS_DRIVE_FOLDER_ID?: string;
+  GOOGLE_DRIVE_CLIENT_ID?: string;
+  GOOGLE_DRIVE_CLIENT_SECRET?: string;
+  GOOGLE_DRIVE_REFRESH_TOKEN?: string;
+}
+
+const docsMime = 'application/vnd.google-apps.document';
+const maxChars = 200_000;
+const duplicateTitle = 0.6;
+// 名誉毀損の恐れがあるため、人が確認してから公開する
+const reviewRequired = new Set(['incident', 'debate']);
+
+async function accessToken(env: Env) {
+  const response = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    body: new URLSearchParams({ grant_type: 'refresh_token', client_id: env.GOOGLE_DRIVE_CLIENT_ID!, client_secret: env.GOOGLE_DRIVE_CLIENT_SECRET!, refresh_token: env.GOOGLE_DRIVE_REFRESH_TOKEN! }),
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!response.ok) throw new Error(`Google認証に失敗しました (${response.status})。`);
+  return ((await response.json()) as { access_token: string }).access_token;
+}
+
+async function driveGet(token: string, path: string) {
+  const response = await fetch(`https://www.googleapis.com/drive/v3/${path}`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20000) });
+  if (!response.ok) throw new Error(`Google Driveの取得に失敗しました (${response.status})。`);
+  return response;
+}
+
+async function duplicateReason(db: D1Database, article: ParsedArticle) {
+  const marks = article.sources.map(() => '?').join(',');
+  const source = await db.prepare(`SELECT article_id FROM sources WHERE url IN (${marks}) LIMIT 1`).bind(...article.sources).first<{ article_id: number }>();
+  if (source) return `出典が記事ID ${source.article_id} と重複しています。`;
+  const recent = await db.prepare('SELECT id,title FROM articles ORDER BY id DESC LIMIT 200').all<{ id: number; title: string }>();
+  const similar = recent.results.find(item => titleSimilarity(item.title, article.title) >= duplicateTitle);
+  return similar ? `タイトルが記事ID ${similar.id} と似ています。` : null;
+}
+
+function record(db: D1Database, fileId: string, status: string, message: string | null, modifiedTime: string) {
+  return db.prepare('INSERT INTO drive_imports(drive_file_id,status,message,modified_time,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(drive_file_id) DO UPDATE SET status=excluded.status,message=excluded.message,modified_time=excluded.modified_time,updated_at=excluded.updated_at')
+    .bind(fileId, status, message, modifiedTime, new Date().toISOString());
+}
+
+async function saveDraft(db: D1Database, fileId: string, modifiedTime: string, article: ParsedArticle, publish: boolean) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fileId));
+  const slug = `vt-${Array.from(new Uint8Array(digest)).slice(0, 8).map(byte => byte.toString(16).padStart(2, '0')).join('')}`;
+  const now = new Date().toISOString();
+  const articleId = '(SELECT id FROM articles WHERE slug=?)';
+  // batchは1つのトランザクション。途中で失敗した記事は残らない。
+  await db.batch([
+    db.prepare("INSERT INTO articles(title,slug,summary,content,category_id,status,published_at,review_status,created_at,updated_at) VALUES(?,?,?,?,(SELECT id FROM categories WHERE slug=?),?,?,?,?,?)")
+      .bind(article.title, slug, article.summary, article.html, article.categorySlug, publish ? 'published' : 'draft', publish ? now : null, publish ? 'published' : 'draft', now, now),
+    ...article.sources.map((url, index) => db.prepare(`INSERT INTO sources(article_id,label,url,source_type,sort_order) VALUES(${articleId},?,?,?,?)`)
+      .bind(slug, new URL(url).hostname, url, /^https:\/\/(www\.)?(x|twitter)\.com\//.test(url) ? 'X' : 'Web', index)),
+    ...article.tags.flatMap(name => [
+      db.prepare('INSERT OR IGNORE INTO tags(name,slug) VALUES(?,?)').bind(name, name.toLocaleLowerCase('ja-JP')),
+      db.prepare(`INSERT OR IGNORE INTO article_tags(article_id,tag_id) SELECT ${articleId},id FROM tags WHERE name=? OR slug=? LIMIT 1`).bind(slug, name, name.toLocaleLowerCase('ja-JP')),
+    ]),
+    record(db, fileId, 'imported', null, modifiedTime),
+    db.prepare(`UPDATE drive_imports SET article_id=${articleId} WHERE drive_file_id=?`).bind(slug, fileId),
+  ]);
+}
+
+export async function importDrafts(env: Env, limit = 5) {
+  const result = { imported: 0, ignored: 0, failed: 0 };
+  if (!env.VTNEWS_DRIVE_FOLDER_ID || !env.GOOGLE_DRIVE_CLIENT_ID || !env.GOOGLE_DRIVE_CLIENT_SECRET || !env.GOOGLE_DRIVE_REFRESH_TOKEN) {
+    console.warn('Drive import is not configured');
+    return result;
+  }
+  const token = await accessToken(env);
+  const since = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+  const folder = env.VTNEWS_DRIVE_FOLDER_ID.replace(/[\\']/g, '\\$&');
+  const query = new URLSearchParams({ q: `'${folder}' in parents and mimeType = '${docsMime}' and modifiedTime > '${since}' and trashed = false`, fields: 'files(id,modifiedTime)', orderBy: 'modifiedTime', pageSize: '100' });
+  const { files = [] } = (await (await driveGet(token, `files?${query}`)).json()) as { files?: { id: string; modifiedTime: string }[] };
+
+  let considered = 0;
+  for (const file of files) {
+    if (considered >= limit) break;
+    const seen = await env.NEWS_DB.prepare('SELECT status,modified_time FROM drive_imports WHERE drive_file_id=?').bind(file.id).first<{ status: string; modified_time: string }>();
+    // 失敗した原稿は、書き直されたときだけ読み直す
+    if (seen && !(seen.status === 'failed' && seen.modified_time !== file.modifiedTime)) continue;
+    considered++;
+    try {
+      // 通信エラーは記録せず、次の定期実行でやり直す
+      const text = await (await driveGet(token, `files/${encodeURIComponent(file.id)}/export?mimeType=text%2Fplain`)).text();
+      let article: ParsedArticle;
+      try {
+        if (text.length > maxChars) throw new Error('原稿が大きすぎます。');
+        article = parseArticle(text);
+      } catch (error) {
+        await record(env.NEWS_DB, file.id, 'failed', (error as Error).message, file.modifiedTime).run();
+        result.failed++;
+        continue;
+      }
+      const duplicate = await duplicateReason(env.NEWS_DB, article);
+      if (duplicate) {
+        await record(env.NEWS_DB, file.id, 'ignored', duplicate, file.modifiedTime).run();
+        result.ignored++;
+        continue;
+      }
+      await saveDraft(env.NEWS_DB, file.id, file.modifiedTime, article, env.AUTO_PUBLISH === '1' && !reviewRequired.has(article.categorySlug));
+      result.imported++;
+    } catch (error) {
+      console.error('Drive import failed', file.id, error instanceof Error ? error.message : 'unknown');
+    }
+  }
+  console.info('Drive import finished', JSON.stringify(result));
+  return result;
+}
+
+export default {
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(importDrafts(env));
+  },
+};

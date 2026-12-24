@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+const articles = await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT id,title FROM articles ORDER BY created_at DESC').all<{ id: number; title: string }>();
+---
+<Base title="コメント管理 | VTuberトピックス">
+  <section class="admin-head"><div><span class="eyebrow">Admin</span><h1>コメント管理</h1></div><div><a href="/admin/bans">BAN管理</a> <a href="/admin">記事管理へ戻る</a></div></section>
+  <form id="admin-comment-form" class="editor-form">
+    <h2>管理者コメントを投稿</h2>
+    <label>記事<select name="article_id" required><option value="">記事を選択</option>{articles.results.map(article => <option value={article.id}>{article.title}</option>)}</select></label>
+    <label>投稿モード<select name="admin_display_mode"><option value="visible">運営として投稿</option><option value="anonymous">完全匿名で投稿</option></select></label>
+    <label>表示名（空欄ならモード別の既定名）<input name="display_name" maxlength="40" /></label>
+    <label>公開ID（空欄なら自動）<input name="public_user_id" maxlength="12" /></label>
+    <label>返信先レス番号（任意）<input name="reply_to_response_number" type="number" min="1" /></label>
+    <label>本文<textarea name="content" maxlength="1000" required></textarea></label>
+    <button type="submit">投稿する</button><p id="admin-comment-message" role="status"></p>
+  </form>
+  <section><h2>コメント一覧</h2><label>記事で絞り込み <select id="comment-article-filter"><option value="">すべて</option>{articles.results.map(article => <option value={article.id}>{article.title}</option>)}</select></label><div class="admin-table-wrap"><table class="admin-table" id="admin-comment-table"><thead><tr><th>記事・レス</th><th>名前・ID</th><th>本文</th><th>日時</th><th>状態</th><th>通報</th><th>識別情報</th><th>投稿種別</th><th>操作</th></tr></thead><tbody id="admin-comments"></tbody></table></div></section>
+  <section><h2>通報一覧</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>記事・レス</th><th>理由</th><th>詳細</th><th>日時</th></tr></thead><tbody id="admin-reports"></tbody></table></div></section>
+  <section class="editor-form"><h2>NGワード</h2><form id="ng-form"><label>単語<input name="word" required maxlength="100" /></label><label>一致条件<select name="match_type"><option value="partial">部分一致</option><option value="exact">完全一致</option></select></label><label>処理<select name="action"><option value="reject">投稿を拒否</option><option value="hide">自動非表示</option></select></label><button type="submit">追加</button></form><ul id="ng-words"></ul></section>
+</Base>
+<style is:global>
+  #admin-comment-table { display: table; width: 1600px; min-width: 100%; table-layout: fixed; white-space: normal; }
+  #admin-comment-table th:nth-child(1) { width: 220px; }
+  #admin-comment-table th:nth-child(2) { width: 165px; }
+  #admin-comment-table th:nth-child(3) { width: 300px; }
+  #admin-comment-table th:nth-child(4) { width: 170px; }
+  #admin-comment-table th:nth-child(5) { width: 90px; }
+  #admin-comment-table th:nth-child(6) { width: 60px; }
+  #admin-comment-table th:nth-child(7) { width: 225px; }
+  #admin-comment-table th:nth-child(8) { width: 130px; }
+  #admin-comment-table th:nth-child(9) { width: 240px; }
+  #admin-comment-table td { overflow-wrap: anywhere; }
+  #admin-comment-table td:nth-child(4),#admin-comment-table td:nth-child(5),#admin-comment-table td:nth-child(6) { white-space: nowrap; }
+  .comment-article-title,.comment-excerpt { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 3; }
+  .comment-article-title + a { display: block; margin-top: .3rem; color: var(--accent-deep); }
+  .comment-content summary { cursor: pointer; }
+  .comment-content > div { margin-top: .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .comment-identity-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .comment-action-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+  .comment-action-list button { white-space: nowrap; }
+</style>
+<script>
+  // @ts-nocheck
+  type Row = { id: number; article_id: number; article_title: string; article_slug: string; response_number: number; display_name: string; public_user_id: string; content: string; created_at: string; status: string; report_count: number; ip_hash: string | null; browser_id: string | null; author_type: string; admin_display_mode: string | null };
+  const tbody = document.querySelector<HTMLElement>('#admin-comments')!;
+  const reports = document.querySelector<HTMLElement>('#admin-reports')!;
+  const filter = document.querySelector<HTMLSelectElement>('#comment-article-filter')!;
+  const cell = (tr: HTMLTableRowElement, value: string) => { const td = tr.insertCell(); td.textContent = value; return td; };
+  async function loadComments() {
+    const response = await fetch(`/api/admin/comments${filter.value ? `?article_id=${filter.value}` : ''}`);
+    const rows = await response.json() as Row[];
+    tbody.replaceChildren();
+    for (const row of rows) {
+      const tr = tbody.insertRow();
+      const article = cell(tr, ''); const articleTitle = document.createElement('span'); articleTitle.className = 'comment-article-title'; articleTitle.textContent = `${row.article_title} #${row.response_number}`; articleTitle.title = articleTitle.textContent;
+      const link = document.createElement('a'); link.href = `/articles/${row.article_slug}#comment-${row.response_number}`; link.textContent = '記事へ移動'; article.append(articleTitle, link);
+      cell(tr, `${row.display_name} / ID:${row.public_user_id}`); const body = cell(tr, ''); const details = document.createElement('details'); details.className = 'comment-content'; const summary = document.createElement('summary'); const excerpt = document.createElement('span'); excerpt.className = 'comment-excerpt'; excerpt.textContent = row.content; summary.append(excerpt); const full = document.createElement('div'); full.textContent = row.content; details.append(summary, full); body.append(details); cell(tr, row.created_at); cell(tr, row.status); cell(tr, String(row.report_count));
+      const identity = cell(tr, ''); for (const value of [`ip_hash: ${row.ip_hash || '—'}`, `browser_id: ${row.browser_id || '—'}`]) { const line = document.createElement('div'); line.className = 'comment-identity-line'; line.textContent = value; line.title = value; identity.append(line); }
+      cell(tr, row.author_type === 'admin' ? `管理者 / ${row.admin_display_mode}` : '一般');
+      const actions = tr.insertCell(); const actionList = document.createElement('div'); actionList.className = 'comment-action-list'; actions.append(actionList);
+      for (const [status, label] of [['hidden','非表示'],['published','再表示・復元'],['deleted','削除']]) {
+        const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+        button.addEventListener('click', async () => { if (status === 'deleted' && !confirm('このコメントを論理削除しますか？')) return; const response = await fetch(`/api/admin/comments/${row.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status }) }); if (response.ok) await loadComments(); else alert((await response.json()).error); });
+        actionList.append(button);
+      }
+      const same = document.createElement('button'); same.type = 'button'; same.textContent = '同一投稿者候補'; same.addEventListener('click', () => { filter.value = ''; void loadComments().then(() => { for (const candidate of Array.from(tbody.rows)) { const text = candidate.cells[6]?.textContent || ''; candidate.hidden = !((row.ip_hash && text.includes(row.ip_hash)) || (row.browser_id && text.includes(row.browser_id))); } }); }); actionList.append(same);
+      if (row.author_type === 'user' && row.ip_hash) {
+        const period = document.createElement('select'); period.setAttribute('aria-label','BAN期間');
+        for (const [value,label] of [['24h','24時間'],['7d','7日'],['30d','30日'],['forever','無期限']]) { const option=document.createElement('option'); option.value=value; option.textContent=label; period.append(option); }
+        const reason=document.createElement('input'); reason.placeholder='理由（任意：荒らし・スパム等）'; reason.maxLength=500; reason.setAttribute('aria-label','BAN理由');
+        const ban=document.createElement('button'); ban.type='button'; ban.textContent='この投稿者をBAN';
+        ban.addEventListener('click',async()=>{ if (!confirm('この接続環境からのコメント・お問い合わせを制限します。同じ回線の他の利用者にも影響する場合があります。BANしますか？')) return; ban.disabled=true; try { const response=await fetch('/api/admin/bans',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({comment_id:row.id,period:period.value,reason:reason.value})}); if(response.ok) alert('BANしました。解除・期限変更はBAN管理から行えます。'); else alert((await response.json()).error); } catch { alert('通信に失敗しました。'); } finally { ban.disabled=false; } });
+        actions.append(period,reason,ban);
+      }
+    }
+  }
+  async function loadReports() { const rows = await (await fetch('/api/admin/comments/reports')).json() as Array<{ article_title: string; response_number: number; reason: string; details: string | null; created_at: string }>; reports.replaceChildren(); for (const row of rows) { const tr = reports.insertRow(); cell(tr, `${row.article_title} #${row.response_number}`); cell(tr, row.reason); cell(tr, row.details || '—'); cell(tr, row.created_at); } }
+  async function loadNg() { const rows = await (await fetch('/api/admin/comments/ng-words')).json() as Array<{ id: number; word: string; match_type: string; action: string }>; const list = document.querySelector<HTMLElement>('#ng-words')!; list.replaceChildren(); for (const row of rows) { const li = document.createElement('li'); li.textContent = `${row.word} / ${row.match_type} / ${row.action} `; const button = document.createElement('button'); button.textContent = '削除'; button.addEventListener('click', async () => { await fetch(`/api/admin/comments/ng-words?id=${row.id}`, { method: 'DELETE' }); await loadNg(); }); li.append(button); list.append(li); } }
+  filter.addEventListener('change', () => void loadComments());
+  document.querySelector<HTMLFormElement>('#admin-comment-form')!.addEventListener('submit', async event => { event.preventDefault(); const form = event.currentTarget as HTMLFormElement; const value = Object.fromEntries(new FormData(form)); const response = await fetch('/api/admin/comments', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(value) }); document.querySelector<HTMLElement>('#admin-comment-message')!.textContent = response.ok ? '投稿しました。' : (await response.json()).error; if (response.ok) { form.reset(); await loadComments(); } });
+  document.querySelector<HTMLFormElement>('#ng-form')!.addEventListener('submit', async event => { event.preventDefault(); const form = event.currentTarget as HTMLFormElement; const response = await fetch('/api/admin/comments/ng-words', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) }); if (response.ok) { form.reset(); await loadNg(); } else alert((await response.json()).error); });
+  void Promise.all([loadComments(),loadReports(),loadNg()]);
+</script>

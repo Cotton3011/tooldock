@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { contactCategories } from '../lib/contacts';
+const siteKey=Astro.locals.runtime.env.PUBLIC_TURNSTILE_SITE_KEY;
+const sent=Astro.url.searchParams.get('sent')==='1';
+---
+<Base title="お問い合わせ | VTuberトピックス"><section class="legal"><span class="eyebrow">Contact</span><h1>お問い合わせ</h1><p>記事内容の訂正やサイトへのご連絡はこちらからお送りください。管理者が内容を確認します。</p>{sent ? <p class="contact-success" role="status">お問い合わせを受け付けました。</p> : <form id="contact-form" method="post" action="/api/contact"><label>問い合わせ種別<select name="category" required>{contactCategories.map(category=><option>{category}</option>)}</select></label><label>件名（必須）<input name="subject" required minlength="1" maxlength="100" /></label><label>内容（必須・10〜3000文字）<textarea name="message" required minlength="10" maxlength="3000" rows="10"></textarea></label><label>名前（任意）<input name="name" maxlength="50" autocomplete="name" /></label><label>メールアドレス（任意）<input name="email" type="email" maxlength="254" autocomplete="email" /></label><p class="muted">返信が必要な場合はメールアドレスを入力してください。入力内容は公開されません。</p><p class="muted">スパム防止のため匿名化された識別情報を利用します。詳しくは<a href="/privacy">プライバシーポリシー</a>をご確認ください。</p>{siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-action="contact" data-size="flexible"></div>}<button type="submit" disabled={!siteKey}>送信する</button><p id="contact-feedback" role="status" aria-live="polite"></p></form>}</section></Base>
+{!sent && siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>
+  const form=document.querySelector<HTMLFormElement>('#contact-form');
+  form?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const feedback=document.querySelector<HTMLElement>('#contact-feedback')!;
+    if (button.disabled) return;
+    const values=new FormData(form);
+    if (!String(values.get('subject') ?? '').trim() || String(values.get('message') ?? '').trim().length<10) { feedback.textContent='件名と10文字以上の内容を入力してください。'; return; }
+    button.disabled=true; feedback.textContent='送信しています…';
+    try {
+      const response=await fetch(form.action,{method:'POST',body:new URLSearchParams(Array.from(values.entries()).map(([key,value])=>[key,String(value)]))});
+      if (response.ok && response.redirected) { location.assign(response.url); return; }
+      const result=await response.json() as {error?:string}; feedback.textContent=result.error ?? '送信に失敗しました。';
+    } catch { feedback.textContent='通信に失敗しました。時間を置いてお試しください。'; }
+    button.disabled=false;
+    (window as any).turnstile?.reset();
+  });
+</script>
