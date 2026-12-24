@@ -4,7 +4,7 @@ import ArticleList from '../../components/ArticleList.astro';
 import Comments from '../../components/Comments.astro';
 import { published, date, imageUrl, markdown, type Article } from '../../lib/news';
 import { readSections } from '../../lib/sections';
-import Rail from '../../components/Rail.astro';
+import Sidebar from '../../components/Sidebar.astro';
 import { colorClass } from '../../lib/design';
 
 const article = await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT a.*,c.name category_name,c.slug category_slug FROM articles a JOIN categories c ON c.id=a.category_id WHERE a.slug=? AND a.status='published'").bind(Astro.params.slug).first<Article>();
@@ -28,32 +28,31 @@ const jsonLd = [
     { '@type': 'ListItem', position: 3, name: article.title, item: articleUrl },
   ] },
 ];
+const tags = (await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT t.name FROM tags t JOIN article_tags at ON at.tag_id=t.id WHERE at.article_id=? ORDER BY t.id').bind(article.id).all<{ name: string }>()).results;
 const commentCount = await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT COUNT(*) count FROM comments WHERE article_id=? AND status='published'").bind(article.id).first<{ count: number }>();
 ---
 
 <Base title={`${article.title} | VTuberトピックス`} description={article.summary} image={image ? new URL(image, Astro.site).href : undefined} type="article" publishedAt={article.published_at ?? article.created_at} modifiedAt={article.updated_at}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
-  <div class="news-home-wide-layout article-detail-wide-layout">
-    <aside class="wide-info-rail wide-info-left" aria-label="同じカテゴリの記事"><Rail title="同じカテゴリ" articles={related} /></aside>
-    <div class="news-home-center"><div class="news-columns">
+  <div class="news-columns">
       <article class:list={['article-detail', 'news-main', colorClass(article.category_slug)]}>
         <nav class="breadcrumbs" aria-label="パンくずリスト"><a href="/">ホーム</a> / <a href={`/category/${article.category_slug}`}>{article.category_name}</a> / <span>{article.title}</span></nav>
         <div class="meta"><a class:list={['pill', colorClass(article.category_slug)]} href={`/category/${article.category_slug}`}>{article.category_name}</a></div>
         <h1>{article.title}</h1>
-        <p class="news-summary">{article.summary}</p>
+        <p class="article-dateline"><time datetime={article.published_at ?? article.created_at}>公開 {date(article.published_at, false)}</time>{date(article.updated_at, false) !== date(article.published_at, false) && <time datetime={article.updated_at}>更新 {date(article.updated_at, false)}</time>}</p>
         {image && <figure class="article-cover"><img src={image} alt="" /></figure>}
+        <section class="article-keypoints" aria-labelledby="summary-title"><h2 id="summary-title">この記事の概要</h2><p>{article.summary}</p></section>
         <section class="article-end">
           {sections.length ? sections.map((section, index) => <section class="prose" id={`section-${index + 1}`}>{section.title && section.title !== '本文' && <h2>{section.title}</h2>}<div set:html={markdown(section.content)}></div>{section.images.map(image => <figure class={`image-size--${image.image_size}`} style={image.image_width ? `max-width:min(100%,${image.image_width}px)` : undefined}><img src={imageUrl(image.image_key) ?? ''} alt={image.alt} loading="lazy" style={image.image_height ? `max-height:${image.image_height}px` : undefined} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}</section>) : <div class="prose" set:html={legacyContent}></div>}
         </section>
         {sources.results.length > 0 && <section class="news-sources"><h2>出典</h2><ul>{sources.results.map(source => <li><a href={source.url} target="_blank" rel="noreferrer noopener">{source.label}（{source.source_type}） ↗</a></li>)}</ul></section>}
-        <div class="byline"><span>文：{article.author_name || 'VTuberトピックス編集部'}</span><time>公開 {date(article.published_at, false)}</time><time>更新 {date(article.updated_at, false)}</time><p class="article-correction-note">内容の誤りに気づいたときは、<a href="/contact">お問い合わせ</a>からお知らせください。</p></div>
-        <div class="article-share"><a class="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(articleUrl)}`} target="_blank" rel="noreferrer noopener">Xで共有</a><button type="button" data-copy-url={articleUrl}>URLをコピー</button></div>
+        <div class="byline"><span>文：{article.author_name || 'VTuberトピックス編集部'}</span><p class="article-correction-note">内容の誤りに気づいたときは、<a href="/contact">お問い合わせ</a>からお知らせください。</p></div>
+        <div class="article-share"><a class="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(articleUrl)}`} target="_blank" rel="noreferrer noopener">Xで共有</a><a class="share-line" href={`https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(articleUrl)}`} target="_blank" rel="noreferrer noopener">LINEで送る</a><button type="button" data-copy-url={articleUrl}>URLをコピー</button></div>
+        {tags.length > 0 && <div class="article-end tag-list">{tags.map(tag => <a href={`/tag/${encodeURIComponent(tag.name)}`}># {tag.name}</a>)}</div>}
+        {related.length > 0 && <section class="article-end related-articles"><h2>同じカテゴリの記事</h2><ArticleList articles={related} /></section>}
         <Comments articleId={article.id} count={commentCount?.count ?? 0} siteKey={Astro.locals.runtime.env.PUBLIC_TURNSTILE_SITE_KEY} />
       </article>
-    </div>
-    <section class="portal-section latest-section"><div class="section-head"><h2>次に読む</h2></div><ArticleList articles={latest} /></section>
-    </div>
-    <aside class="wide-info-rail wide-info-right" aria-label="新着記事"><Rail title="新着記事" articles={latest} /></aside>
+    <Sidebar latest={latest} />
   </div>
   <script>document.querySelectorAll('[data-copy-url]').forEach((button) => button.addEventListener('click', async () => { await navigator.clipboard.writeText(button.getAttribute('data-copy-url') || location.href); button.textContent = 'コピーしました'; window.setTimeout(() => { button.textContent = 'URLをコピー'; }, 1800); }));</script>
 </Base>

@@ -10,7 +10,8 @@ const categories = await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT * FROM
 const [lead, ...others] = articles;
 const side = others.slice(0, 2);
 const discussed = articles.filter(article => article.comment_count).sort((a, b) => (b.comment_count ?? 0) - (a.comment_count ?? 0)).slice(0, 5);
-const pickups = categories.results.map(category => ({ ...category, articles: articles.filter(article => article.category_slug === category.slug).slice(0, 3) })).filter(category => category.articles.length);
+const tags = (await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT t.name,COUNT(*) count FROM tags t JOIN article_tags at ON at.tag_id=t.id JOIN articles a ON a.id=at.article_id WHERE a.status='published' GROUP BY t.id ORDER BY count DESC,MAX(a.published_at) DESC LIMIT 8").all<{ name: string }>()).results;
+const pickups = categories.results.map(category => ({ ...category, articles: articles.filter(article => article.category_slug === category.slug).slice(0, 4) })).filter(category => category.articles.length);
 ---
 <Base>
   <div class="news-home-wide-layout">
@@ -26,14 +27,19 @@ const pickups = categories.results.map(category => ({ ...category, articles: art
           <div class="portal-focus-side"><ArticleList articles={side} side /></div>
         </div>
       </section> : <section class="portal-section"><div class="section-head"><h1>最新記事</h1></div><p class="news-empty">記事はまだありません。</p></section>}
+      {tags.length > 0 && <section class="portal-section topic-section"><div class="section-head"><h2>注目のトピック</h2></div><div class="topic-chips">{tags.map(tag => <a href={`/tag/${encodeURIComponent(tag.name)}`}># {tag.name}</a>)}</div></section>}
       {articles.length > 0 && <section id="latest" class="portal-section latest-section home-latest">
         <div class="section-head"><h2>最新記事</h2><a href="/archive">すべて見る →</a></div>
-        <ArticleList articles={articles.slice(0, 9)} />
+        <p class="section-caption">新しいニュースをまとめてチェックできます。</p>
+        <ArticleList articles={articles.slice(0, 8)} />
       </section>}
-      {pickups.map(category => <section class:list={['portal-section', 'topic-section', colorClass(category.slug)]}>
-        <div class="section-head"><h2>{category.name}</h2><a href={`/category/${category.slug}`}>もっと見る →</a></div>
-        <ArticleList articles={category.articles} />
-      </section>)}
+      {pickups.length > 0 && <div class="category-pickup-grid">
+        {pickups.map(category => <section class:list={['portal-section', 'category-pickup', colorClass(category.slug)]}>
+          <div class="section-head"><h2>{category.name}</h2><a href={`/category/${category.slug}`}>すべて見る →</a></div>
+          <ArticleList articles={category.articles} />
+        </section>)}
+      </div>}
+      <section class="portal-section category-explore"><div class="section-head"><h2>カテゴリから探す</h2></div><div class="category-explore-grid">{categories.results.map(category => <a class={colorClass(category.slug)} href={`/category/${category.slug}`}><span>{category.name}</span><strong>›</strong></a>)}</div></section>
     </div>
     <aside class="wide-info-rail wide-info-right" aria-label="新着記事"><Rail title="新着記事" articles={articles.slice(0, 8)} /></aside>
   </div>
