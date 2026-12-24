@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StreamSetup from '../components/tools/StreamSetup';
+---
+<BaseLayout title="配信セットアップ | VToolDock" description="企画、タイトル、告知、OBS確認を順番に進め、配信で使う定型文をブラウザ内に保存できるVTuber・配信者向けセットアップページです。" canonical="/setup/">
+  <section class="container editorial-page setup-page">
+    <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a> / 配信セットアップ</nav>
+    <span class="eyebrow">STREAM SETUP</span><h1>配信準備を、<br />順番に終わらせる。</h1>
+    <p class="editorial-lead">企画、タイトル、告知、OBS確認を一つずつ進めます。よく使う文章はこのブラウザに保存して、毎回の入力を短くできます。</p>
+    <StreamSetup client:load />
+  </section>
+</BaseLayout>

@@ -14,5 +14,15 @@
   "obs-text-decorator": { "theme": "visual", "bannerLabel": "OBS TEXT", "illustrationType": "text-style" },
   "comment-lottery": { "theme": "ideas", "bannerLabel": "LOTTERY", "illustrationType": "lottery" },
   "collab-role-maker": { "theme": "ideas", "bannerLabel": "COLLAB", "illustrationType": "roles" },
-  "youtube-chapter-formatter": { "theme": "schedule", "bannerLabel": "CHAPTER", "illustrationType": "chapters" }
+  "youtube-chapter-formatter": { "theme": "schedule", "bannerLabel": "CHAPTER", "illustrationType": "chapters" },
+  "pre-stream-checklist": { "theme": "announcement", "bannerLabel": "CHECK", "illustrationType": "checklist" },
+  "mic-level-checker": { "theme": "identity", "bannerLabel": "MIC", "illustrationType": "mic" },
+  "stream-settings-calculator": { "theme": "identity", "bannerLabel": "SETTINGS", "illustrationType": "settings" },
+  "thumbnail-text-editor": { "theme": "visual", "bannerLabel": "EDIT", "illustrationType": "thumbnail-edit" },
+  "pinned-comment-generator": { "theme": "schedule", "bannerLabel": "PINNED", "illustrationType": "pinned" },
+  "character-counter": { "theme": "goal", "bannerLabel": "COUNT", "illustrationType": "counter" },
+  "json-formatter": { "theme": "identity", "bannerLabel": "JSON", "illustrationType": "json" },
+  "uuid-generator": { "theme": "visual", "bannerLabel": "UUID", "illustrationType": "uuid" },
+  "image-resizer": { "theme": "schedule", "bannerLabel": "RESIZE", "illustrationType": "resize" },
+  "roulette": { "theme": "ideas", "bannerLabel": "ROULETTE", "illustrationType": "wheel" }
 }

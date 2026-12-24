@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const pages = {
+  about: { title: 'VToolDockについて', description: 'VTuber・配信者向けの無料Webツールと配信ガイドを提供するVToolDockの目的と運営方針。', sections: [
+    { heading: 'サイトの目的', paragraphs: ['VToolDockは、VTuber・配信者が準備、告知、OBS設定、画像制作、企画、アーカイブ整理を進めるためのWebツールと配信ガイドを提供するサイトです。多くのツールは登録不要で、ブラウザ内で入力と結果を扱えます。', '一般的な便利ツールを配信の作業に合わせて組み合わせ、実際の配信でどこを人が確認すべきかもガイドで説明します。ツールが予定や配信サービスの仕様を自動で保証するものではありません。'] },
+    { heading: '運営と更新', paragraphs: ['運営はCotton Toolsです。BOOTHショップの販売物とVToolDockの無料ツールは別のサービスです。サイト内のツールとガイドは、動作と内容を確認しながら更新します。誤りを見つけた場合はお問い合わせページからお知らせください。'] },
+  ] },
+  privacy: { title: 'プライバシーポリシー', description: 'VToolDockの入力データ、VTuber名前データベース、広告、ブラウザ保存情報の取り扱い。', sections: [
+    { heading: 'ツールの入力と保存', paragraphs: ['文章生成、計算、画像編集などの多くのツールはブラウザ内で処理します。画像を編集ツールへ選んでも、画像そのものをVToolDockのサーバーへアップロードする処理はありません。配信前チェックリストの状態と名前検索用のブラウザ識別子は、端末のlocalStorageに保存されます。マイク音量チェッカーは許可された音声のレベルを端末内で計測し、録音や送信をしません。', 'VTuber名前検索・登録チェッカーだけは検索、登録、通報の情報をCloudflareのWorkerとD1データベースで扱います。登録された名前、読み方、任意のSNS URLと登録番号は検索結果として公開されます。通報情報は不正利用対策に利用し、Turnstileでボット確認を行います。'] },
+    { heading: '広告と外部サービス', paragraphs: ['VToolDockはGoogle AdSenseのスクリプトを読み込みます。Googleやそのパートナーが広告配信のためにCookie等を利用する場合があります。広告に関するデータの扱いはGoogleのポリシーを確認してください。外部のBOOTHショップ、YouTube、Xへ移動すると、移動先の規約とプライバシー方針が適用されます。', 'サイトへのアクセスにはCloudflareの配信機能を使用します。ブラウザのCookieやサイトデータは利用者のブラウザ設定から削除できます。'] },
+  ], external: [{ label: 'Googleの広告とプライバシー', url: 'https://policies.google.com/technologies/ads' }] },
+  terms: { title: '利用規約', description: 'VToolDockの無料ツール、投稿データ、利用上の禁止事項と責任範囲。', sections: [
+    { heading: '利用できる範囲', paragraphs: ['VToolDockの無料ツールで作った文章や画像は、配信や告知のために利用できます。各配信サービスや素材の権利者の規約も守ってください。VToolDockは配信プラットフォームの公式サービスではありません。', 'VTuber名前データベースへは、本人・活動名に関する正確な情報だけ登録してください。なりすまし、第三者の権利侵害、虚偽の登録、不正な通報、サービスへ負荷をかける利用を禁止します。'] },
+    { heading: '変更と停止', paragraphs: ['機能やガイドは改善のため変更・停止する場合があります。保存が必要な生成結果は利用者自身でコピーまたはダウンロードしてください。チェックリストなど端末保存の情報も、ブラウザデータを消すと復元できません。'] },
+  ] },
+  contact: { title: 'お問い合わせ', description: 'VToolDockの不具合、内容の誤り、登録情報に関する連絡方法。', sections: [
+    { heading: 'まず確認できること', paragraphs: ['ツールの動作不良やガイドの誤りを知らせる場合は、ページのURL、使用した端末・ブラウザ、起きたことを記録してください。名前データベースに問題のある登録がある場合は、該当結果の「通報」機能を利用できます。公開画面に個人情報や秘密の設定値を貼り付けないでください。'] },
+    { heading: '連絡窓口', paragraphs: ['現時点でサイト専用の問い合わせフォームは設けていません。運営者のCotton Tools BOOTHショップへの連絡をご利用ください。ショップ側の連絡方法と対応条件はBOOTH上で確認してください。'] },
+  ], external: [{ label: 'Cotton Tools BOOTHショップ', url: 'https://cotton593.booth.pm/' }] },
+  disclaimer: { title: '免責事項', description: 'VToolDockの計算結果、外部サービスへの適用、抽選・登録情報に関する注意。', sections: [
+    { heading: 'ツールの結果について', paragraphs: ['配信設定計算ツールやマイク音量チェッカーの結果は目安です。回線、機材、OBS、配信サービスの条件によって実際の結果は変わります。配信前にはテスト録画・配信サービスの最新仕様・投稿後の表示を確認してください。', '文章生成や抽選の結果は入力内容とサイト内のテンプレート・候補に基づきます。告知URL、配信日時、参加条件、抽選候補の正確さは利用者が確認してください。'] },
+    { heading: '外部リンクと登録情報', paragraphs: ['外部サイトの内容、仕様変更、利用条件についてVToolDockは管理しません。VTuber名前データベースはユーザー参加型であり、全ての活動名、権利関係、商標を網羅または保証するものではありません。'] },
+  ] },
+} as const;
+export function getStaticPaths() { return ['about', 'privacy', 'terms', 'contact', 'disclaimer'].map((slug) => ({ params: { slug } })); }
+const page = pages[Astro.params.slug as keyof typeof pages];
+---
+<BaseLayout title={`${page.title} | VToolDock`} description={page.description} canonical={Astro.url.pathname}>
+  <div class="container editorial-page info-page"><span class="eyebrow">VTOOLDOCK</span><h1>{page.title}</h1><p class="guide-meta">内容確認日：<time datetime="2026-09-25">2026-09-25</time></p>
+    {page.sections.map((section) => <section><h2>{section.heading}</h2>{section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</section>)}
+    {'external' in page && <p class="info-external">{page.external.map((link) => <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}</p>}
+  </div>
+</BaseLayout>

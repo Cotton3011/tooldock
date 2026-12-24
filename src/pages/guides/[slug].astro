@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { guides, type Guide } from '../../data/guide-content';
+import toolsData from '../../data/tools.json';
+import type { Tool } from '../../lib/tool-types';
+export function getStaticPaths() { return guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } })); }
+const { guide } = Astro.props as { guide: Guide };
+const tools = (toolsData as Tool[]).filter((tool) => tool.enabled && guide.toolIds.includes(tool.id));
+const relatedGuides = guides.filter((item) => guide.relatedGuideSlugs?.includes(item.slug) && item.slug !== guide.slug);
+const pageUrl = new URL(`/guides/${guide.slug}/`, Astro.site);
+const reviewedAt = '2026-09-25';
+const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description: guide.description, mainEntityOfPage: pageUrl, isPartOf: { '@type': 'WebSite', name: 'VToolDock', url: new URL('/', Astro.site) }, publisher: { '@type': 'Organization', name: 'VToolDock', url: new URL('/', Astro.site) } };
+const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: 'ホーム', item: new URL('/', Astro.site) },
+  { '@type': 'ListItem', position: 2, name: '配信ガイド', item: new URL('/guides/', Astro.site) },
+  { '@type': 'ListItem', position: 3, name: guide.title, item: pageUrl },
+] };
+---
+<BaseLayout title={`${guide.title} | VToolDock 配信ガイド`} description={guide.description} canonical={`/guides/${guide.slug}/`}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  <article class="container editorial-page guide-article">
+    <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a> / <a href="/guides/">配信ガイド</a> / {guide.title}</nav>
+    <span class="eyebrow">{guide.category}</span><h1>{guide.title}</h1>
+    <p class="editorial-lead">{guide.description}</p>
+    <p class="guide-meta">内容確認日：<time datetime={reviewedAt}>{reviewedAt}</time></p>
+    <figure class="guide-figure"><img src={guide.image.src} alt={guide.image.alt} width="1680" height="945" loading="eager" /><figcaption>この記事で確認する流れ</figcaption></figure>
+    <section><h2>まず押さえたいこと</h2><p>{guide.conclusion}</p></section>
+    {guide.sections.map((section) => <section><h2>{section.heading}</h2>{section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</section>)}
+    <section class="guide-tool-links"><h2>この作業に使えるVToolDockのツール</h2><ul>{tools.map((tool) => <li><a href={`${tool.path}/`}>{tool.name}<span aria-hidden="true">→</span></a><p>{tool.description}</p></li>)}</ul></section>
+    {relatedGuides.length > 0 && <section class="guide-tool-links"><h2>次に役立つ配信ガイド</h2><ul>{relatedGuides.map((item) => <li><a href={`/guides/${item.slug}/`}>{item.title}<span aria-hidden="true">→</span></a><p>{item.description}</p></li>)}</ul></section>}
+    {guide.sources && <section class="guide-sources"><h2>公式資料</h2><ul>{guide.sources.map((source) => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label} ↗</a></li>)}</ul></section>}
+    <p class="guide-back"><a href="/guides/">配信ガイド一覧へ戻る</a></p>
+  </article>
+</BaseLayout>

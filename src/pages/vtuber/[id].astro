@@ -3,7 +3,7 @@ import ToolLayout from '../../layouts/ToolLayout.astro';
 import VtuberTool from '../../components/tools/VtuberTool';
 import toolsData from '../../data/tools.json';
 import type { Tool } from '../../lib/tool-types';
-export function getStaticPaths(){return (toolsData as Tool[]).filter((tool)=>tool.enabled&&tool.category==='vtuber').map((tool)=>({params:{id:tool.id},props:{tool}}))}
+export function getStaticPaths(){return (toolsData as Tool[]).filter((tool)=>tool.enabled&&tool.path.startsWith('/vtuber/')).map((tool)=>({params:{id:tool.id},props:{tool}}))}
 const { tool } = Astro.props as { tool: Tool };
 const usage:Record<string,string[]>={
   'name-checker':['VTuber名または読み方を入力して検索します。','未登録の場合は名前・読み方と任意のSNS URLを入力し、Turnstile認証を完了します。','登録済み情報の確認、X共有、PNG保存、問題のある情報の通報ができます。'],
@@ -22,6 +22,11 @@ const usage:Record<string,string[]>={
   'comment-lottery':['コメントや参加者を1行ずつ貼り付けます。','抽選ボタンを押します。','表示された当選結果を確認します。'],
   'collab-role-maker':['参加者と役割を1行ずつ入力します。','役割を割り当てます。','結果を個別にコピーします。'],
   'youtube-chapter-formatter':['時刻と見出しを1行ずつ入力します。','自動整形された結果を確認します。','YouTube概要欄用にコピーします。']
+  ,'pre-stream-checklist':['配信前に確認する項目を上からチェックします。','準備状況の件数とバーを確認します。','配信終了後や次回準備時にリセットします。']
+  ,'mic-level-checker':['ブラウザのマイク利用を許可します。','普段の声量で話し、入力レベルと判定を確認します。','確認後は停止ボタンを押します。']
+  ,'stream-settings-calculator':['配信の解像度とフレームレートを選びます。','速度テストなどで確認した上り回線速度を入力します。','表示されたビットレートを目安にOBSを設定します。']
+  ,'thumbnail-text-editor':['背景画像を選択します。','メイン文字、サブ文字、色、位置を調整します。','プレビューを確認してPNGを保存します。']
+  ,'pinned-comment-generator':['挨拶、参加方法、配信ルールを入力します。','配信に合う文体を選択します。','生成された固定コメントをコピーします。']
 };
 ---
 <ToolLayout tool={tool}><VtuberTool slot="tool" id={tool.id} client:load /><ol slot="usage">{usage[tool.id].map((step)=><li>{step}</li>)}</ol></ToolLayout>

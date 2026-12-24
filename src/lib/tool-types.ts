@@ -22,11 +22,11 @@ export interface Tool {
 }
 
 export const categories: Record<CategoryId, string> = {
-  vtuber: 'VTuber・配信者向け',
-  text: 'テキスト',
-  development: '開発',
-  image: '画像',
-  random: 'ランダム・抽選',
+  vtuber: '配信準備',
+  text: '告知・文章',
+  development: '配信・OBS',
+  image: '画像・素材',
+  random: '企画・抽選',
 };
 
 export const categoryPaths: Record<CategoryId, string> = {

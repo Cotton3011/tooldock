@@ -2,8 +2,8 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
-interface Props { title: string; description: string; canonical?: string; ogImage?: string; }
-const { title, description, canonical = Astro.url.pathname, ogImage = '/og/vtooldock.png' } = Astro.props;
+interface Props { title: string; description: string; canonical?: string; ogImage?: string; index?: boolean; }
+const { title, description, canonical = Astro.url.pathname, ogImage = '/og/vtooldock.png', index = true } = Astro.props;
 const canonicalUrl = new URL(canonical, Astro.site ?? Astro.url.origin);
 const ogImageUrl = new URL(ogImage, Astro.site ?? Astro.url.origin);
 const websiteSchema = { '@context':'https://schema.org', '@type':'WebSite', name:'VToolDock', url:new URL('/', Astro.site ?? Astro.url.origin) };
@@ -14,7 +14,7 @@ const websiteSchema = { '@context':'https://schema.org', '@type':'WebSite', name
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={index ? 'index, follow' : 'noindex, follow'} />
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="VToolDock" />
@@ -28,7 +28,7 @@ const websiteSchema = { '@context':'https://schema.org', '@type':'WebSite', name
     <meta property="og:locale" content="ja_JP" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImageUrl} />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%232563eb%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-size=%2255%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22>V</text></svg>" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20260919" />
     <title>{title}</title>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
     <script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2979346074150918" crossorigin="anonymous"></script>

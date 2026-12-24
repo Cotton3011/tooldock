@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { guides } from '../../data/guide-content';
+---
+<BaseLayout title="配信ガイド｜VTuber・配信者の準備と制作 | VToolDock" description="OBS、配信準備、告知、サムネイル制作、配信企画を実際のツールと一緒に学べるVToolDockの配信ガイド。" canonical="/guides/">
+  <div class="container editorial-page">
+    <span class="eyebrow">STREAMING GUIDES</span>
+    <h1>配信ガイド</h1>
+    <p class="editorial-lead">配信前の確認から画像制作、告知、企画、アーカイブ整理まで。実際の作業に沿って、ツールでできることと人が確認することを分けて紹介します。</p>
+    <div class="guide-index">{guides.map((guide) => <article><span>{guide.category}</span><h2><a href={`/guides/${guide.slug}/`}>{guide.title}</a></h2><p>{guide.description}</p><a class="guide-read" href={`/guides/${guide.slug}/`}>ガイドを読む →</a></article>)}</div>
+  </div>
+</BaseLayout>

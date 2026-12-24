@@ -98,6 +98,16 @@ async function report(request: Request, env: Env, id: number): Promise<Response>
 export default { async fetch(request:Request,env:Env):Promise<Response>{
   const url=new URL(request.url);
   try {
+    if (url.protocol !== 'https:' || url.hostname === 'www.vtooldock.com' || url.hostname.endsWith('.workers.dev')) {
+      const canonicalUrl = new URL(`${url.pathname}${url.search}`, 'https://vtooldock.com');
+      return new Response(null, { status: 308, headers: { Location: canonicalUrl.href, 'X-Robots-Tag': 'noindex' } });
+    }
+    const legacyRedirects: Record<string, string> = { '/vtuber/live/': '/developer/', '/vtuber/materials/': '/image/', '/vtuber/preparation/': '/vtuber/' };
+    const legacyTarget = legacyRedirects[url.pathname];
+    if (request.method === 'GET' && legacyTarget) return Response.redirect(new URL(`${legacyTarget}${url.search}`, url), 301);
+    if (request.method === 'GET' && !url.pathname.startsWith('/api/') && url.pathname !== '/' && !url.pathname.endsWith('/') && !url.pathname.split('/').pop()?.includes('.')) {
+      return Response.redirect(new URL(`${url.pathname}/${url.search}`, url), 308);
+    }
     if(request.method==='GET'&&url.pathname==='/api/vtubers/search')return search(request,env);
     if(request.method==='POST'&&url.pathname==='/api/vtubers')return register(request,env);
     const match=url.pathname.match(/^\/api\/vtubers\/(\d+)\/reports$/); if(request.method==='POST'&&match)return report(request,env,Number(match[1]));

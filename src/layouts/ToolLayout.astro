@@ -1,38 +1,104 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import AdSlot from '../components/AdSlot.astro';
 import ToolCard from '../components/ToolCard.astro';
 import toolsData from '../data/tools.json';
 import { categories, categoryPaths, type Tool } from '../lib/tool-types';
 import ToolIcon from '../components/ToolIcon.astro';
+import { toolContent } from '../data/tool-content';
+import { guides } from '../data/guide-content';
 interface Props { tool: Tool; }
 const { tool } = Astro.props;
 const allTools = toolsData as Tool[];
 const relatedIds = tool.relatedTools ?? [];
-const related = allTools.filter((item) => item.enabled && item.id !== tool.id).sort((a, b) => Number(relatedIds.includes(b.id)) - Number(relatedIds.includes(a.id)) || Number(b.category === tool.category) - Number(a.category === tool.category)).slice(0, 4);
-const pageTitle = tool.id === 'name-checker' ? 'VTuber名前検索・登録チェッカー｜名前・読み方を無料検索 | VToolDock' : tool.category === 'vtuber' ? `${tool.name}｜VTuber・配信者向け無料ツール | VToolDock` : `${tool.name}｜無料・ブラウザ完結 - VToolDock`;
-const ogImage = tool.id === 'name-checker' ? '/og/vtuber-name-checker.png' : tool.category === 'vtuber' ? '/og/vtuber-tools.png' : '/og/vtooldock.png';
+const shownToolIds = new Set<string>([tool.id]);
+const related = allTools.filter((item) => item.enabled && item.id !== tool.id && relatedIds.includes(item.id)).filter((item) => {
+  if (shownToolIds.has(item.id)) return false;
+  shownToolIds.add(item.id);
+  return true;
+}).slice(0, 4);
+const detail = toolContent[tool.id];
+const practicalDetails: Record<string, string> = {
+  'character-counter': '配信タイトルや告知文を貼るときは、絵文字・改行を含めて確認してください。投稿先の文字数判定と異なることがあるため、最終的には投稿画面の表示を優先します。台本なら行数も見て、読み上げる段落の長さを調整できます。',
+  'json-formatter': 'OBS連携設定を貼る前にトークンやキーを伏せます。例えば {"scene":"待機","duration":300} を整形すれば、シーン名と秒数を行ごとに確認できます。構文が通っても、連携先がその項目を受け付けるかは別途確認が必要です。',
+  roulette: '視聴者参加型で全員を同じ確率にしたい場合は、一人一項目だけ登録します。同じ名前を二度入れると当たりやすくなるため、抽選前に候補一覧と再抽選の条件を画面で共有してください。',
+  'uuid-generator': '素材名の代わりにIDを使うと、同名ファイルを別案件で扱う際に区別できます。対応表は手元の管理表に保存してください。UUIDはパスワードや短い招待コードには向きません。',
+  'obs-countdown': 'OBSのブラウザソースへこのページのURLを指定し、配信に映したくない入力欄やボタンはソースのクロップで隠します。開始操作はOBSの「対話」画面から行います。シーン切り替えで再読み込みされないかテスト録画で確かめてください。',
+  'stream-idea-generator': '候補が出たら「制限時間」「達成条件」「視聴者の参加方法」を決めると告知できる企画になります。初見ゲームの攻略案なら、到達目標とネタバレを受け付けるかを先に決めてください。',
+  'talk-topic-generator': '話題を一つ選んだら「自分の答え→理由→視聴者への質問」の順にメモすると、コメントが途切れても話を続けやすくなります。体験談に実名や居場所が含まれないか確認してください。',
+  'stream-time-calculator': '23:00開始で3時間なら終了は翌02:00です。日付をまたぐ枠は告知に「翌日02:00終了予定」と書くと誤解を減らせます。休憩を予定するなら追加分へ入れて計算してください。',
+  'obs-text-decorator': 'コピーしたCSSはブラウザソース用HTMLの文字要素へ適用します。OBSの標準テキストソースへ貼っても装飾は反映されません。明るい場面と暗い場面の両方で読めるか確認してください。',
+  'stream-settings-calculator': '上り5Mbpsなら70%の上限は3,500kbpsです。1080p/60fpsの目安下限4,500kbpsを下回るため、解像度やfpsを下げて再計算します。音声分の通信量も見込み、テスト配信で確認してください。',
+  'collab-role-maker': '三人に「進行・ゲーム操作・コメント読み」を割り当てたら、配信開始前に各自が担当できるか確認します。人数より役割が少ない場合は役割が繰り返されるため、兼任を避けたいときは役割を人数分用意してください。',
+};
+const relatedGuides = guides.filter((guide) => detail.guideSlugs.includes(guide.slug));
+const seoTitles: Record<string, string> = {
+  'character-counter': '文字数カウンター｜配信タイトル・告知文を無料計測 | VToolDock',
+  'json-formatter': 'JSON整形・構文チェック｜OBS連携設定にも対応 | VToolDock',
+  'uuid-generator': 'UUID v4生成ツール｜複数IDを無料で一括作成 | VToolDock',
+  'image-resizer': '画像リサイズ・形式変換｜ブラウザで無料加工 | VToolDock',
+  roulette: '配信ルーレット｜お題・参加者を無料抽選 | VToolDock',
+  'stream-title-generator': '配信タイトルメーカー｜YouTube・Twitch向け | VToolDock',
+  'stream-announcement-generator': '配信告知文メーカー｜X向け文章を無料作成 | VToolDock',
+  'stream-schedule-maker': '週間配信スケジュール画像メーカー｜無料作成 | VToolDock',
+  'youtube-thumbnail-resizer': 'YouTubeサムネイルを1280×720にサイズ変更 | VToolDock',
+  'obs-countdown': 'OBS用カウントダウンタイマー｜配信待機画面に | VToolDock',
+  'stream-idea-generator': '配信企画メーカー｜VTuber向けお題を無料抽選 | VToolDock',
+  'talk-topic-generator': '雑談配信の話題メーカー｜トークテーマを無料抽選 | VToolDock',
+  'stream-time-calculator': '配信終了時間計算｜開始時刻と配信時間から算出 | VToolDock',
+  'hashtag-formatter': 'ハッシュタグ整形ツール｜重複・空白を無料整理 | VToolDock',
+  'stream-goal-counter': '配信目標カウンター｜登録者・耐久企画の進捗計算 | VToolDock',
+  'name-checker': 'VTuber名前検索・登録チェッカー｜読み方も検索 | VToolDock',
+  'stream-description-generator': 'YouTube配信概要欄メーカー｜テンプレートを無料作成 | VToolDock',
+  'obs-text-decorator': 'OBS文字装飾CSSメーカー｜テロップを無料作成 | VToolDock',
+  'comment-lottery': '配信コメント抽選ツール｜参加者から無料で抽選 | VToolDock',
+  'collab-role-maker': 'コラボ配信の役割分担メーカー｜担当を無料抽選 | VToolDock',
+  'youtube-chapter-formatter': 'YouTubeチャプター・タイムスタンプ整形ツール | VToolDock',
+  'pre-stream-checklist': 'OBS配信前チェックリスト｜音声・録画・告知を確認 | VToolDock',
+  'mic-level-checker': 'マイク音量チェック｜配信前に無料テスト | VToolDock',
+  'stream-settings-calculator': 'OBS配信ビットレート計算｜回線速度から設定確認 | VToolDock',
+  'thumbnail-text-editor': 'YouTubeサムネイル文字入れ｜無料画像編集ツール | VToolDock',
+  'pinned-comment-generator': 'YouTube固定コメント・配信ルールメーカー | VToolDock',
+};
+const seoHeadings: Record<string, string> = {
+  roulette: '配信ルーレット',
+  'stream-title-generator': '配信タイトルメーカー',
+  'stream-announcement-generator': '配信告知文メーカー',
+  'stream-schedule-maker': '週間配信スケジュール画像メーカー',
+  'youtube-thumbnail-resizer': 'YouTubeサムネイルサイズ変更ツール',
+  'stream-idea-generator': '配信企画メーカー',
+  'talk-topic-generator': '雑談配信の話題メーカー',
+  'stream-time-calculator': '配信終了時間計算ツール',
+  'stream-description-generator': 'YouTube配信概要欄メーカー',
+  'obs-text-decorator': 'OBS文字装飾CSSメーカー',
+  'pre-stream-checklist': 'OBS配信前チェックリスト',
+  'stream-settings-calculator': 'OBS配信ビットレート計算ツール',
+  'thumbnail-text-editor': 'YouTubeサムネイル文字入れツール',
+  'pinned-comment-generator': 'YouTube固定コメント・配信ルールメーカー',
+};
+const pageHeading = seoHeadings[tool.id] ?? tool.name;
+const pageTitle = seoTitles[tool.id] ?? `${tool.name} | VToolDock`;
+const ogImage = tool.id === 'name-checker' ? '/og/vtuber-name-checker.png' : '/og/vtuber-tools.png';
 const privacyNote = tool.id === 'name-checker' ? '検索・登録・通報データはCloudflare上で安全に処理します。' : '入力データは外部へ送信されません。';
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: tool.faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) };
+const applicationSchema = { '@context': 'https://schema.org', '@type': 'WebApplication', name: pageHeading, url: new URL(`${tool.path}/`, Astro.site), description: tool.description, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', browserRequirements: 'JavaScript対応ブラウザ', offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' }, featureList: tool.uses };
 const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
   { '@type': 'ListItem', position: 1, name: 'ホーム', item: new URL('/', Astro.site) },
   { '@type': 'ListItem', position: 2, name: categories[tool.category], item: new URL(categoryPaths[tool.category], Astro.site) },
-  { '@type': 'ListItem', position: 3, name: tool.name, item: new URL(tool.path, Astro.site) },
+  { '@type': 'ListItem', position: 3, name: tool.name, item: new URL(`${tool.path}/`, Astro.site) },
 ] };
 ---
-<BaseLayout title={pageTitle} description={tool.description} canonical={tool.path} ogImage={ogImage}>
+<BaseLayout title={pageTitle} description={tool.description} canonical={`${tool.path}/`} ogImage={ogImage}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(applicationSchema)} />
   <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   <div class:list={["tool-page", "container", `category-${tool.category}`]}>
     <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><a href={categoryPaths[tool.category]}>{categories[tool.category]}</a><span>/</span><span>{tool.name}</span></nav>
     <header class="tool-heading">
       <span class:list={["tool-heading-icon", `category-${tool.category}`]}><ToolIcon name={tool.icon} size={30} /></span>
       <div><span class="eyebrow">{categories[tool.category]}</span>
-      <h1>{tool.name}</h1>
+      <h1>{pageHeading}</h1>
       <p>{tool.description}{privacyNote}</p></div>
     </header>
-    <AdSlot />
-    <p class="back-to-category"><a href={categoryPaths[tool.category]}>← {categories[tool.category]}の一覧へ戻る</a></p>
     <section class="tool-surface" aria-label={`${tool.name} 操作画面`}><slot name="tool" /></section>
     <div class="article-grid">
       <article class="content-card">
@@ -44,7 +110,17 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
         <ul>{tool.uses.map((use) => <li>{use}</li>)}</ul>
       </article>
     </div>
-    <AdSlot />
+    <section class="tool-practical">
+      <h2>配信での使いどころ</h2>
+      <p><strong>向いている人：</strong>{detail.audience}</p>
+      <p><strong>利用例：</strong>{detail.example}</p>
+      <p><strong>注意点・制限：</strong>{detail.caution}</p>
+      {practicalDetails[tool.id] && <p class="practical-detail"><strong>作業のポイント：</strong>{practicalDetails[tool.id]}</p>}
+    </section>
+    <section class="section-block guide-links">
+      <div class="section-heading"><div><span class="eyebrow">STREAMING GUIDES</span><h2>使い方につながる配信ガイド</h2></div></div>
+      <ul>{relatedGuides.map((guide) => <li><a href={`/guides/${guide.slug}/`}>{guide.title}<span aria-hidden="true">→</span></a></li>)}</ul>
+    </section>
     <section class="section-block">
       <div class="section-heading"><div><span class="eyebrow">OTHER TOOLS</span><h2>関連ツール</h2></div></div>
       <div class="tool-grid compact">{related.map((item) => <ToolCard tool={item} />)}</div>
