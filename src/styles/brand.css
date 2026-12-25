@@ -57,3 +57,15 @@
 .pv-deco { -webkit-text-stroke: 2px var(--ink); text-shadow: 3px 3px 0 var(--accent); }
 .pv-wheel i { background: conic-gradient(var(--accent) 0 20%, #fff 0 40%, #555 0 60%, #ddd 0 80%, #999 0); }
 .pv-week i.on::after, .pv-goal em, .pv-mic i, .pv-bingo i.on, .pv-trim i { background: var(--accent); }
+
+/*
+ * 大手企業のサイト（トヨタ、パナソニック、キヤノン、KDDI、ソフトバンク、ヤマハ）を開いて確認した共通点:
+ * ヘッダーは白、企業色は1色、その色は主なボタン・小さな札・現在地に使い、画面の面には塗らない。
+ */
+.cta, .flow-band .cta.light { border-color: var(--accent); background: var(--accent); color: #fff; }
+.cta:hover, .flow-band .cta.light:hover { border-color: #a60015; background: #a60015; color: #fff; }
+.cta.ghost { border-color: var(--line-strong); background: #fff; color: var(--ink); }
+.cta.ghost:hover { border-color: var(--accent); background: #fff; color: var(--accent); }
+.masthead .search-open { border-color: var(--accent); background: var(--accent); color: #fff; }
+.masthead .search-open:hover { border-color: #a60015; background: #a60015; }
+.utility { background: #fff; }
