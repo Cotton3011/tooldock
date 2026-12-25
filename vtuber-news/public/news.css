@@ -1,4 +1,4 @@
-/* watagee.css への追加分（VTuberトピックス固有） */
+/* watagee.css への追加分（VTuberニュース固有） */
 body.news .wordmark{font-weight:900;font-size:22px;text-decoration:none;color:var(--nd-ink)}
 body.news .wordmark strong{color:var(--nd-sns)}
 body.news .image-placeholder{display:grid;place-items:center;aspect-ratio:16/9;width:100%;background:var(--cc);color:var(--nd-ink);font-weight:900;font-size:28px}

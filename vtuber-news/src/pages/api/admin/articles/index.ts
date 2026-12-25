@@ -13,7 +13,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     for (let number = 1; number <= 100; number++) {
       const slug = number === 1 ? baseSlug : `${baseSlug}-${number}`;
       try {
-        const result = await locals.runtime.env.NEWS_DB.prepare('INSERT INTO articles(title,slug,summary,content,thumbnail_key,category_id,status,published_at,created_at,updated_at,author_name,review_status) VALUES(?,?,?,?,?,(SELECT id FROM categories WHERE slug=\'other\'),?,?,?,?,?,?)').bind(value.title, slug, value.summary ?? '', value.content ?? value.sections?.[0]?.content ?? '', value.thumbnail_key ?? null, value.status ?? 'draft', value.status === 'published' ? (value.published_at || now) : null, now, now, String(value.author_name || 'VTuberトピックス編集部').trim(), value.status === 'published' ? 'published' : 'draft').run();
+        const result = await locals.runtime.env.NEWS_DB.prepare('INSERT INTO articles(title,slug,summary,content,thumbnail_key,category_id,status,published_at,created_at,updated_at,author_name,review_status) VALUES(?,?,?,?,?,(SELECT id FROM categories WHERE slug=\'other\'),?,?,?,?,?,?)').bind(value.title, slug, value.summary ?? '', value.content ?? value.sections?.[0]?.content ?? '', value.thumbnail_key ?? null, value.status ?? 'draft', value.status === 'published' ? (value.published_at || now) : null, now, now, String(value.author_name || 'VTuberニュース編集部').trim(), value.status === 'published' ? 'published' : 'draft').run();
         articleId = result.meta.last_row_id!;
         break;
       } catch (error) {

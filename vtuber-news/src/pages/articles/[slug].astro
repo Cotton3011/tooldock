@@ -20,7 +20,7 @@ const renderedContent = markdown(article.content);
 const legacyHeadings = [...renderedContent.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((heading, index) => ({ id: `section-${index + 1}`, text: heading[1].replace(/<[^>]+>/g, '') }));
 let headingIndex = 0;
 const legacyContent = renderedContent.replace(/<h2([^>]*)>/g, (_, attributes) => `<h2${attributes} id="${legacyHeadings[headingIndex++].id}">`);
-const publisher = { '@type': 'Organization', name: 'VTuberトピックス', url: 'https://news.vtooldock.com/about' };
+const publisher = { '@type': 'Organization', name: 'VTuberニュース', url: 'https://news.vtooldock.com/about' };
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: article.title, description: article.summary, datePublished: article.published_at ?? article.created_at, dateModified: article.updated_at, image: image ? [new URL(image, Astro.site).href] : undefined, author: article.author_name ? { '@type': 'Person', name: article.author_name } : publisher, publisher, mainEntityOfPage: articleUrl },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -32,7 +32,7 @@ const tags = (await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT t.name FROM
 const commentCount = await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT COUNT(*) count FROM comments WHERE article_id=? AND status='published'").bind(article.id).first<{ count: number }>();
 ---
 
-<Base title={`${article.title} | VTuberトピックス`} description={article.summary} image={image ? new URL(image, Astro.site).href : undefined} type="article" publishedAt={article.published_at ?? article.created_at} modifiedAt={article.updated_at}>
+<Base title={`${article.title} | VTuberニュース`} description={article.summary} image={image ? new URL(image, Astro.site).href : undefined} type="article" publishedAt={article.published_at ?? article.created_at} modifiedAt={article.updated_at}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
   <div class="news-columns">
       <article class:list={['article-detail', 'news-main', colorClass(article.id)]}>
@@ -45,7 +45,7 @@ const commentCount = await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT COUN
           {sections.length ? sections.map((section, index) => <section class="prose" id={`section-${index + 1}`}>{section.title && section.title !== '本文' && <h2>{section.title}</h2>}<div set:html={markdown(section.content)}></div>{section.images.map(image => <figure class={`image-size--${image.image_size}`} style={image.image_width ? `max-width:min(100%,${image.image_width}px)` : undefined}><img src={imageUrl(image.image_key) ?? ''} alt={image.alt} loading="lazy" style={image.image_height ? `max-height:${image.image_height}px` : undefined} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}</section>) : <div class="prose" set:html={legacyContent}></div>}
         </section>
         {sources.results.length > 0 && <section class="news-sources"><h2>出典</h2><ul>{sources.results.map(source => <li><a href={source.url} target="_blank" rel="noreferrer noopener">{source.label}（{source.source_type}） ↗</a></li>)}</ul></section>}
-        <div class="byline"><span>文：{article.author_name || 'VTuberトピックス編集部'}</span><p class="article-correction-note">内容の誤りに気づいたときは、<a href="/contact">お問い合わせ</a>からお知らせください。</p></div>
+        <div class="byline"><span>文：{article.author_name || 'VTuberニュース編集部'}</span><p class="article-correction-note">内容の誤りに気づいたときは、<a href="/contact">お問い合わせ</a>からお知らせください。</p></div>
         <div class="article-share"><a class="share-x" href={`https://x.com/intent/post?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(articleUrl)}`} target="_blank" rel="noreferrer noopener">Xで共有</a><a class="share-line" href={`https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(articleUrl)}`} target="_blank" rel="noreferrer noopener">LINEで送る</a><button type="button" data-copy-url={articleUrl}>URLをコピー</button></div>
         {tags.length > 0 && <div class="article-end tag-list">{tags.map(tag => <a href={`/tag/${encodeURIComponent(tag.name)}`}># {tag.name}</a>)}</div>}
         {related.length > 0 && <section class="article-end related-articles"><h2>関連記事</h2><ArticleList articles={related} /></section>}

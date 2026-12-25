@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 const articles = await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT id,title FROM articles ORDER BY created_at DESC').all<{ id: number; title: string }>();
 ---
-<Base title="コメント管理 | VTuberトピックス">
+<Base title="コメント管理 | VTuberニュース">
   <section class="admin-head"><div><span class="eyebrow">Admin</span><h1>コメント管理</h1></div><div><a href="/admin/bans">BAN管理</a> <a href="/admin">記事管理へ戻る</a></div></section>
   <form id="admin-comment-form" class="editor-form">
     <h2>管理者コメントを投稿</h2>

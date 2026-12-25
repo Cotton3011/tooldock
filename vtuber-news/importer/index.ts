@@ -54,8 +54,8 @@ async function saveDraft(db: D1Database, fileId: string, modifiedTime: string, a
   const articleId = '(SELECT id FROM articles WHERE slug=?)';
   // batchは1つのトランザクション。途中で失敗した記事は残らない。
   await db.batch([
-    db.prepare("INSERT INTO articles(title,slug,summary,content,category_id,status,published_at,review_status,created_at,updated_at) VALUES(?,?,?,?,(SELECT id FROM categories WHERE slug=?),?,?,?,?,?)")
-      .bind(article.title, slug, article.summary, article.html, article.categorySlug, publish ? 'published' : 'draft', publish ? now : null, publish ? 'published' : 'draft', now, now),
+    db.prepare("INSERT INTO articles(title,slug,summary,content,category_id,status,published_at,review_status,created_at,updated_at,author_name) VALUES(?,?,?,?,(SELECT id FROM categories WHERE slug=?),?,?,?,?,?,?)")
+      .bind(article.title, slug, article.summary, article.html, article.categorySlug, publish ? 'published' : 'draft', publish ? now : null, publish ? 'published' : 'draft', now, now, 'VTuberニュース編集部'),
     ...article.sources.map((url, index) => db.prepare(`INSERT INTO sources(article_id,label,url,source_type,sort_order) VALUES(${articleId},?,?,?,?)`)
       .bind(slug, new URL(url).hostname, url, /^https:\/\/(www\.)?(x|twitter)\.com\//.test(url) ? 'X' : 'Web', index)),
     ...article.tags.flatMap(name => [

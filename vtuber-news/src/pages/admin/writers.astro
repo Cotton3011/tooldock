@@ -2,4 +2,4 @@
 import Base from '../../layouts/Base.astro';
 const {results}=await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT id,email,author_name,status,created_at FROM writers ORDER BY created_at DESC').all<any>();
 ---
-<Base title="投稿者管理 | VTuberトピックス"><h1>投稿者管理</h1><a href="/admin">記事管理へ</a>{results.map(user=><section><h2>{user.author_name}</h2><p>{user.email} — {user.status}</p><form method="post" action={`/api/admin/writers/${user.id}`}><button name="status" value="approved">承認・再承認</button> <button name="status" value="rejected">却下</button> <button name="status" value="revoked">権限解除</button></form></section>)}</Base>
+<Base title="投稿者管理 | VTuberニュース"><h1>投稿者管理</h1><a href="/admin">記事管理へ</a>{results.map(user=><section><h2>{user.author_name}</h2><p>{user.email} — {user.status}</p><form method="post" action={`/api/admin/writers/${user.id}`}><button name="status" value="approved">承認・再承認</button> <button name="status" value="rejected">却下</button> <button name="status" value="revoked">権限解除</button></form></section>)}</Base>

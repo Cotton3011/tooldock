@@ -33,7 +33,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const result = await database.prepare(`INSERT INTO comments(article_id,response_number,display_name,content,public_user_id,reply_to_comment_id,author_type,admin_display_mode,status,created_at,updated_at)
       SELECT ?,COALESCE((SELECT MAX(response_number) FROM comments WHERE article_id=?),0)+1,?,?,?,?,'admin',?,'published',?,? WHERE EXISTS(SELECT 1 FROM articles WHERE id=?) RETURNING id,response_number`)
-      .bind(articleId, articleId, name || (mode === 'visible' ? 'VTuberトピックス 運営' : '名無しさん'), content, publicId, replyId, mode, now, now, articleId).first<{ id: number; response_number: number }>();
+      .bind(articleId, articleId, name || (mode === 'visible' ? 'VTuberニュース 運営' : '名無しさん'), content, publicId, replyId, mode, now, now, articleId).first<{ id: number; response_number: number }>();
     return json(result, 201);
   } catch { return json({ error: '投稿を保存できませんでした。' }, 503); }
 };

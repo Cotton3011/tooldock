@@ -7,6 +7,6 @@ const name = Astro.params.name ?? '';
 const { results } = await published(Astro.locals, 'AND a.id IN (SELECT at.article_id FROM article_tags at JOIN tags t ON t.id=at.tag_id WHERE t.name=?)', [name]);
 if (!results.length) return new Response('タグが見つかりません。', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8', 'x-robots-tag': 'noindex' } });
 ---
-<Base title={`#${name} の記事 | VTuberトピックス`} description={`「${name}」に関する記事の一覧です。`}>
+<Base title={`#${name} の記事 | VTuberニュース`} description={`「${name}」に関する記事の一覧です。`}>
   <section class="portal-section latest-section"><div class="section-head"><h1># {name}</h1></div><ArticleList articles={results} /></section>
 </Base>

@@ -8,7 +8,7 @@ const like = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
 const results = query ? (await published(Astro.locals, "AND (a.title LIKE ? ESCAPE '\\' OR a.summary LIKE ? ESCAPE '\\')", [like, like])).results : [];
 Astro.response.headers.set('X-Robots-Tag', 'noindex, follow');
 ---
-<Base title="検索 | VTuberトピックス">
+<Base title="検索 | VTuberニュース">
   <section class="portal-section"><div class="section-head"><h1>{query ? `「${query}」の検索結果` : '記事を検索'}</h1></div>
     {query ? <ArticleList articles={results} /> : <p class="news-empty">キーワードを入力してください。</p>}
   </section>
