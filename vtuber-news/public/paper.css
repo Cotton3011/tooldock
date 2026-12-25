@@ -1,0 +1,123 @@
+/*
+ * 大手ニュースサイト（ITmedia NEWS、オリコンニュース、音楽ナタリー）の共通点に合わせた仕上げ。
+ * 白地に黒いナビの帯、色は赤1色、見出しは下線、一覧は行と細い線。傾きとずらした影は使わない。
+ */
+body.news,body.news *{--nd-ink:#1a1a1a;--nd-game:#d0021b;--nd-creator:#d0021b;--nd-anime:#d0021b;--nd-sns:#d0021b;--nd-other:#d0021b}
+body.news{--red:#d0021b;--cyan:#d0021b;--pink:#d0021b;--black:#1a1a1a;--line:#e3e3e3;--soft:#f5f5f5;--gray:#666;color:#1a1a1a;background:#fff}
+body.news .topline{height:4px;background:var(--red);animation:none}
+
+/* ヘッダー */
+body.news .site-header{border:0;border-bottom:0;background:#fff;box-shadow:none}
+body.news .site-header::after{content:none}
+body.news .wordmark b{border:0;box-shadow:none;transform:none;border-radius:3px;background:var(--red);animation:none}
+body.news .wordmark:hover b{transform:none}
+body.news .wordmark strong{color:var(--red)}
+body.news .global-service-nav{display:none}
+body.news .site-header .header-search{border:1px solid #bbb;border-radius:3px;box-shadow:none;height:40px}
+body.news .site-header .header-search:focus-within{border-color:var(--black);box-shadow:none}
+body.news .site-header .header-search button{border:0;background:var(--black)}
+body.news .site-header .header-search button:hover{background:var(--red)}
+body.news .site-header .header-popover>summary,body.news .site-header .header-popover[open]>summary{border:1px solid #bbb;border-radius:3px;box-shadow:none}
+body.news .site-header .mobile-menu-panel{border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.14)}
+body.news .gnav{background:var(--black)}
+body.news .gnav ul{display:flex;width:100%;max-width:none;box-sizing:border-box;margin:0;padding-left:26px!important;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+body.news .gnav a{display:flex;align-items:center;min-height:44px;padding:0 20px;border-bottom:3px solid transparent;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none}
+body.news .gnav a:hover{color:#fff;background:#333}
+body.news .gnav a[aria-current="page"]{border-bottom-color:var(--red)}
+
+/* 最新情報の帯は1行の灰色に */
+body.news .live-ticker{border:0!important;border-bottom:1px solid var(--line)!important;background:var(--soft)!important}
+body.news .live-ticker-heading{border:0;border-radius:2px;background:var(--red)!important;color:#fff!important}
+body.news .live-ticker-kind{display:none}
+body.news .live-ticker-item::before{content:"";width:5px;height:5px;margin-right:8px;background:var(--red)}
+
+/* 見出し */
+body.news .section-head{display:flex;align-items:end;gap:12px;margin:36px 0 16px;border-bottom:2px solid var(--black)!important}
+body.news .section-head::after{content:none}
+body.news .section-head h1,body.news .section-head h2,body.news .latest-section .section-head h2{position:relative;margin:0;padding:0 0 10px;transform:none;background:none!important;box-shadow:none!important;color:var(--black)!important;text-shadow:none!important;font-size:21px}
+body.news .section-head h1::before,body.news .section-head h2::before{content:"";position:absolute;left:0;bottom:-2px;width:100%;height:2px;background:var(--red)}
+body.news .section-head h1::after,body.news .section-head h2::after{content:none}
+body.news .section-head span{margin-bottom:10px;color:var(--gray);font-size:12px}
+body.news .section-head a{margin-bottom:6px;margin-left:auto;padding:4px 0;border:0;background:none;font-size:13px}
+body.news .section-caption{display:none}
+body.news .news-home-center{padding-top:0}
+
+/* カードの共通形 */
+body.news .vcard,body.news .vcard:hover,body.news .vcard-hero,body.news .vcard-hero:hover{border:0;box-shadow:none;transform:none}
+body.news .vcard .vcard-media,body.news .vcard.vcard-side .vcard-media,body.news .vcards .vcard .vcard-media{margin:0;border:1px solid var(--line);background:var(--soft)}
+body.news .vcard:hover .vcard-media,body.news .vcard.vcard-side:hover .vcard-media{border-color:var(--line)}
+body.news .vcard:hover .vcard-media img{transform:scale(1.03)}
+body.news .vcard-body{padding:10px 0 0}
+body.news .vcard .vcard-title a{color:var(--black)}
+body.news .vcard:hover .vcard-title a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+body.news .vcard-meta{border:0;padding-top:0}
+body.news .vcard-meta .vcard-arrow{display:none}
+body.news .vcard-badge{animation:none;background:var(--red);color:#fff!important}
+body.news .vcard-noimage{background:#ececec;color:#999}
+body.news .vcard-noimage b{color:#aaa;background:none;border:0;box-shadow:none}
+body.news .vcard-hero .vcard-body{padding:14px 0 0}
+
+/* 最新記事は「左に写真・右に見出し」の行 */
+body.news .vcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+body.news .vcards .vcard{flex-direction:row;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
+body.news .vcards .vcard .vcard-media{position:relative;flex:0 0 200px;aspect-ratio:16/10;min-height:0;align-self:flex-start}
+body.news .vcards .vcard .vcard-media img,body.news .vcards .vcard .vcard-noimage{position:absolute;inset:0}
+body.news .vcards .vcard .vcard-body{padding:0;gap:6px}
+body.news .vcards .vcard .vcard-title{font-size:15px}
+body.news .vcards .vcard .vcard-summary{-webkit-line-clamp:2;font-size:12px}
+
+/* 左右の欄と右の欄 */
+body.news .wide-info-rail .rail,body.news .wide-info-right .rail{border:0;border-top:2px solid var(--black);box-shadow:none}
+body.news .rail h2{padding:10px 0;border-bottom:1px solid var(--line);background:none;color:var(--black)}
+body.news .rail ol{padding:0}
+body.news .rail-ranked a::before{left:0;background:var(--black)}
+body.news .rail-ranked li:nth-child(-n+3) a::before{background:var(--red)}
+body.news .art-columns .sidebar-section{border-top:2px solid var(--black)}
+body.news .art-columns .sidebar-section>h2::before,body.news .art-columns .sidebar-search-section>h2::before{background:var(--red)}
+
+/* 一覧・固定ページ */
+body.news .page-head{border:0;border-radius:0;box-shadow:none;background:#222 url(/photos/mixer-960.webp) center/cover;color:#fff;padding:44px 32px;position:relative;overflow:hidden}
+body.news .page-head::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.66)}
+body.news .page-head::after{height:4px;background:var(--red);animation:none}
+body.news .page-head>*{position:relative}
+body.news .page-head h1,body.news .page-head .page-note{color:#fff}
+body.news .page-kicker{background:var(--red)}
+body.news .page-search{border:0}
+body.news .page-search:focus-within{box-shadow:0 0 0 3px var(--red)}
+body.news .page-search button{border:0;background:var(--black)}
+body.news .page-actions a{border:1px solid #fff;box-shadow:none;color:#fff;background:transparent}
+body.news .page-actions a:hover{background:#fff;color:var(--black)}
+body.news .legal{border:0;border-top:2px solid var(--black);box-shadow:none;padding:28px 0 40px}
+body.news footer.site-foot::before{height:4px;background:var(--red)}
+body.news footer.site-foot .foot-logo b{border:0;box-shadow:none;transform:none;border-radius:3px}
+body.news footer.site-foot .foot-logo strong{color:#fff}
+body.news footer.site-foot nav h2,body.news footer.site-foot nav+nav h2{border-bottom-color:var(--red)}
+body.news .to-top{border:1px solid #bbb;border-radius:3px;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+
+/* 記事 */
+body.news .art .art-cover{border:0;box-shadow:none;background:var(--soft)}
+body.news .art .art-summary{border:0;box-shadow:none;background:var(--soft);border-top:2px solid var(--black)}
+body.news .art .art-toc{border-top:1px solid var(--black)}
+body.news .art .art-body h2{border-bottom:1px solid #999}
+body.news .art .art-body h2::after{width:72px;height:3px;background:var(--red)}
+body.news .art .art-body h3{border-left-color:var(--red)}
+body.news .art .art-body strong{background:linear-gradient(transparent 68%,#ffd9dd 68%)}
+body.news .art .art-body p.voice,body.news .art .art-body p.voice:nth-of-type(n){border-left-color:#bbb}
+body.news .art .art-heading::before{background:var(--red)}
+body.news .art .art-author{border:1px solid var(--line)}
+body.news .art .art-author>b{border:0;box-shadow:none;transform:none;border-radius:3px}
+body.news .art .art-tags a,body.news .art .art-tags a:nth-child(n){box-shadow:none}
+body.news .art #comment-form{border-top:2px solid var(--black)}
+body.news .read-progress span{background:var(--red)}
+
+@media(max-width:1200px){body.news .vcards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+body.news .vcards .vcard{gap:12px;padding:12px 0}
+body.news .vcards .vcard .vcard-media{flex-basis:118px;margin:0}
+body.news .vcards .vcard .vcard-title{font-size:14px}
+body.news .vcards .vcard .vcard-summary{display:none}
+body.news .vcard.vcard-side .vcard-media{margin:0}
+body.news .gnav a{padding:0 14px;font-size:13px}
+body.news .page-head{padding:28px 18px}
+}
+@media(max-width:760px){body.news .gnav ul{padding-left:0!important}}
