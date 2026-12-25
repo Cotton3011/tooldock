@@ -2,48 +2,70 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolCard from '../components/ToolCard.astro';
 import toolsData from '../data/tools.json';
-import type { Tool } from '../lib/tool-types';
+import { categories, categoryPaths, type CategoryId, type Tool } from '../lib/tool-types';
 import { guides } from '../data/guide-content';
 const tools = (toolsData as Tool[]).filter((tool) => tool.enabled);
-const latestToolIds = ['pre-stream-checklist', 'mic-level-checker', 'thumbnail-text-editor', 'stream-settings-calculator', 'pinned-comment-generator'];
-const orderedTools = [...tools].sort((a, b) => {
-  const aIndex = latestToolIds.indexOf(a.id);
-  const bIndex = latestToolIds.indexOf(b.id);
-  return (aIndex < 0 ? Number.MAX_SAFE_INTEGER : aIndex) - (bIndex < 0 ? Number.MAX_SAFE_INTEGER : bIndex);
-});
-// おすすめに表示したツールは新着に再掲しない。
-const shownToolIds = new Set<string>();
-const pickUpTools = orderedTools.filter((tool) => tool.popular).filter((tool) => {
-  if (shownToolIds.has(tool.id) || shownToolIds.size >= 6) return false;
-  shownToolIds.add(tool.id);
-  return true;
-});
-const newTools = orderedTools.filter((tool) => tool.isNew).filter((tool) => {
-  if (shownToolIds.has(tool.id)) return false;
-  shownToolIds.add(tool.id);
-  return true;
-}).slice(0, 6);
+const order: CategoryId[] = ['vtuber', 'text', 'development', 'image', 'random'];
+const groups = order.map((id) => ({ id, name: categories[id], href: categoryPaths[id], tools: tools.filter((tool) => tool.category === id) })).filter((group) => group.tools.length);
+const frequent = ['name-checker', 'pre-stream-checklist', 'thumbnail-text-editor', 'stream-title-generator', 'stream-schedule-maker', 'mic-level-checker']
+  .flatMap((id) => tools.filter((tool) => tool.id === id));
 ---
 <BaseLayout title="VTuber・配信者向け無料ツール | VToolDock" description="VToolDockは、VTuber・配信者の準備、告知、OBS、画像制作、企画を支える無料オンラインツールを提供します。">
-  <section class="hero streamer-hero container">
-    <div class="hero-copy"><span class="eyebrow">FREE TOOLS FOR CREATORS</span><h1>配信準備を、<br /><span>もっとシンプルに。</span></h1><p>VTuber・配信者の準備、告知、OBS、画像制作、企画に役立つ無料ツールを提供します。登録不要、ブラウザ内処理が基本です。</p><a class="primary-link" href="/setup/">配信セットアップを始める <span>→</span></a></div>
-    <div class="mascot-visual"><div class="character-art character-home" role="img" aria-label="金髪できつね耳の配信者キャラクター"></div></div>
-  </section>
-  <section class="section-block container home-paths" aria-labelledby="home-paths-heading">
-    <div class="section-heading"><div><span class="eyebrow">START WITH YOUR TASK</span><h2 id="home-paths-heading">今日の作業から選ぶ</h2></div></div>
-    <p>VToolDockは、配信準備から本番後の整理までを進めるための無料ツールと手順をまとめています。迷ったら配信セットアップで順番に確認できます。</p>
-    <div class="home-path-grid">
-      <article><h3>配信前に確認する</h3><p>音声・画面・公開設定を確認し、告知前の抜けを減らします。</p><a href="/setup/">配信セットアップへ →</a><a href="/vtuber/pre-stream-checklist/">チェックリストへ →</a></article>
-      <article><h3>告知文を用意する</h3><p>日時とURLをまとめ、投稿前にリンクと文字数を確かめます。</p><a href="/vtuber/stream-announcement-generator/">配信告知文を作る →</a><a href="/guides/x-stream-announcement/">告知の手順を読む →</a></article>
-      <article><h3>画像を仕上げる</h3><p>サムネイルを16:9に調整し、縮小表示でも文字が読めるか見ます。</p><a href="/vtuber/youtube-thumbnail-resizer/">画像サイズを調整 →</a><a href="/vtuber/thumbnail-text-editor/">文字を入れる →</a></article>
-      <article><h3>配信中と終了後</h3><p>待機タイマーや抽選を使い、終了後はアーカイブの章立てを整えます。</p><a href="/vtuber/obs-countdown/">待機タイマーへ →</a><a href="/vtuber/youtube-chapter-formatter/">チャプターを整える →</a></article>
+  <div class="container">
+    <section class="home-head">
+      <h1>VTuber・配信者の無料ツール</h1>
+      <p>登録なしで使えます。多くのツールは、入力内容を外に送らずブラウザの中だけで処理します。</p>
+      <div class="home-search" hidden>
+        <label class="search-field" for="tool-search">ツール名や、やりたいことで探す<input id="tool-search" type="search" placeholder="例：サムネイル、タイトル、抽選" autocomplete="off" /></label>
+      </div>
+      <p class="frequent"><span>よく使う</span>{frequent.map((tool) => <a href={`${tool.path}/`}>{tool.name}</a>)}</p>
+    </section>
+
+    <div class="home-layout">
+      <aside class="side-index">
+        <nav aria-label="カテゴリ">{groups.map((group) => <a href={`#${group.id}`}>{group.name}<span>{group.tools.length}</span></a>)}<a href="#guides">配信ガイド<span>{guides.length}</span></a></nav>
+        <div class="side-box"><strong>順番に準備する</strong><p>企画から音声確認までを、上から進められます。</p><a href="/setup/">配信セットアップ</a></div>
+        <div class="side-box"><strong>OBS素材・配信ツール</strong><p>配信時計やタイマーをBOOTHで公開しています。</p><a href="https://cotton593.booth.pm/" target="_blank" rel="noopener noreferrer">Cotton Tools（BOOTH）</a></div>
+      </aside>
+
+      <div class="home-main">
+        <p class="home-empty" role="status" hidden>該当するツールがありません。</p>
+        {groups.map((group) => <section class="tool-group" id={group.id}>
+          <div class="group-head"><h2>{group.name}</h2><a href={group.href}>{group.name}のページ</a></div>
+          <ul class="tool-rows">{group.tools.map((tool) => <li data-search={[tool.name, tool.description, group.name, ...(tool.keywords ?? [])].join(' ')}><ToolCard tool={tool} /></li>)}</ul>
+        </section>)}
+
+        <section class="tool-group" id="guides">
+          <div class="group-head"><h2>配信ガイド</h2><a href="/guides/">すべて見る</a></div>
+          <ul class="link-list">{guides.slice(0, 6).map((guide) => <li><a href={`/guides/${guide.slug}/`}>{guide.title}</a><span>{guide.category}</span></li>)}</ul>
+        </section>
+      </div>
     </div>
-  </section>
-  <aside class="booth-promo container" aria-label="Cotton Tools BOOTHショップのご案内">
-    <div><span class="eyebrow">COTTON TOOLS / BOOTH</span><h2>配信をもっと楽しくする<br />OBS素材・配信ツール</h2><p>配信時計、タイマー、参加型ミニゲームなどを公開中。無料アイテムもあります。</p></div>
-    <a href="https://cotton593.booth.pm/" target="_blank" rel="noopener noreferrer">ショップを見る <span>→</span></a>
-  </aside>
-  <section class="section-block container"><div class="section-heading"><div><span class="eyebrow">PICK UP</span><h2>おすすめツール</h2></div></div><div class="tool-grid">{pickUpTools.map((tool) => <ToolCard tool={tool} />)}</div></section>
-  <section class="section-block container"><div class="section-heading"><div><span class="eyebrow">NEW</span><h2>新着ツール</h2></div></div><div class="tool-grid">{newTools.map((tool) => <ToolCard tool={tool} />)}</div></section>
-  <section class="section-block container home-guides"><div class="section-heading"><div><span class="eyebrow">STREAMING GUIDES</span><h2>配信ガイド</h2></div><a href="/guides/">すべて見る →</a></div><p>ツールを使う前後に確認したい、音声、告知、画像、OBSの手順を紹介します。</p><div class="home-guide-grid">{guides.slice(0, 3).map((guide) => <article><span>{guide.category}</span><h3><a href={`/guides/${guide.slug}/`}>{guide.title}</a></h3><p>{guide.description}</p></article>)}</div></section>
+  </div>
 </BaseLayout>
+<script>
+  const box = document.querySelector<HTMLElement>('.home-search')!;
+  const input = box.querySelector<HTMLInputElement>('input')!;
+  const groups = [...document.querySelectorAll<HTMLElement>('.tool-group:not(#guides)')];
+  const empty = document.querySelector<HTMLElement>('.home-empty')!;
+  const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase('ja');
+  input.addEventListener('input', () => {
+    const words = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+    let total = 0;
+    groups.forEach((group) => {
+      let visible = 0;
+      group.querySelectorAll<HTMLElement>('li').forEach((item) => {
+        item.hidden = !words.every((word) => normalize(item.dataset.search ?? '').includes(word));
+        if (!item.hidden) visible++;
+      });
+      group.hidden = visible === 0;
+      total += visible;
+    });
+    empty.hidden = total > 0;
+    document.querySelector<HTMLElement>('#guides')!.hidden = words.length > 0;
+  });
+  // JavaScriptが使えないときは検索欄を出さない（一覧はそのまま使える）
+  box.hidden = false;
+  if (location.hash === '#tool-search') input.focus();
+  addEventListener('hashchange', () => { if (location.hash === '#tool-search') input.focus(); });
+</script>

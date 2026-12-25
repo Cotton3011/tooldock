@@ -10,10 +10,10 @@ const section = vtuberSections[sectionId];
 const tools = (toolsData as Tool[]).filter((tool) => section.tools.includes(tool.id as never) && tool.enabled);
 ---
 <BaseLayout title={`${section.name}の無料ツール｜VTuber・配信者向け | VToolDock`} description={section.description} canonical={section.path} ogImage="/og/vtuber-tools.png">
-  <div class="category-page container">
-    <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><a href="/vtuber/">VTuber・配信者向け</a><span>/</span><span>{section.name}</span></nav>
-    <header class="directory-heading"><span class="eyebrow">VTUBER TOOLS</span><h1>{section.name}</h1><p>{section.description}</p></header>
-    <nav class="directory-tabs" aria-label="VTuberツール分類"><a href="/vtuber/">総合</a>{Object.entries(vtuberSections).map(([id,item])=><a class:list={[id===sectionId&&'active']} aria-current={id === sectionId ? 'page' : undefined} href={item.path}>{item.name}</a>)}</nav>
+  <div class="category-page container narrow">
+    <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><a href="/vtuber/">配信準備</a><span>/</span><span>{section.name}</span></nav>
+    <header class="page-title"><h1>{section.name}</h1><p>{section.description}</p></header>
+    <nav class="directory-tabs" aria-label="VTuberツール分類"><a href="/vtuber/">総合</a>{Object.entries(vtuberSections).map(([id, item]) => <a aria-current={id === sectionId ? 'page' : undefined} href={item.path}>{item.name}</a>)}</nav>
     <ToolList tools={tools} />
   </div>
 </BaseLayout>

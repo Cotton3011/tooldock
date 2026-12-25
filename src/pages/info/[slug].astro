@@ -26,7 +26,7 @@ export function getStaticPaths() { return ['about', 'privacy', 'terms', 'contact
 const page = pages[Astro.params.slug as keyof typeof pages];
 ---
 <BaseLayout title={`${page.title} | VToolDock`} description={page.description} canonical={Astro.url.pathname}>
-  <div class="container editorial-page info-page"><span class="eyebrow">VTOOLDOCK</span><h1>{page.title}</h1><p class="guide-meta">内容確認日：<time datetime="2026-09-25">2026-09-25</time></p>
+  <div class="container editorial-page info-page"><h1>{page.title}</h1><p class="guide-meta">内容確認日：<time datetime="2026-09-25">2026-09-25</time></p>
     {page.sections.map((section) => <section><h2>{section.heading}</h2>{section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</section>)}
     {'external' in page && <p class="info-external">{page.external.map((link) => <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}</p>}
   </div>

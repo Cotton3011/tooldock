@@ -1,21 +1,10 @@
 ---
-import { categories, type Tool } from '../lib/tool-types';
+import type { Tool } from '../lib/tool-types';
 import ToolIcon from './ToolIcon.astro';
-import cardThemes from '../data/tool-card-themes.json';
 interface Props { tool: Tool; }
 const { tool } = Astro.props;
-const cardTheme = cardThemes[tool.id as keyof typeof cardThemes];
-const hasBanner = Boolean(cardTheme);
-const visualId = tool.id === 'hashtag-formatter' || tool.id === 'stream-description-generator'
-  ? 'stream-announcement-generator'
-  : tool.id;
 ---
-<a data-tool-id={tool.id} class:list={["tool-card", `category-${tool.category}`, hasBanner && "visual-card", hasBanner && `theme-${cardTheme.theme}`, hasBanner && `visual-${cardTheme.illustrationType}`, tool.featured && "is-featured"]} href={`${tool.path}/`}>
-  {hasBanner ? <span class="tool-thumbnail"><img src={`/tool-card-icons/${visualId}.webp`} alt="" loading="lazy" /></span> : <span class="tool-icon"><ToolIcon name={tool.icon} /></span>}
-  <span class="tool-card-body">
-    <span class="card-meta"><span class="eyebrow">{categories[tool.category]}</span>{tool.badge && <span class="tool-badge">{tool.badge}</span>}</span>
-    <strong>{tool.name}</strong>
-    <span>{tool.description}</span>
-  </span>
-  <span class="card-arrow" aria-hidden="true">→</span>
+<a data-tool-id={tool.id} class="tool-row" href={`${tool.path}/`}>
+  <span class="tool-row-icon"><ToolIcon name={tool.icon} /></span>
+  <span class="tool-row-text"><strong>{tool.name}</strong><span>{tool.description}</span></span>
 </a>

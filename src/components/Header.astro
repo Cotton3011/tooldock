@@ -1,39 +1,26 @@
 ---
+import { Search } from '@lucide/astro';
+import { categories, categoryPaths, type CategoryId } from '../lib/tool-types';
+import toolsData from '../data/tools.json';
 const path = Astro.url.pathname;
-const isActive = (href: string, toolPaths: string[] = []) => path === href || toolPaths.some((toolPath) => path.startsWith(toolPath));
-const categoryLinks = [
-  { label: '配信準備', href: '/vtuber/', paths: ['/vtuber/stream-time-calculator', '/vtuber/name-checker', '/vtuber/pre-stream-checklist'] },
-  { label: '告知・文章', href: '/text/', paths: ['/tools/character-counter', '/vtuber/stream-title-generator', '/vtuber/stream-announcement-generator', '/vtuber/stream-description-generator', '/vtuber/hashtag-formatter', '/vtuber/youtube-chapter-formatter', '/vtuber/pinned-comment-generator'] },
-  { label: '配信・OBS', href: '/developer/', paths: ['/tools/json-formatter', '/tools/uuid-generator', '/vtuber/obs-countdown', '/vtuber/obs-text-decorator', '/vtuber/stream-goal-counter', '/vtuber/mic-level-checker', '/vtuber/stream-settings-calculator'] },
-  { label: '画像・素材', href: '/image/', paths: ['/tools/image-resizer', '/vtuber/youtube-thumbnail-resizer', '/vtuber/stream-schedule-maker', '/vtuber/thumbnail-text-editor'] },
-  { label: '企画・抽選', href: '/random/', paths: ['/tools/roulette', '/vtuber/stream-idea-generator', '/vtuber/talk-topic-generator', '/vtuber/comment-lottery', '/vtuber/collab-role-maker'] },
-];
+const order: CategoryId[] = ['vtuber', 'text', 'development', 'image', 'random'];
+// 今いるツールのカテゴリも、ナビで選択中にする
+const current = toolsData.find((tool) => path.startsWith(`${tool.path}/`))?.category as CategoryId | undefined;
+const links = [...order.map((id) => ({ label: categories[id], href: categoryPaths[id], active: path === categoryPaths[id] || current === id })),
+  { label: 'ガイド', href: '/guides/', active: path.startsWith('/guides/') }];
 ---
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/" aria-label="VToolDock ホーム">
-      <span class="brand-mark" aria-hidden="true">V</span>
-      <span>VToolDock</span>
-    </a>
+    <a class="brand" href="/" aria-label="VToolDock ホーム"><span class="brand-mark" aria-hidden="true">V</span><span>VToolDock</span></a>
     <nav aria-label="メインナビゲーション">
-      {categoryLinks.map((item) => {
-        const active = isActive(item.href, item.paths);
-        return <a class:list={{ 'nav-primary': active }} aria-current={active ? 'page' : undefined} href={item.href}>{item.label}</a>;
-      })}
-      <a class:list={{ 'nav-primary': path.startsWith('/guides/') }} aria-current={path.startsWith('/guides/') ? 'page' : undefined} href="/guides/">配信ガイド</a>
+      {links.map((item) => <a aria-current={item.active ? 'page' : undefined} href={item.href}>{item.label}</a>)}
     </nav>
+    <a class="header-search-link" href="/#tool-search"><Search size={17} aria-hidden="true" /><span>ツールを探す</span></a>
   </div>
 </header>
-
 <script>
-  const revealCurrentCategory = () => {
-    const nav = document.querySelector<HTMLElement>('.site-header nav');
-    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!nav || !active) return;
-    // ページの縦位置を動かさず、選択中のタブを横方向だけ中央へ寄せる。
-    nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
-  };
-  revealCurrentCategory();
-  document.addEventListener('astro:page-load', revealCurrentCategory);
-  window.addEventListener('resize', revealCurrentCategory);
+  // 選択中の項目が画面外にあれば、横方向だけ寄せる
+  const nav = document.querySelector<HTMLElement>('.site-header nav');
+  const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (nav && active) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
 </script>

@@ -91,43 +91,33 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
   <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <script is:inline type="application/ld+json" set:html={JSON.stringify(applicationSchema)} />
   <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  <div class:list={["tool-page", "container", `category-${tool.category}`]}>
+  <div class="tool-page container">
     <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><a href={categoryPaths[tool.category]}>{categories[tool.category]}</a><span>/</span><span>{tool.name}</span></nav>
     <header class="tool-heading">
-      <span class:list={["tool-heading-icon", `category-${tool.category}`]}><ToolIcon name={tool.icon} size={30} /></span>
-      <div><span class="eyebrow">{categories[tool.category]}</span>
-      <h1>{pageHeading}</h1>
-      <p>{tool.description}{privacyNote}</p></div>
+      <span class="tool-row-icon"><ToolIcon name={tool.icon} size={26} /></span>
+      <div><h1>{pageHeading}</h1><p>{tool.description}{privacyNote}</p></div>
     </header>
     <section class="tool-surface" aria-label={`${tool.name} 操作画面`}><slot name="tool" /></section>
-    <div class="article-grid">
-      <article class="content-card">
+    <div class="tool-columns">
+      <article class="tool-article">
         <h2>使い方</h2>
         <slot name="usage" />
-      </article>
-      <article class="content-card">
         <h2>主な用途</h2>
         <ul>{tool.uses.map((use) => <li>{use}</li>)}</ul>
+        <h2>配信での使いどころ</h2>
+        <dl>
+          <dt>向いている人</dt><dd>{detail.audience}</dd>
+          <dt>利用例</dt><dd>{detail.example}</dd>
+          <dt>注意点・制限</dt><dd>{detail.caution}</dd>
+          {practicalDetails[tool.id] && <><dt>作業のポイント</dt><dd>{practicalDetails[tool.id]}</dd></>}
+        </dl>
+        <h2>よくある質問</h2>
+        <div class="faq-list">{tool.faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
       </article>
+      <aside class="tool-aside">
+        {related.length > 0 && <section><h2>関連ツール</h2><ul class="tool-rows">{related.map((item) => <li><ToolCard tool={item} /></li>)}</ul></section>}
+        {relatedGuides.length > 0 && <section><h2>配信ガイド</h2><ul class="link-list">{relatedGuides.map((guide) => <li><a href={`/guides/${guide.slug}/`}>{guide.title}</a></li>)}</ul></section>}
+      </aside>
     </div>
-    <section class="tool-practical">
-      <h2>配信での使いどころ</h2>
-      <p><strong>向いている人：</strong>{detail.audience}</p>
-      <p><strong>利用例：</strong>{detail.example}</p>
-      <p><strong>注意点・制限：</strong>{detail.caution}</p>
-      {practicalDetails[tool.id] && <p class="practical-detail"><strong>作業のポイント：</strong>{practicalDetails[tool.id]}</p>}
-    </section>
-    <section class="section-block guide-links">
-      <div class="section-heading"><div><span class="eyebrow">STREAMING GUIDES</span><h2>使い方につながる配信ガイド</h2></div></div>
-      <ul>{relatedGuides.map((guide) => <li><a href={`/guides/${guide.slug}/`}>{guide.title}<span aria-hidden="true">→</span></a></li>)}</ul>
-    </section>
-    <section class="section-block">
-      <div class="section-heading"><div><span class="eyebrow">OTHER TOOLS</span><h2>関連ツール</h2></div></div>
-      <div class="tool-grid compact">{related.map((item) => <ToolCard tool={item} />)}</div>
-    </section>
-    <section class="section-block faq-section">
-      <div class="section-heading"><div><span class="eyebrow">FAQ</span><h2>よくある質問</h2></div></div>
-      <div class="faq-list">{tool.faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
-    </section>
   </div>
 </BaseLayout>

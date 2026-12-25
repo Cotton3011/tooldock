@@ -21,7 +21,7 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
   <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   <article class="container editorial-page guide-article">
     <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a> / <a href="/guides/">配信ガイド</a> / {guide.title}</nav>
-    <span class="eyebrow">{guide.category}</span><h1>{guide.title}</h1>
+    <h1>{guide.title}</h1>
     <p class="editorial-lead">{guide.description}</p>
     <p class="guide-meta">内容確認日：<time datetime={reviewedAt}>{reviewedAt}</time></p>
     <figure class="guide-figure"><img src={guide.image.src} alt={guide.image.alt} width="1680" height="945" loading="eager" /><figcaption>この記事で確認する流れ</figcaption></figure>

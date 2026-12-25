@@ -3,53 +3,36 @@ import ToolCard from './ToolCard.astro';
 import type { Tool } from '../lib/tool-types';
 interface Props { tools: Tool[]; }
 const { tools } = Astro.props;
-const shownToolIds = new Set<string>();
-const uniqueTools = tools.filter((tool) => {
-  if (shownToolIds.has(tool.id)) return false;
-  shownToolIds.add(tool.id);
-  return true;
-});
+const uniqueTools = [...new Map(tools.map((tool) => [tool.id, tool])).values()];
 ---
-<section class="section-block tool-directory">
-  <div class="section-heading"><div><span class="eyebrow">TOOLS</span><h2>ツール一覧</h2></div><p class="tool-result-count" role="status" aria-live="polite">{uniqueTools.length}件</p></div>
+<section class="tool-directory">
   <div class="tool-list-controls" hidden>
-    <div class="tool-filter-buttons" role="group" aria-label="ツールの絞り込み">
-      <button type="button" data-filter="all" aria-pressed="true">すべて</button>
-      <button type="button" data-filter="popular" aria-pressed="false">人気</button>
-      <button type="button" data-filter="new" aria-pressed="false">新着</button>
-    </div>
-    <label class="tool-search-label">ツールを検索<input type="search" placeholder="ツール名・キーワード" autocomplete="off" /></label>
+    <label class="search-field">このページのツールを絞り込む<input type="search" placeholder="例：タイトル、サムネイル" autocomplete="off" /></label>
+    <p class="tool-result-count" role="status" aria-live="polite">{uniqueTools.length}件</p>
   </div>
-  <div class="tool-grid">
-    {uniqueTools.map((tool) => <div class="tool-list-item" data-popular={String(!!tool.popular)} data-new={String(!!tool.isNew)} data-search={[tool.name, tool.description, ...(tool.keywords ?? [])].join(' ')}><ToolCard tool={tool} /></div>)}
-  </div>
+  <ul class="tool-rows">
+    {uniqueTools.map((tool) => <li class="tool-list-item" data-search={[tool.name, tool.description, ...(tool.keywords ?? [])].join(' ')}><ToolCard tool={tool} /></li>)}
+  </ul>
   <p class="tool-list-empty" hidden={uniqueTools.length > 0}>該当するツールがありません。</p>
 </section>
 <script>
   document.querySelectorAll<HTMLElement>('.tool-directory').forEach((directory) => {
     const controls = directory.querySelector<HTMLElement>('.tool-list-controls')!;
     const search = controls.querySelector<HTMLInputElement>('input')!;
-    const buttons = Array.from(controls.querySelectorAll<HTMLButtonElement>('button'));
     const items = Array.from(directory.querySelectorAll<HTMLElement>('.tool-list-item'));
     const count = directory.querySelector<HTMLElement>('.tool-result-count')!;
     const empty = directory.querySelector<HTMLElement>('.tool-list-empty')!;
-    let filter = 'all';
     const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase('ja');
-    const update = () => {
+    search.addEventListener('input', () => {
       const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
       let visible = 0;
       items.forEach((item) => {
-        const matchesFilter = filter === 'all' || item.dataset[filter] === 'true';
-        const matchesSearch = words.every((word) => normalize(item.dataset.search ?? '').includes(word));
-        item.hidden = !matchesFilter || !matchesSearch;
+        item.hidden = !words.every((word) => normalize(item.dataset.search ?? '').includes(word));
         if (!item.hidden) visible++;
       });
-      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
       count.textContent = `${visible} / ${items.length}件`;
       empty.hidden = visible > 0;
-    };
-    buttons.forEach((button) => button.addEventListener('click', () => { filter = button.dataset.filter!; update(); }));
-    search.addEventListener('input', update);
+    });
     // JavaScriptが使えない場合も、全ツールへのリンクを残す。
     controls.hidden = false;
   });
