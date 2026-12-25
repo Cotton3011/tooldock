@@ -6,6 +6,8 @@ import { published, date, imageUrl, markdown, type Article } from '../../lib/new
 import { readSections } from '../../lib/sections';
 import Sidebar from '../../components/Sidebar.astro';
 import Icon from '../../components/Icon.astro';
+import Poll from '../../components/Poll.astro';
+import ShareButtons from '../../components/ShareButtons.astro';
 
 const article = await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT a.* FROM articles a WHERE a.slug=? AND a.status='published'").bind(Astro.params.slug).first<Article>();
 if (!article) return new Response(null, { status: 404 });
@@ -41,8 +43,6 @@ const older = await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT title,slug 
 const newer = await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT title,slug FROM articles WHERE status='published' AND id!=? AND published_at>? ORDER BY published_at LIMIT 1").bind(article.id, publishedAt).first<{ title: string; slug: string }>();
 const authorName = article.author_name || 'VTuberニュース編集部';
 const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
-const xShare = `https://x.com/intent/post?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(articleUrl)}`;
-const lineShare = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(articleUrl)}`;
 ---
 
 <Base title={`${article.title} | VTuberニュース`} description={article.summary} image={image ? new URL(image, Astro.site).href : undefined} type="article" publishedAt={publishedAt} modifiedAt={article.updated_at}>
@@ -61,11 +61,7 @@ const lineShare = `https://social-plugins.line.me/lineit/share?url=${encodeURICo
           <li><Icon name="clock" />約{minutes}分で読めます</li>
           <li><Icon name="comment" /><a href="#comments">コメント {commentCount?.count ?? 0}件</a></li>
         </ul>
-        <div class="art-share art-share-mini">
-          <a class="share-x" href={xShare} target="_blank" rel="noreferrer noopener" aria-label="Xで共有"><b aria-hidden="true">𝕏</b></a>
-          <a class="share-line" href={lineShare} target="_blank" rel="noreferrer noopener" aria-label="LINEで送る"><b aria-hidden="true">LINE</b></a>
-          <button type="button" data-copy-url={articleUrl} aria-label="URLをコピー"><Icon name="link" /><span></span></button>
-        </div>
+        <ShareButtons url={articleUrl} title={article.title} />
       </div>
 
       {image && <figure class="art-cover"><img src={image} alt="" /></figure>}
@@ -82,14 +78,11 @@ const lineShare = `https://social-plugins.line.me/lineit/share?url=${encodeURICo
 
       {tags.length > 0 && <div class="art-tags">{tags.map(tag => <a href={`/tag/${encodeURIComponent(tag.name)}`}># {tag.name}</a>)}</div>}
 
-      <section class="art-share-block">
-        <p>この記事を共有する</p>
-        <div class="art-share">
-          <a class="share-x" href={xShare} target="_blank" rel="noreferrer noopener"><b aria-hidden="true">𝕏</b><span>Xで共有</span></a>
-          <a class="share-line" href={lineShare} target="_blank" rel="noreferrer noopener"><Icon name="comment" /><span>LINEで送る</span></a>
-          <button type="button" data-copy-url={articleUrl}><Icon name="link" /><span>URLをコピー</span></button>
-        </div>
-      </section>
+      <ShareButtons url={articleUrl} title={article.title} />
+
+      {article.poll_question && <Poll articleId={article.id} question={article.poll_question} />}
+
+      {article.admin_note && <section class="admin-note"><h2>管理側のひとこと</h2><p>{article.admin_note}</p></section>}
 
       <section class="art-author"><b aria-hidden="true">V</b><div><small>この記事を書いた人</small><strong>{authorName}</strong><p>内容の誤りに気づいたときは、<a href="/contact">お問い合わせ</a>からお知らせください。</p></div></section>
 
@@ -104,13 +97,6 @@ const lineShare = `https://social-plugins.line.me/lineit/share?url=${encodeURICo
     <Sidebar latest={latest} />
   </div>
   <script>
-    document.querySelectorAll<HTMLButtonElement>('[data-copy-url]').forEach(button => button.addEventListener('click', async () => {
-      const label = button.querySelector('span')!;
-      const before = label.textContent;
-      await navigator.clipboard.writeText(button.dataset.copyUrl || location.href);
-      label.textContent = 'コピーしました';
-      window.setTimeout(() => { label.textContent = before; }, 1800);
-    }));
     // 本文を読み進めた割合を、画面上部の線で示す
     const bar = document.querySelector<HTMLElement>('.read-progress span');
     const body = document.querySelector<HTMLElement>('.art-body');

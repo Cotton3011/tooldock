@@ -8,6 +8,8 @@ CONFIDENCE: HIGH
 REASON: この題材を選んだ理由を1文
 TITLE: 20〜45字のタイトル
 SUMMARY: 100〜130字の要約
+POLL_QUESTION: 「はい・いいえ」で答えられる読者アンケートの質問を1つ。なければ NONE
+ADMIN_NOTE: 管理側のひとこと（1〜2文。改行しない）。なければ NONE
 THUMBNAIL_SOURCE: サムネイルにする画像があるページのURL。なければ NONE
 <IMAGE>
 MIME_TYPE: image/png

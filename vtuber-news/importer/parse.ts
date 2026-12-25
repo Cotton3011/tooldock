@@ -3,7 +3,7 @@ export const categorySlugs: Record<string, string> = {
   '話題': 'topic', '賛否両論': 'debate', '騒動': 'incident', '活動休止・卒業': 'hiatus-graduation', '発表': 'announcement', 'その他': 'other',
 };
 
-export type ParsedArticle = { title: string; summary: string; categorySlug: string; tags: string[]; html: string; sources: string[]; updateSlug: string | null; thumbnailSource: string | null };
+export type ParsedArticle = { title: string; summary: string; categorySlug: string; tags: string[]; html: string; sources: string[]; updateSlug: string | null; thumbnailSource: string | null; pollQuestion: string | null; adminNote: string | null };
 
 const xPost = /^https:\/\/(?:www\.)?(?:x|twitter)\.com\/[A-Za-z0-9_]+\/status\/\d+(?:\?[^\s]*)?$/;
 const httpsUrl = /^https:\/\/[^\s<>"']+$/;
@@ -74,9 +74,11 @@ export function parseArticle(document: string): ParsedArticle {
     if (!updateSlug) throw new Error('UPDATEには、TARGET_ARTICLE_ID に更新する記事のURLが必要です。');
   }
   const thumbnail = field('THUMBNAIL_SOURCE');
+  // 任意の欄。NONE や空欄は「なし」
+  const optional = (name: string, max: number) => { const value = field(name); return value && value.toUpperCase() !== 'NONE' ? value.slice(0, max) : null; };
 
   const tags = [...new Set(field('TAGS').split(/[,、]/).map(tag => tag.trim()).filter(tag => tag && tag.length <= 40))].slice(0, 10);
-  return { title, summary, categorySlug: categorySlugs[category] ?? 'other', tags, html: toHtml(body), sources, updateSlug, thumbnailSource: httpsUrl.test(thumbnail) ? thumbnail : null };
+  return { title, summary, categorySlug: categorySlugs[category] ?? 'other', tags, html: toHtml(body), sources, updateSlug, thumbnailSource: httpsUrl.test(thumbnail) ? thumbnail : null, pollQuestion: optional('POLL_QUESTION', 200), adminNote: optional('ADMIN_NOTE', 500) };
 }
 
 // 同じ話題の二重投稿を避けるための、タイトルの2文字組の一致率（0〜1）。

@@ -70,8 +70,10 @@ const sourceRows = (db: D1Database, slug: string, article: ParsedArticle) => {
 // 既存の記事を、URLと公開日を変えずに差し替える
 async function updateArticle(db: D1Database, fileId: string, modifiedTime: string, article: ParsedArticle, id: number, slug: string, thumbnail: string | null) {
   await db.batch([
-    db.prepare('UPDATE articles SET title=?,summary=?,content=?,thumbnail_key=COALESCE(?,thumbnail_key),updated_at=? WHERE id=?')
-      .bind(article.title, article.summary, article.html, thumbnail, new Date().toISOString(), id),
+    // 質問が変わるときは、前の回答を消す
+    db.prepare('DELETE FROM poll_votes WHERE article_id=? AND EXISTS(SELECT 1 FROM articles WHERE id=? AND ? IS NOT NULL AND poll_question IS NOT ?)').bind(id, id, article.pollQuestion, article.pollQuestion),
+    db.prepare('UPDATE articles SET title=?,summary=?,content=?,thumbnail_key=COALESCE(?,thumbnail_key),poll_question=COALESCE(?,poll_question),admin_note=COALESCE(?,admin_note),updated_at=? WHERE id=?')
+      .bind(article.title, article.summary, article.html, thumbnail, article.pollQuestion, article.adminNote, new Date().toISOString(), id),
     // 管理画面で編集した記事は本文がセクション側にあるので、差し替え時は消す
     db.prepare('DELETE FROM article_section_images WHERE section_id IN (SELECT id FROM article_sections WHERE article_id=?)').bind(id),
     db.prepare('DELETE FROM article_sections WHERE article_id=?').bind(id),
@@ -90,8 +92,8 @@ async function saveDraft(db: D1Database, fileId: string, modifiedTime: string, a
   const articleId = '(SELECT id FROM articles WHERE slug=?)';
   // batchは1つのトランザクション。途中で失敗した記事は残らない。
   await db.batch([
-    db.prepare("INSERT INTO articles(title,slug,summary,content,thumbnail_key,category_id,status,published_at,review_status,created_at,updated_at,author_name) VALUES(?,?,?,?,?,(SELECT id FROM categories WHERE slug=?),?,?,?,?,?,?)")
-      .bind(article.title, slug, article.summary, article.html, thumbnail, article.categorySlug, publish ? 'published' : 'draft', publish ? now : null, publish ? 'published' : 'draft', now, now, 'VTuberニュース編集部'),
+    db.prepare("INSERT INTO articles(title,slug,summary,content,thumbnail_key,category_id,status,published_at,review_status,created_at,updated_at,author_name,poll_question,admin_note) VALUES(?,?,?,?,?,(SELECT id FROM categories WHERE slug=?),?,?,?,?,?,?,?,?)")
+      .bind(article.title, slug, article.summary, article.html, thumbnail, article.categorySlug, publish ? 'published' : 'draft', publish ? now : null, publish ? 'published' : 'draft', now, now, 'VTuberニュース編集部', article.pollQuestion, article.adminNote),
     ...sourceRows(db, slug, article),
     record(db, fileId, 'imported', null, modifiedTime),
     db.prepare(`UPDATE drive_imports SET article_id=${articleId} WHERE drive_file_id=?`).bind(slug, fileId),

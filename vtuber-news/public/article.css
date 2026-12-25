@@ -162,3 +162,40 @@ body.news .art #comment-form>button[type=submit]{border:2px solid var(--black)!i
 body.news .art-columns .sidebar-ranking a{display:flex;gap:10px;align-items:flex-start;min-height:0}
 body.news .art-columns .sidebar-ranking img,body.news .art-columns .sidebar-ranking .ranking-placeholder{flex:none;align-self:flex-start}
 body.news .art-columns .sidebar-ranking strong{flex:1;min-width:0;align-self:flex-start}
+
+/* 共有ボタン */
+body.news .art .share-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+body.news .art .art-head .share-row{padding:14px 0;border-block:1px solid var(--line)}
+body.news .art .share-row a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;color:#fff;font-size:14px;font-weight:900;text-decoration:none;transition:opacity .15s}
+body.news .art .share-row a:hover{color:#fff;opacity:.82}
+body.news .art .share-row .share-x{background:#262522}
+body.news .art .share-row .share-line{background:#06c755}
+body.news .art .share-row .share-hatena{background:#00a4de}
+
+/* 読者アンケート */
+body.news .art .poll{margin-top:24px;padding:18px 20px 20px;border:1px solid var(--line);border-radius:4px;background:var(--soft)}
+body.news .art .poll-label{margin:0;font-size:14px}
+body.news .art .poll h2{margin:6px 0 10px;padding:0;border:0;background:none;box-shadow:none;text-shadow:none;color:var(--black);font-size:16px;line-height:1.7;font-weight:900}
+body.news .art .poll-hint{margin:0 0 10px;font-size:12px;color:var(--gray)}
+body.news .art .poll-options{display:flex;flex-wrap:wrap;gap:8px}
+body.news .art .poll-options[hidden]{display:none}
+body.news .art .poll-options button{min-height:46px;margin:0;padding:0 18px;border:0;border-radius:4px;background:var(--red);box-shadow:none;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+body.news .art .poll-options button:hover{background:var(--black)}
+body.news .art .poll-options button:disabled{opacity:.6;cursor:default}
+body.news .art .poll-result{display:grid;gap:10px;margin:0}
+body.news .art .poll-result[hidden]{display:none}
+body.news .art .poll-result div{display:grid;gap:4px}
+body.news .art .poll-result dt{font-size:13px;font-weight:900}
+body.news .art .poll-result dd{display:flex;align-items:center;gap:10px;margin:0}
+body.news .art .poll-bar{flex:1;height:12px;background:#e2e2e2}
+body.news .art .poll-bar i{display:block;width:0;height:100%;background:var(--red);transition:width .4s}
+body.news .art [data-result="no"] .poll-bar i{background:var(--cyan,#00b8d9)}
+body.news .art [data-result="unsure"] .poll-bar i{background:#999}
+body.news .art .poll-result b{min-width:96px;font-size:12px;text-align:right}
+body.news .art .poll-message:empty{display:none}
+body.news .art .poll-message{margin:10px 0 0;font-size:12px;color:#c00000}
+
+/* 管理側のひとこと */
+body.news .art .admin-note{margin-top:18px;padding:18px 20px;border:0;border-left:4px solid var(--red);background:var(--soft)}
+body.news .art .admin-note h2{margin:0 0 8px;padding:0;border:0;background:none;box-shadow:none;text-shadow:none;color:var(--black);font-size:14px;font-weight:900}
+body.news .art .admin-note p{margin:0;font-size:15px;line-height:1.95;white-space:pre-wrap}

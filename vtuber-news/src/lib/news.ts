@@ -1,5 +1,5 @@
 import sanitizeHtml from 'sanitize-html';
-export type Article = { id: number; title: string; slug: string; summary: string; content: string; thumbnail_key: string | null; category_id: number; status: string; published_at: string | null; created_at: string; updated_at: string; category_name: string; category_slug: string; author_name?: string; author_type?: string; comment_count?: number };
+export type Article = { id: number; title: string; slug: string; summary: string; content: string; thumbnail_key: string | null; category_id: number; status: string; published_at: string | null; created_at: string; updated_at: string; category_name: string; category_slug: string; author_name?: string; author_type?: string; poll_question?: string | null; admin_note?: string | null; comment_count?: number };
 export function db(locals: App.Locals) { return locals.runtime.env.NEWS_DB; }
 export function imageUrl(key: string | null) { return key ? `/images/${key}` : null; }
 export function date(value: string | null, includeTime = true) { return value ? new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long', timeStyle: includeTime ? 'short' : undefined, timeZone: 'Asia/Tokyo' }).format(new Date(value)) : ''; }

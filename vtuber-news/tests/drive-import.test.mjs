@@ -115,7 +115,7 @@ assert.deepEqual(example.sources,['https://example.com/1','https://example.com/2
 console.log('prompt sample: ok');
 
 // 指定の入稿フォーマット（CATEGORY・TAGSの行なし）と、本文の画像・Xの埋め込み
-const manual=['<VTNEWS_ARTICLE>','ARTICLE_ACTION: CREATE','TARGET_ARTICLE_ID: NONE','CONFIDENCE: HIGH','REASON: 確認のため','TITLE: スクリーンショット付きの原稿','SUMMARY: 要約です。','THUMBNAIL_SOURCE: NONE','<IMAGE>','MIME_TYPE: image/png','BASE64: NONE','</IMAGE>','BODY_MARKDOWN:','冒頭の段落。','[[IMG]]','## 反応','https://x.com/example/status/456','出典','https://example.com/screenshot','</VTNEWS_ARTICLE>'].join('\n');
+const manual=['<VTNEWS_ARTICLE>','ARTICLE_ACTION: CREATE','TARGET_ARTICLE_ID: NONE','CONFIDENCE: HIGH','REASON: 確認のため','POLL_QUESTION: これは必要だと思いますか？','ADMIN_NOTE: 見守ります。','TITLE: スクリーンショット付きの原稿','SUMMARY: 要約です。','THUMBNAIL_SOURCE: NONE','<IMAGE>','MIME_TYPE: image/png','BASE64: NONE','</IMAGE>','BODY_MARKDOWN:','冒頭の段落。','[[IMG]]','## 反応','https://x.com/example/status/456','出典','https://example.com/screenshot','</VTNEWS_ARTICLE>'].join('\n');
 for(const [id,mimeType] of [['i',undefined],['j','application/vnd.openxmlformats-officedocument.wordprocessingml.document']]){
   files=[{id,modifiedTime:'1',mimeType}];
   bodies[id]=id==='i'?manual:manual.replace('スクリーンショット付きの原稿','アップロードされたワード文書の確認').replace('example.com/screenshot','example.com/word');
@@ -124,6 +124,8 @@ for(const [id,mimeType] of [['i',undefined],['j','application/vnd.openxmlformats
   const row=sqlite.prepare('SELECT * FROM articles ORDER BY id DESC LIMIT 1').get();
   assert.equal(row.status,'published');
   assert.equal(row.thumbnail_key,null);
+  assert.equal(row.poll_question,'これは必要だと思いますか？');
+  assert.equal(row.admin_note,'見守ります。');
   assert.equal(stored.size,1);
   const [key]=stored.keys();
   assert.ok(row.content.includes('<img src="/images/'+key+'"'));

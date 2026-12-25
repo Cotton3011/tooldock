@@ -1,0 +1,11 @@
+---
+const { url, title } = Astro.props as { url: string; title: string };
+const u = encodeURIComponent(url);
+const t = encodeURIComponent(title);
+---
+
+<div class="share-row">
+  <a class="share-x" href={`https://x.com/intent/post?text=${t}&url=${u}`} target="_blank" rel="noreferrer noopener">Xで共有</a>
+  <a class="share-line" href={`https://social-plugins.line.me/lineit/share?url=${u}`} target="_blank" rel="noreferrer noopener">LINEで送る</a>
+  <a class="share-hatena" href={`https://b.hatena.ne.jp/add?mode=confirm&url=${u}&title=${t}`} target="_blank" rel="noreferrer noopener">はてブ</a>
+</div>

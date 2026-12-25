@@ -1,0 +1,46 @@
+---
+const { articleId, question } = Astro.props as { articleId: number; question: string };
+const options = [['yes', 'はい'], ['no', 'いいえ'], ['unsure', 'どちらともいえない']];
+---
+
+<section class="poll" data-article-id={articleId} aria-labelledby="poll-question">
+  <p class="poll-label">読者アンケート</p>
+  <h2 id="poll-question">{question}</h2>
+  <p class="poll-hint">回答して統計を見る</p>
+  <div class="poll-options">{options.map(([value, label]) => <button type="button" data-choice={value}>{label}</button>)}</div>
+  <dl class="poll-result" hidden>{options.map(([value, label]) => <div data-result={value}><dt>{label}</dt><dd><span class="poll-bar"><i></i></span><b></b></dd></div>)}</dl>
+  <p class="poll-message" role="status"></p>
+</section>
+<script>
+  const poll = document.querySelector<HTMLElement>('.poll')!;
+  const articleId = Number(poll.dataset.articleId);
+  const storageKey = `vtnews_poll_${articleId}`;
+  const message = poll.querySelector<HTMLElement>('.poll-message')!;
+  const buttons = [...poll.querySelectorAll<HTMLButtonElement>('[data-choice]')];
+  async function vote(choice: string) {
+    buttons.forEach(button => button.disabled = true);
+    message.textContent = '';
+    try {
+      const response = await fetch('/api/polls', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ article_id: articleId, choice }) });
+      const result = await response.json() as { counts?: Record<string, number>; error?: string };
+      if (!response.ok || !result.counts) throw new Error(result.error);
+      const total = Object.values(result.counts).reduce((sum, count) => sum + count, 0);
+      for (const [name, count] of Object.entries(result.counts)) {
+        const row = poll.querySelector<HTMLElement>(`[data-result="${name}"]`)!;
+        const percent = total ? Math.round(count / total * 100) : 0;
+        row.querySelector<HTMLElement>('i')!.style.width = `${percent}%`;
+        row.querySelector('b')!.textContent = `${percent}%（${count}票）`;
+      }
+      localStorage.setItem(storageKey, choice);
+      poll.querySelector<HTMLElement>('.poll-options')!.hidden = true;
+      poll.querySelector<HTMLElement>('.poll-hint')!.textContent = `回答ありがとうございました。全${total}票`;
+      poll.querySelector<HTMLElement>('.poll-result')!.hidden = false;
+    } catch (error) {
+      message.textContent = (error instanceof Error && error.message) || '通信に失敗しました。';
+      buttons.forEach(button => button.disabled = false);
+    }
+  }
+  buttons.forEach(button => button.addEventListener('click', () => void vote(button.dataset.choice!)));
+  const saved = localStorage.getItem(storageKey);
+  if (saved) void vote(saved);
+</script>
