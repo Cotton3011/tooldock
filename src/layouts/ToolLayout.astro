@@ -91,7 +91,7 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
   <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   <script is:inline type="application/ld+json" set:html={JSON.stringify(applicationSchema)} />
   <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  <div class="tool-page container">
+  <div class={`tool-page container cat-${tool.category}`}>
     <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><a href={categoryPaths[tool.category]}>{categories[tool.category]}</a><span>/</span><span>{tool.name}</span></nav>
     <header class="tool-heading">
       <span class="tool-row-icon"><ToolIcon name={tool.icon} size={26} /></span>

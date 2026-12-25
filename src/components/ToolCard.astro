@@ -4,7 +4,7 @@ import ToolIcon from './ToolIcon.astro';
 interface Props { tool: Tool; }
 const { tool } = Astro.props;
 ---
-<a data-tool-id={tool.id} class="tool-row" href={`${tool.path}/`}>
+<a data-tool-id={tool.id} class={`tool-row cat-${tool.category}`} href={`${tool.path}/`}>
   <span class="tool-row-icon"><ToolIcon name={tool.icon} /></span>
   <span class="tool-row-text"><strong>{tool.name}</strong><span>{tool.description}</span></span>
 </a>
