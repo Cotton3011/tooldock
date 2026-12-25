@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { secureRandomIndex } from '../../lib/random';
 import { trackToolUse } from '../../lib/analytics';
 
-const colors = ['#2563eb', '#06b6d4', '#f59e0b', '#8b5cf6', '#10b981', '#ef4444', '#0ea5e9', '#f97316'];
+const colors = ['#d0021b', '#d9d9d9', '#4a4a4a', '#f1a7ae', '#8c8c8c', '#8f0012', '#bdbdbd', '#666666'];
 
 export default function Roulette() {
   const [items, setItems] = useState(['ランチ', 'カフェ', '公園']);
