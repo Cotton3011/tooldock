@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { build } from 'esbuild';
+import { zipSync, strToU8 } from 'fflate';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const load=async path=>{const result=await build({entryPoints:[path],bundle:true,write:false,platform:'node',format:'esm'});return import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));};
 const {importDrafts}=await load('importer/index.ts');
 const {parseArticle}=await load('importer/parse.ts');
@@ -26,11 +30,19 @@ assert.throws(()=>parseArticle(draft('出典なし','').replace('https://x.com/e
 
 let files=[{id:'a',modifiedTime:'1'},{id:'b',modifiedTime:'1'},{id:'c',modifiedTime:'1'}];
 const bodies={a:draft('新衣装の公開が決定','https://example.com/news'),b:draft('別の題名だが出典が同じ','https://example.com/news'),c:'壊れた原稿'};
+// テキストの各行を段落にした Docx を作る。[[IMG]] の行は画像の段落にする
+const png=new Uint8Array([0x89,0x50,0x4e,0x47,13,10,26,10,1,2,3]);
+function toDocx(text){
+  const escape=v=>v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const paragraphs=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(line=>line==='[[IMG]]'?'<w:p><w:r><w:drawing><a:graphic><a:blip r:embed="rId7"/></a:graphic></w:drawing></w:r></w:p>':line?'<w:p><w:pPr><w:tabs><w:tab w:val="left"/></w:tabs></w:pPr><w:r><w:t xml:space="preserve">'+escape(line)+'</w:t></w:r></w:p>':'<w:p/>').join('');
+  return zipSync({'word/document.xml':strToU8('<w:document><w:body>'+paragraphs+'</w:body></w:document>'),'word/_rels/document.xml.rels':strToU8('<Relationships><Relationship Id="rId7" Target="media/image1.png"/></Relationships>'),'word/media/image1.png':png});
+}
 globalThis.fetch=async url=>{
   const value=String(url);
   if(value.includes('oauth2'))return Response.json({access_token:'t'});
   const match=value.match(/files\/([^/]+)\/export/);
-  return match?new Response(bodies[match[1]]):Response.json({files});
+  const media=value.match(/files\/([^/?]+)\?alt=media/);
+  return match?new Response(toDocx(bodies[match[1]])):media?new Response(toDocx(bodies[media[1]])):Response.json({files});
 };
 const env={NEWS_DB:database,VTNEWS_DRIVE_FOLDER_ID:'folder',GOOGLE_DRIVE_CLIENT_ID:'i',GOOGLE_DRIVE_CLIENT_SECRET:'s',GOOGLE_DRIVE_REFRESH_TOKEN:'r'};
 
@@ -101,3 +113,27 @@ assert.equal(example.updateSlug,null);
 assert.equal(example.thumbnailSource,null);
 assert.deepEqual(example.sources,['https://example.com/1','https://example.com/2']);
 console.log('prompt sample: ok');
+
+// 指定の入稿フォーマット（CATEGORY・TAGSの行なし）と、本文の画像・Xの埋め込み
+const manual=['<VTNEWS_ARTICLE>','ARTICLE_ACTION: CREATE','TARGET_ARTICLE_ID: NONE','CONFIDENCE: HIGH','REASON: 確認のため','TITLE: スクリーンショット付きの原稿','SUMMARY: 要約です。','THUMBNAIL_SOURCE: NONE','<IMAGE>','MIME_TYPE: image/png','BASE64: NONE','</IMAGE>','BODY_MARKDOWN:','冒頭の段落。','[[IMG]]','## 反応','https://x.com/example/status/456','出典','https://example.com/screenshot','</VTNEWS_ARTICLE>'].join('\n');
+for(const [id,mimeType] of [['i',undefined],['j','application/vnd.openxmlformats-officedocument.wordprocessingml.document']]){
+  files=[{id,modifiedTime:'1',mimeType}];
+  bodies[id]=id==='i'?manual:manual.replace('スクリーンショット付きの原稿','アップロードされたワード文書の確認').replace('example.com/screenshot','example.com/word');
+  stored.clear();
+  assert.deepEqual(await importDrafts({...env,AUTO_PUBLISH:'1',NEWS_IMAGES:bucket}),{imported:1,ignored:0,failed:0});
+  const row=sqlite.prepare('SELECT * FROM articles ORDER BY id DESC LIMIT 1').get();
+  assert.equal(row.status,'published');
+  assert.equal(row.thumbnail_key,null);
+  assert.equal(stored.size,1);
+  const [key]=stored.keys();
+  assert.ok(row.content.includes('<img src="/images/'+key+'"'));
+  assert.ok(row.content.includes('<blockquote class="twitter-tweet">'));
+  assert.ok(!row.content.includes('BASE64'));
+  // 記事ページの無害化を通しても画像と埋め込みが残る
+  const out=join(tmpdir(),'vtnews-markdown.cjs');
+  await build({entryPoints:['src/lib/news.ts'],bundle:true,outfile:out,platform:'node',format:'cjs',logLevel:'silent'});
+  const shown=createRequire(import.meta.url)(out).markdown(row.content);
+  assert.ok(shown.includes('<img src="/images/'+key+'"'),shown);
+  assert.ok(shown.includes('<blockquote class="twitter-tweet">'),shown);
+}
+console.log('inline images: ok');

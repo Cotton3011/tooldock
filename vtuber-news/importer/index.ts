@@ -2,6 +2,7 @@
 // AUTO_PUBLISH="1" のときはすべて公開し、それ以外は下書き保存する。
 import { parseArticle, titleSimilarity, type ParsedArticle } from './parse';
 import { saveThumbnail } from './thumbnail';
+import { readDocx, type DocImage } from './docx';
 
 export interface Env {
   NEWS_DB: D1Database;
@@ -14,7 +15,10 @@ export interface Env {
 }
 
 const docsMime = 'application/vnd.google-apps.document';
+const docxMime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const maxChars = 200_000;
+const maxImages = 10;
+const maxImageBytes = 5 * 1024 * 1024;
 const duplicateTitle = 0.6;
 
 async function accessToken(env: Env) {
@@ -94,6 +98,25 @@ async function saveDraft(db: D1Database, fileId: string, modifiedTime: string, a
   ]);
 }
 
+// 本文の画像をR2に保存し、目印を保存先のURLに置き換える。保存できないときは例外にして、記事を出さない
+async function saveImages(bucket: R2Bucket | undefined, article: ParsedArticle, images: (DocImage | null)[]) {
+  const used = [...article.html.matchAll(/__IMG(\d+)__/g)].map(match => Number(match[1]));
+  for (const index of used) {
+    const image = images[index]!;
+    if (!bucket) throw new Error('画像の保存先が設定されていません。');
+    const key = `articles/drive-${crypto.randomUUID()}.${image.extension}`;
+    await bucket.put(key, image.bytes, { httpMetadata: { contentType: image.type } });
+    article.html = article.html.replace(`__IMG${index}__`, `/images/${key}`);
+  }
+}
+
+function checkImages(article: ParsedArticle, images: (DocImage | null)[]) {
+  const used = [...article.html.matchAll(/__IMG(\d+)__/g)].map(match => images[Number(match[1])]);
+  if (used.length > maxImages) throw new Error(`本文の画像は ${maxImages} 枚までです。`);
+  if (used.some(image => !image)) throw new Error('本文に読み取れない画像があります（PNG / JPEG / GIF / WebP にしてください）。');
+  if (used.some(image => image!.bytes.byteLength > maxImageBytes)) throw new Error('本文の画像が5MBを超えています。');
+}
+
 export async function importDrafts(env: Env, limit = 5) {
   const result = { imported: 0, ignored: 0, failed: 0 };
   if (!env.VTNEWS_DRIVE_FOLDER_ID || !env.GOOGLE_DRIVE_CLIENT_ID || !env.GOOGLE_DRIVE_CLIENT_SECRET || !env.GOOGLE_DRIVE_REFRESH_TOKEN) {
@@ -103,8 +126,8 @@ export async function importDrafts(env: Env, limit = 5) {
   const token = await accessToken(env);
   const since = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
   const folder = env.VTNEWS_DRIVE_FOLDER_ID.replace(/[\\']/g, '\\$&');
-  const query = new URLSearchParams({ q: `'${folder}' in parents and mimeType = '${docsMime}' and modifiedTime > '${since}' and trashed = false`, fields: 'files(id,modifiedTime)', orderBy: 'modifiedTime', pageSize: '100' });
-  const { files = [] } = (await (await driveGet(token, `files?${query}`)).json()) as { files?: { id: string; modifiedTime: string }[] };
+  const query = new URLSearchParams({ q: `'${folder}' in parents and (mimeType = '${docsMime}' or mimeType = '${docxMime}') and modifiedTime > '${since}' and trashed = false`, fields: 'files(id,modifiedTime,mimeType)', orderBy: 'modifiedTime', pageSize: '100' });
+  const { files = [] } = (await (await driveGet(token, `files?${query}`)).json()) as { files?: { id: string; modifiedTime: string; mimeType?: string }[] };
 
   let considered = 0;
   for (const file of files) {
@@ -115,11 +138,27 @@ export async function importDrafts(env: Env, limit = 5) {
     considered++;
     try {
       // 通信エラーは記録せず、次の定期実行でやり直す
-      const text = await (await driveGet(token, `files/${encodeURIComponent(file.id)}/export?mimeType=text%2Fplain`)).text();
-      let article: ParsedArticle;
+      // 画像を残すため、Googleドキュメントは Docx に書き出して読む
+      const id = encodeURIComponent(file.id);
+      const path = file.mimeType === docxMime ? `files/${id}?alt=media` : `files/${id}/export?mimeType=${encodeURIComponent(docxMime)}`;
+      let data: ArrayBuffer;
       try {
-        if (text.length > maxChars) throw new Error('原稿が大きすぎます。');
-        article = parseArticle(text);
+        data = await (await driveGet(token, path)).arrayBuffer();
+      } catch (error) {
+        // Googleドキュメントの書き出しには大きさの上限がある。何度やっても失敗するので記録する
+        if (!/too large|exportSizeLimit/i.test((error as Error).message)) throw error;
+        await record(env.NEWS_DB, file.id, 'failed', '原稿が大きすぎます。画像を小さくしてください。', file.modifiedTime).run();
+        result.failed++;
+        continue;
+      }
+      let article: ParsedArticle;
+      let images: (DocImage | null)[];
+      try {
+        const document = readDocx(data);
+        images = document.images;
+        if (document.text.length > maxChars) throw new Error('原稿が大きすぎます。');
+        article = parseArticle(document.text);
+        checkImages(article, images);
       } catch (error) {
         await record(env.NEWS_DB, file.id, 'failed', (error as Error).message, file.modifiedTime).run();
         result.failed++;
@@ -135,6 +174,7 @@ export async function importDrafts(env: Env, limit = 5) {
           result.ignored++;
           continue;
         }
+        await saveImages(env.NEWS_IMAGES, article, images);
         await updateArticle(env.NEWS_DB, file.id, file.modifiedTime, article, target!.id, article.updateSlug, await saveThumbnail(env.NEWS_IMAGES, article.thumbnailSource));
         result.imported++;
         continue;
@@ -145,6 +185,7 @@ export async function importDrafts(env: Env, limit = 5) {
         result.ignored++;
         continue;
       }
+      await saveImages(env.NEWS_IMAGES, article, images);
       await saveDraft(env.NEWS_DB, file.id, file.modifiedTime, article, publish, await saveThumbnail(env.NEWS_IMAGES, article.thumbnailSource));
       result.imported++;
     } catch (error) {

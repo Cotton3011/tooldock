@@ -11,7 +11,8 @@ const httpsUrl = /^https:\/\/[^\s<>"']+$/;
 const escapeHtml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = (value: string) => escapeHtml(value).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
-// 記事ページと管理画面のエディタが扱えるHTMLだけを出力する。画像は権利確認のため取り込まない。
+// 記事ページと管理画面のエディタが扱えるHTMLだけを出力する。
+// Docxに貼られた画像は目印の位置に置く（保存先のURLは取り込み時に差し込む）。外部画像の記法は取り込まない。
 export function toHtml(markdown: string) {
   const output: string[] = [];
   let paragraph: string[] = [];
@@ -24,7 +25,9 @@ export function toHtml(markdown: string) {
   for (const raw of markdown.split('\n')) {
     const line = raw.trim();
     const heading = line.match(/^(#{2,3})\s+(.*)$/);
-    if (!line || /^!\[/.test(line)) flush();
+    const image = line.match(/^\u0002IMG(\d+)\u0003$/);
+    if (image) { flush(); output.push(`<figure><img src="__IMG${image[1]}__" alt="本文の画像" loading="lazy"></figure>`); }
+    else if (!line || /^!\[/.test(line)) flush();
     else if (xPost.test(line)) { flush(); output.push(`<blockquote class="twitter-tweet"><a href="${escapeHtml(line)}">元のポストをXで見る</a></blockquote>`); }
     else if (heading) { flush(); output.push(`<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`); }
     else if (/^[-*]\s+/.test(line)) { if (paragraph.length) flush(); list.push(inline(line.replace(/^[-*]\s+/, ''))); }
