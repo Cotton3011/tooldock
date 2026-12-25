@@ -131,7 +131,7 @@ function BingoCard() {
   const [items, setItems] = useState(bingoSample.join('\n'));
   const [size, setSize] = useState(5);
   const [free, setFree] = useState(true);
-  const [color, setColor] = useState('#9b2d30');
+  const [color, setColor] = useState('#c8221c');
   const [seed, setSeed] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const card = useMemo(() => bingoCells(lines(items), size, free), [items, size, free, seed]);
