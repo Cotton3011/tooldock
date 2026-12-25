@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';
+const { results } = await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT d.drive_file_id,d.status,d.message,d.updated_at,a.id article_id,a.title,a.status article_status FROM drive_imports d LEFT JOIN articles a ON a.id=d.article_id ORDER BY d.updated_at DESC LIMIT 100').all<any>();
+const labels: Record<string, string> = { imported: '取り込み済み', ignored: '見送り', failed: '失敗' };
+---
+<Base title="取り込み履歴 | VTuberニュース"><section class="admin-head"><h1>Museの原稿の取り込み履歴</h1><a href="/admin">記事管理へ</a></section><p>15分ごとに取り込みます。失敗した原稿は、ドキュメントを直すと次の回で読み直します。</p>{results.length === 0 ? <p>まだ取り込みはありません。</p> : <table class="admin-table"><thead><tr><th>日時（UTC）</th><th>結果</th><th>理由</th><th>記事</th><th>原稿</th></tr></thead><tbody>{results.map(row => <tr><td>{row.updated_at.slice(0, 16).replace('T', ' ')}</td><td>{labels[row.status] ?? row.status}</td><td>{row.message ?? '—'}</td><td>{row.article_id ? <a href={`/admin/articles/${row.article_id}`}>{row.title}（{row.article_status === 'published' ? '公開中' : '下書き'}）</a> : '—'}</td><td><a href={`https://docs.google.com/document/d/${encodeURIComponent(row.drive_file_id)}/edit`} target="_blank" rel="noreferrer noopener">開く</a></td></tr>)}</tbody></table>}</Base>

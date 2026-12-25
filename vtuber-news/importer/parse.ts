@@ -3,7 +3,7 @@ export const categorySlugs: Record<string, string> = {
   '話題': 'topic', '賛否両論': 'debate', '騒動': 'incident', '活動休止・卒業': 'hiatus-graduation', '発表': 'announcement', 'その他': 'other',
 };
 
-export type ParsedArticle = { title: string; summary: string; categorySlug: string; tags: string[]; html: string; sources: string[] };
+export type ParsedArticle = { title: string; summary: string; categorySlug: string; tags: string[]; html: string; sources: string[]; updateSlug: string | null; thumbnailSource: string | null };
 
 const xPost = /^https:\/\/(?:www\.)?(?:x|twitter)\.com\/[A-Za-z0-9_]+\/status\/\d+(?:\?[^\s]*)?$/;
 const httpsUrl = /^https:\/\/[^\s<>"']+$/;
@@ -41,8 +41,14 @@ export function parseArticle(document: string): ParsedArticle {
   const start = text.indexOf('<VTNEWS_ARTICLE>');
   if (start < 0) throw new Error('開始タグ <VTNEWS_ARTICLE> がありません。');
   const inner = text.slice(start + '<VTNEWS_ARTICLE>'.length).split('</VTNEWS_ARTICLE>')[0];
-  const [head, ...rest] = inner.split(/^[ \t]*BODY_MARKDOWN[ \t]*[:：][ \t]*$/m);
-  if (!rest.length) throw new Error('BODY_MARKDOWN: の行がありません。');
+  let [head, ...rest] = inner.split(/^[ \t]*BODY_MARKDOWN[ \t]*[:：][ \t]*$/m);
+  // Museの出力は崩れることがある。BODY_MARKDOWN: の行が抜けていたら、最初の見出しから本文とみなす
+  if (!rest.length) {
+    const firstHeading = inner.search(/^##\s/m);
+    if (firstHeading < 0) throw new Error('BODY_MARKDOWN: の行がありません。');
+    head = inner.slice(0, firstHeading);
+    rest = [inner.slice(firstHeading)];
+  }
   const [body, ...sourcePart] = rest.join('\n').split(/^[ \t]*(?:#{1,6}[ \t]*)?出典[ \t]*[:：]?[ \t]*$/m);
 
   const field = (name: string) => head.match(new RegExp(`^[ \\t]*${name}[ \\t]*[:：](.*)$`, 'm'))?.[1].trim() ?? '';
@@ -51,14 +57,24 @@ export function parseArticle(document: string): ParsedArticle {
   const category = field('CATEGORY');
   if (!title || title.length > 80) throw new Error('TITLEがないか、80文字を超えています。');
   if (!summary || summary.length > 300) throw new Error('SUMMARYがないか、300文字を超えています。');
-  if (!Object.hasOwn(categorySlugs, category)) throw new Error(`CATEGORYが不正です: ${category || '（空）'}`);
+  if (category && !Object.hasOwn(categorySlugs, category)) throw new Error(`CATEGORYが不正です: ${category}`);
   if (!body.trim()) throw new Error('本文がありません。');
 
-  const sources = [...new Set(sourcePart.join('\n').match(/https:\/\/[^\s<>"'）)」\]]+/g) ?? [])];
+  const urlPattern = /https:\/\/[^\s<>"'）)」\]]+/g;
+  const sources = [...new Set(sourcePart.join('\n').match(urlPattern) ?? [])];
+  // 出典欄にURLがないときは、本文の最初のURLを情報元にする
+  if (!sources.length) sources.push(...(body.replace(/!\[[^\]]*\]\([^)]*\)/g, '').match(urlPattern) ?? []).slice(0, 1));
   if (!sources.length) throw new Error('出典URLがありません。');
 
+  let updateSlug: string | null = null;
+  if (field('ARTICLE_ACTION').toUpperCase() === 'UPDATE') {
+    updateSlug = field('UPDATE_URL').match(/^https:\/\/news\.vtooldock\.com\/articles\/([A-Za-z0-9_%-]+)\/?$/)?.[1] ?? null;
+    if (!updateSlug) throw new Error('UPDATEには、UPDATE_URL に更新する記事のURLが必要です。');
+  }
+  const thumbnail = field('THUMBNAIL_SOURCE');
+
   const tags = [...new Set(field('TAGS').split(/[,、]/).map(tag => tag.trim()).filter(tag => tag && tag.length <= 40))].slice(0, 10);
-  return { title, summary, categorySlug: categorySlugs[category], tags, html: toHtml(body), sources };
+  return { title, summary, categorySlug: categorySlugs[category] ?? 'other', tags, html: toHtml(body), sources, updateSlug, thumbnailSource: httpsUrl.test(thumbnail) ? thumbnail : null };
 }
 
 // 同じ話題の二重投稿を避けるための、タイトルの2文字組の一致率（0〜1）。

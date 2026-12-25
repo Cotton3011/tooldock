@@ -1,9 +1,11 @@
 // Google DriveのMuse原稿を news のD1に取り込む定期実行Worker。
 // 既定は下書き保存。AUTO_PUBLISH="1" のときは、騒動・賛否両論以外を公開する。
 import { parseArticle, titleSimilarity, type ParsedArticle } from './parse';
+import { saveThumbnail } from './thumbnail';
 
 export interface Env {
   NEWS_DB: D1Database;
+  NEWS_IMAGES?: R2Bucket;
   AUTO_PUBLISH?: string;
   VTNEWS_DRIVE_FOLDER_ID?: string;
   GOOGLE_DRIVE_CLIENT_ID?: string;
@@ -47,21 +49,44 @@ function record(db: D1Database, fileId: string, status: string, message: string 
     .bind(fileId, status, message, modifiedTime, new Date().toISOString());
 }
 
-async function saveDraft(db: D1Database, fileId: string, modifiedTime: string, article: ParsedArticle, publish: boolean) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fileId));
-  const slug = `vt-${Array.from(new Uint8Array(digest)).slice(0, 8).map(byte => byte.toString(16).padStart(2, '0')).join('')}`;
-  const now = new Date().toISOString();
+const sourceRows = (db: D1Database, slug: string, article: ParsedArticle) => {
   const articleId = '(SELECT id FROM articles WHERE slug=?)';
-  // batchは1つのトランザクション。途中で失敗した記事は残らない。
-  await db.batch([
-    db.prepare("INSERT INTO articles(title,slug,summary,content,category_id,status,published_at,review_status,created_at,updated_at,author_name) VALUES(?,?,?,?,(SELECT id FROM categories WHERE slug=?),?,?,?,?,?,?)")
-      .bind(article.title, slug, article.summary, article.html, article.categorySlug, publish ? 'published' : 'draft', publish ? now : null, publish ? 'published' : 'draft', now, now, 'VTuberニュース編集部'),
+  return [
     ...article.sources.map((url, index) => db.prepare(`INSERT INTO sources(article_id,label,url,source_type,sort_order) VALUES(${articleId},?,?,?,?)`)
       .bind(slug, new URL(url).hostname, url, /^https:\/\/(www\.)?(x|twitter)\.com\//.test(url) ? 'X' : 'Web', index)),
     ...article.tags.flatMap(name => [
       db.prepare('INSERT OR IGNORE INTO tags(name,slug) VALUES(?,?)').bind(name, name.toLocaleLowerCase('ja-JP')),
       db.prepare(`INSERT OR IGNORE INTO article_tags(article_id,tag_id) SELECT ${articleId},id FROM tags WHERE name=? OR slug=? LIMIT 1`).bind(slug, name, name.toLocaleLowerCase('ja-JP')),
     ]),
+  ];
+};
+
+// 既存の記事を、URLと公開日を変えずに差し替える
+async function updateArticle(db: D1Database, fileId: string, modifiedTime: string, article: ParsedArticle, id: number, slug: string, thumbnail: string | null) {
+  await db.batch([
+    db.prepare('UPDATE articles SET title=?,summary=?,content=?,thumbnail_key=COALESCE(?,thumbnail_key),updated_at=? WHERE id=?')
+      .bind(article.title, article.summary, article.html, thumbnail, new Date().toISOString(), id),
+    // 管理画面で編集した記事は本文がセクション側にあるので、差し替え時は消す
+    db.prepare('DELETE FROM article_section_images WHERE section_id IN (SELECT id FROM article_sections WHERE article_id=?)').bind(id),
+    db.prepare('DELETE FROM article_sections WHERE article_id=?').bind(id),
+    db.prepare('DELETE FROM sources WHERE article_id=?').bind(id),
+    db.prepare('DELETE FROM article_tags WHERE article_id=?').bind(id),
+    ...sourceRows(db, slug, article),
+    record(db, fileId, 'imported', '記事を更新しました。', modifiedTime),
+    db.prepare('UPDATE drive_imports SET article_id=? WHERE drive_file_id=?').bind(id, fileId),
+  ]);
+}
+
+async function saveDraft(db: D1Database, fileId: string, modifiedTime: string, article: ParsedArticle, publish: boolean, thumbnail: string | null) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fileId));
+  const slug = `vt-${Array.from(new Uint8Array(digest)).slice(0, 8).map(byte => byte.toString(16).padStart(2, '0')).join('')}`;
+  const now = new Date().toISOString();
+  const articleId = '(SELECT id FROM articles WHERE slug=?)';
+  // batchは1つのトランザクション。途中で失敗した記事は残らない。
+  await db.batch([
+    db.prepare("INSERT INTO articles(title,slug,summary,content,thumbnail_key,category_id,status,published_at,review_status,created_at,updated_at,author_name) VALUES(?,?,?,?,?,(SELECT id FROM categories WHERE slug=?),?,?,?,?,?,?)")
+      .bind(article.title, slug, article.summary, article.html, thumbnail, article.categorySlug, publish ? 'published' : 'draft', publish ? now : null, publish ? 'published' : 'draft', now, now, 'VTuberニュース編集部'),
+    ...sourceRows(db, slug, article),
     record(db, fileId, 'imported', null, modifiedTime),
     db.prepare(`UPDATE drive_imports SET article_id=${articleId} WHERE drive_file_id=?`).bind(slug, fileId),
   ]);
@@ -98,13 +123,27 @@ export async function importDrafts(env: Env, limit = 5) {
         result.failed++;
         continue;
       }
+      const publish = env.AUTO_PUBLISH === '1' && !reviewRequired.has(article.categorySlug);
+      if (article.updateSlug) {
+        const target = await env.NEWS_DB.prepare('SELECT id,status FROM articles WHERE slug=?').bind(article.updateSlug).first<{ id: number; status: string }>();
+        // 公開中の記事は、自動公開できる原稿でなければ書き換えない
+        const problem = !target ? '更新先の記事が見つかりません。' : target.status === 'published' && !publish ? '公開中の記事の更新は自動で反映しません。管理画面で直してください。' : null;
+        if (problem) {
+          await record(env.NEWS_DB, file.id, 'ignored', problem, file.modifiedTime).run();
+          result.ignored++;
+          continue;
+        }
+        await updateArticle(env.NEWS_DB, file.id, file.modifiedTime, article, target!.id, article.updateSlug, await saveThumbnail(env.NEWS_IMAGES, article.thumbnailSource));
+        result.imported++;
+        continue;
+      }
       const duplicate = await duplicateReason(env.NEWS_DB, article);
       if (duplicate) {
         await record(env.NEWS_DB, file.id, 'ignored', duplicate, file.modifiedTime).run();
         result.ignored++;
         continue;
       }
-      await saveDraft(env.NEWS_DB, file.id, file.modifiedTime, article, env.AUTO_PUBLISH === '1' && !reviewRequired.has(article.categorySlug));
+      await saveDraft(env.NEWS_DB, file.id, file.modifiedTime, article, publish, await saveThumbnail(env.NEWS_IMAGES, article.thumbnailSource));
       result.imported++;
     } catch (error) {
       console.error('Drive import failed', file.id, error instanceof Error ? error.message : 'unknown');

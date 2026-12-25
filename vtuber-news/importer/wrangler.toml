@@ -10,6 +10,10 @@ workers_dev = false
 # "1" にすると、騒動・賛否両論以外を自動公開する
 AUTO_PUBLISH = "0"
 
+[[r2_buckets]]
+binding = "NEWS_IMAGES"
+bucket_name = "vtuber-news-images"
+
 [triggers]
 crons = ["*/15 * * * *"]
 
