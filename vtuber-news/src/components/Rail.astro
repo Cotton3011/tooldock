@@ -1,9 +1,12 @@
 ---
-import type { Article } from '../lib/news';
-const { title, articles } = Astro.props as { title: string; articles: Article[] };
+import { imageUrl, date, type Article } from '../lib/news';
+const { title, articles, ranked = false } = Astro.props as { title: string; articles: Article[]; ranked?: boolean };
 ---
 
-<section class="wide-info-section sidebar-section">
+<section class="rail">
   <h2>{title}</h2>
-  {articles.length ? <ol class="wide-topic-rank">{articles.map((article, index) => <li><span>{index + 1}</span><a href={`/articles/${article.slug}`}>{article.title}</a></li>)}</ol> : <p class="wide-info-empty">記事はまだありません。</p>}
+  {articles.length ? <ol class:list={{ 'rail-ranked': ranked }}>{articles.map(article => <li><a href={`/articles/${article.slug}`}>
+    <span class="rail-thumb">{article.thumbnail_key ? <img src={imageUrl(article.thumbnail_key)!} alt="" loading="lazy" width="1280" height="720" /> : <b aria-hidden="true">V</b>}</span>
+    <span class="rail-text"><strong>{article.title}</strong><small>{date(article.published_at ?? article.created_at, false)}</small></span>
+  </a></li>)}</ol> : <p>記事はまだありません。</p>}
 </section>

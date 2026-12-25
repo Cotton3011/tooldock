@@ -8,12 +8,12 @@ import { published } from '../lib/news';
 const { results: articles } = await published(Astro.locals);
 const [lead, ...others] = articles;
 const side = others.slice(0, 2);
-const discussed = articles.filter(article => article.comment_count).sort((a, b) => (b.comment_count ?? 0) - (a.comment_count ?? 0)).slice(0, 5);
+const discussed = articles.filter(article => article.comment_count).sort((a, b) => (b.comment_count ?? 0) - (a.comment_count ?? 0)).slice(0, 8);
 const tags = (await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT t.name,COUNT(*) count FROM tags t JOIN article_tags at ON at.tag_id=t.id JOIN articles a ON a.id=at.article_id WHERE a.status='published' GROUP BY t.id ORDER BY count DESC,MAX(a.published_at) DESC LIMIT 8").all<{ name: string }>()).results;
 ---
 <Base>
   <div class="news-home-wide-layout">
-    <aside class="wide-info-rail wide-info-left" aria-label="話題の記事"><Rail title="コメントが多い記事" articles={discussed} /></aside>
+    <aside class="wide-info-rail wide-info-left" aria-label="話題の記事"><Rail title="コメントが多い記事" articles={discussed} ranked /></aside>
     <div class="news-home-center">
       {lead ? <section class="portal-section news-focus-section">
         <div class="section-head"><h1>今日の注目</h1><span>新着からピックアップ</span></div>
