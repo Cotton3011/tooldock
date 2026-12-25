@@ -8,10 +8,9 @@ const Wrapper = side ? Fragment : 'div';
 
 {!side && articles.length === 0 && <p class="news-empty">記事はまだありません。</p>}
 <Wrapper class="portal-card-grid">
-  {articles.map(article => <article class:list={['portal-card', colorClass(article.category_slug), { 'portal-focus-small': side }]}>
-    <a class="portal-image" href={`/articles/${article.slug}`}>{article.thumbnail_key ? <img src={imageUrl(article.thumbnail_key)!} alt="" loading="lazy" width="1280" height="720" /> : <span class:list={['image-placeholder', colorClass(article.category_slug)]}>{article.category_name.slice(0, 2)}</span>}</a>
+  {articles.map(article => <article class:list={['portal-card', colorClass(article.id), { 'portal-focus-small': side }]}>
+    <a class="portal-image" href={`/articles/${article.slug}`}>{article.thumbnail_key ? <img src={imageUrl(article.thumbnail_key)!} alt="" loading="lazy" width="1280" height="720" /> : <span class:list={['image-placeholder', colorClass(article.id)]}>V</span>}</a>
     <div class="portal-copy">
-      <a class:list={['category-label', colorClass(article.category_slug)]} href={`/category/${article.category_slug}`}>{article.category_name}</a>
       <h3><a href={`/articles/${article.slug}`}>{article.title}</a></h3>
       <div class="portal-meta"><time datetime={article.published_at ?? article.created_at}>{date(article.published_at ?? article.created_at, false)}</time><span>{article.comment_count ? `💬 ${article.comment_count}` : ''}</span></div>
     </div>

@@ -1,3 +1,3 @@
-// わたげーニュースの4色（cat-*）に、VTuberトピックスのカテゴリを割り当てる
-const colorClasses: Record<string, string> = { announcement: 'cat-game', topic: 'cat-creator', debate: 'cat-anime-manga', incident: 'cat-web-sns' };
-export const colorClass = (slug: string) => colorClasses[slug] ?? 'cat-other';
+// カテゴリ分けは表示しない。色は見た目の変化のためだけに、記事ごとに順番で割り当てる
+const colorClasses = ['cat-game', 'cat-creator', 'cat-anime-manga', 'cat-web-sns'];
+export const colorClass = (id: number) => colorClasses[id % colorClasses.length];

@@ -5,7 +5,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 export const GET: APIRoute = async ({ locals }) => json((await locals.runtime.env.NEWS_DB.prepare('SELECT a.*,c.name category_name FROM articles a JOIN categories c ON c.id=a.category_id ORDER BY a.updated_at DESC').all()).results);
 export const POST: APIRoute = async ({ request, locals }) => {
   const value = await request.json() as any;
-  if (!value.title || (!value.slug && !value.auto_slug) || !value.category_id) return json({ error: 'タイトル、slug、カテゴリは必須です。' }, 400);
+  if (!value.title || (!value.slug && !value.auto_slug)) return json({ error: 'タイトル、slugは必須です。' }, 400);
   const now = new Date().toISOString();
   try {
     const baseSlug = String(value.slug || '').trim() || 'article';
@@ -13,7 +13,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     for (let number = 1; number <= 100; number++) {
       const slug = number === 1 ? baseSlug : `${baseSlug}-${number}`;
       try {
-        const result = await locals.runtime.env.NEWS_DB.prepare('INSERT INTO articles(title,slug,summary,content,thumbnail_key,category_id,status,published_at,created_at,updated_at,author_name,review_status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(value.title, slug, value.summary ?? '', value.content ?? value.sections?.[0]?.content ?? '', value.thumbnail_key ?? null, value.category_id, value.status ?? 'draft', value.status === 'published' ? (value.published_at || now) : null, now, now, String(value.author_name || 'VTuberトピックス編集部').trim(), value.status === 'published' ? 'published' : 'draft').run();
+        const result = await locals.runtime.env.NEWS_DB.prepare('INSERT INTO articles(title,slug,summary,content,thumbnail_key,category_id,status,published_at,created_at,updated_at,author_name,review_status) VALUES(?,?,?,?,?,(SELECT id FROM categories WHERE slug=\'other\'),?,?,?,?,?,?)').bind(value.title, slug, value.summary ?? '', value.content ?? value.sections?.[0]?.content ?? '', value.thumbnail_key ?? null, value.status ?? 'draft', value.status === 'published' ? (value.published_at || now) : null, now, now, String(value.author_name || 'VTuberトピックス編集部').trim(), value.status === 'published' ? 'published' : 'draft').run();
         articleId = result.meta.last_row_id!;
         break;
       } catch (error) {

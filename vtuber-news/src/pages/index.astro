@@ -6,12 +6,10 @@ import { published, date, imageUrl } from '../lib/news';
 import { colorClass } from '../lib/design';
 
 const { results: articles } = await published(Astro.locals);
-const categories = await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT * FROM categories ORDER BY id').all<{ name: string; slug: string }>();
 const [lead, ...others] = articles;
 const side = others.slice(0, 2);
 const discussed = articles.filter(article => article.comment_count).sort((a, b) => (b.comment_count ?? 0) - (a.comment_count ?? 0)).slice(0, 5);
 const tags = (await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT t.name,COUNT(*) count FROM tags t JOIN article_tags at ON at.tag_id=t.id JOIN articles a ON a.id=at.article_id WHERE a.status='published' GROUP BY t.id ORDER BY count DESC,MAX(a.published_at) DESC LIMIT 8").all<{ name: string }>()).results;
-const pickups = categories.results.map(category => ({ ...category, articles: articles.filter(article => article.category_slug === category.slug).slice(0, 4) })).filter(category => category.articles.length);
 ---
 <Base>
   <div class="news-home-wide-layout">
@@ -20,9 +18,9 @@ const pickups = categories.results.map(category => ({ ...category, articles: art
       {lead ? <section class="portal-section news-focus-section">
         <div class="section-head"><h1>今日の注目</h1><span>新着からピックアップ</span></div>
         <div class="portal-focus-grid">
-          <a class:list={['portal-hero', colorClass(lead.category_slug)]} href={`/articles/${lead.slug}`}>
-            <span class="portal-hero-image">{lead.thumbnail_key ? <img src={imageUrl(lead.thumbnail_key)!} alt="" width="1280" height="720" /> : <span class:list={['image-placeholder', colorClass(lead.category_slug)]}>{lead.category_name.slice(0, 2)}</span>}</span>
-            <span class="portal-hero-copy"><span class:list={['category-label', colorClass(lead.category_slug)]}>{lead.category_name}</span><strong>{lead.title}</strong><span>{date(lead.published_at, false)}</span></span>
+          <a class:list={['portal-hero', colorClass(lead.id)]} href={`/articles/${lead.slug}`}>
+            <span class="portal-hero-image">{lead.thumbnail_key ? <img src={imageUrl(lead.thumbnail_key)!} alt="" width="1280" height="720" /> : <span class:list={['image-placeholder', colorClass(lead.id)]}>V</span>}</span>
+            <span class="portal-hero-copy"><strong>{lead.title}</strong><span>{date(lead.published_at, false)}</span></span>
           </a>
           <div class="portal-focus-side"><ArticleList articles={side} side /></div>
         </div>
@@ -31,15 +29,8 @@ const pickups = categories.results.map(category => ({ ...category, articles: art
       {articles.length > 0 && <section id="latest" class="portal-section latest-section home-latest">
         <div class="section-head"><h2>最新記事</h2><a href="/archive">すべて見る →</a></div>
         <p class="section-caption">新しいニュースをまとめてチェックできます。</p>
-        <ArticleList articles={articles.slice(0, 8)} />
+        <ArticleList articles={articles.slice(0, 16)} />
       </section>}
-      {pickups.length > 0 && <div class="category-pickup-grid">
-        {pickups.map(category => <section class:list={['portal-section', 'category-pickup', colorClass(category.slug)]}>
-          <div class="section-head"><h2>{category.name}</h2><a href={`/category/${category.slug}`}>すべて見る →</a></div>
-          <ArticleList articles={category.articles} />
-        </section>)}
-      </div>}
-      <section class="portal-section category-explore"><div class="section-head"><h2>カテゴリから探す</h2></div><div class="category-explore-grid">{categories.results.map(category => <a class={colorClass(category.slug)} href={`/category/${category.slug}`}><span>{category.name}</span><strong>›</strong></a>)}</div></section>
     </div>
     <aside class="wide-info-rail wide-info-right" aria-label="新着記事"><Rail title="新着記事" articles={articles.slice(0, 8)} /></aside>
   </div>

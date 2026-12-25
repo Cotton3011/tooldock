@@ -23,8 +23,6 @@ export async function saveWriterArticle(context: APIContext) {
     if (section.images.some((image: any) => !ownsImage(image.image_key))) return json({error:'この画像は利用できません。'},403);
   }
   if (value.status === 'pending_review' && !readyForReview({...value, content:''})) return json({error:'タイトル・ひとこと概要・サムネイル・本文はすべて必須です。'},400);
-  const category = await database.prepare('SELECT id FROM categories WHERE id=?').bind(Number(value.category_id)).first();
-  if (!category) return json({error:'カテゴリを選択してください。'},400);
   let id = Number(params.id);
   if (params.id) {
     const article = await database.prepare("SELECT id,review_status FROM articles WHERE id=? AND author_type='writer' AND author_id=?").bind(id,user.writer_id).first<any>();
@@ -32,7 +30,7 @@ export async function saveWriterArticle(context: APIContext) {
     if (!['draft','rejected'].includes(article.review_status)) return json({error:'審査中・公開済みの記事は編集できません。'},409);
   } else {
     const now = new Date().toISOString();
-    const result = await database.prepare("INSERT INTO articles(title,slug,summary,content,category_id,status,created_at,updated_at,author_type,author_id,author_name) VALUES(?,?,'','',?,'draft',?,?,'writer',?,?)").bind(String(value.title ?? '').trim(),`writer-${crypto.randomUUID()}`,value.category_id,now,now,user.writer_id,user.author_name).run();
+    const result = await database.prepare("INSERT INTO articles(title,slug,summary,content,category_id,status,created_at,updated_at,author_type,author_id,author_name) VALUES(?,?,'','',(SELECT id FROM categories WHERE slug='other'),'draft',?,?,'writer',?,?)").bind(String(value.title ?? '').trim(),`writer-${crypto.randomUUID()}`,now,now,user.writer_id,user.author_name).run();
     id = result.meta.last_row_id!;
   }
   const now = new Date().toISOString();
@@ -52,7 +50,7 @@ export async function saveWriterArticle(context: APIContext) {
     if (!source.label || !/^https:\/\//i.test(source.url)) continue;
     batch.push(database.prepare(`INSERT INTO sources(article_id,label,url,source_type,sort_order) SELECT id,?,?,?,? FROM articles WHERE id IN (${guard})`).bind(String(source.label).slice(0,300),String(source.url).slice(0,2000),String(source.source_type || 'その他').slice(0,50),index,id,user.writer_id));
   }
-  batch.push(database.prepare(`UPDATE articles SET title=?,summary=?,content=?,thumbnail_key=?,category_id=?,review_status=?,submitted_at=?,updated_at=? WHERE id IN (${guard})`).bind(String(value.title ?? '').trim(),String(value.summary ?? '').trim(),value.sections[0]?.content ?? '',value.thumbnail_key || null,value.category_id,value.status,value.status==='pending_review' ? now : null,now,id,user.writer_id));
+  batch.push(database.prepare(`UPDATE articles SET title=?,summary=?,content=?,thumbnail_key=?,review_status=?,submitted_at=?,updated_at=? WHERE id IN (${guard})`).bind(String(value.title ?? '').trim(),String(value.summary ?? '').trim(),value.sections[0]?.content ?? '',value.thumbnail_key || null,value.status,value.status==='pending_review' ? now : null,now,id,user.writer_id));
   const results=await database.batch(batch);
   if (!results[results.length-1].meta.changes) return json({error:'権限または記事の状態が変更されました。'},409);
   return json({id}, params.id ? 200 : 201);

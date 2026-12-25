@@ -1,6 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import AdminEditor from '../../../components/AdminEditor';
-const { results: categories } = await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT id,name FROM categories ORDER BY id').all<{id:number;name:string}>();
+
 ---
-<Base title="新規記事 | 投稿者画面"><h1>新規記事</h1><a href="/writer">一覧へ戻る</a><AdminEditor client:load writer categories={categories} /></Base>
+<Base title="新規記事 | 投稿者画面"><h1>新規記事</h1><a href="/writer">一覧へ戻る</a><AdminEditor client:load writer /></Base>

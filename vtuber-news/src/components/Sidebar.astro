@@ -2,11 +2,9 @@
 import { imageUrl, type Article } from '../lib/news';
 import { colorClass } from '../lib/design';
 const { latest } = Astro.props as { latest: Article[] };
-const categories = (await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT name,slug FROM categories ORDER BY id').all<{ name: string; slug: string }>()).results;
 ---
 
 <aside class="news-sidebar" aria-label="記事案内">
-  {latest.length > 0 && <section class="sidebar-section"><h2>新着記事</h2><ol class="sidebar-ranking">{latest.map(article => <li class={colorClass(article.category_slug)}><a href={`/articles/${article.slug}`}>{article.thumbnail_key ? <img src={imageUrl(article.thumbnail_key)!} alt="" loading="lazy" width="1280" height="720" /> : <span class="ranking-placeholder">V</span>}<strong>{article.title}</strong></a></li>)}</ol></section>}
-  <section class="sidebar-section sidebar-categories"><h2>カテゴリ</h2><nav>{categories.map(category => <a class={colorClass(category.slug)} href={`/category/${category.slug}`}>{category.name}</a>)}</nav></section>
+  {latest.length > 0 && <section class="sidebar-section"><h2>新着記事</h2><ol class="sidebar-ranking">{latest.map(article => <li class={colorClass(article.id)}><a href={`/articles/${article.slug}`}>{article.thumbnail_key ? <img src={imageUrl(article.thumbnail_key)!} alt="" loading="lazy" width="1280" height="720" /> : <span class="ranking-placeholder">V</span>}<strong>{article.title}</strong></a></li>)}</ol></section>}
   <section class="sidebar-section sidebar-search-section"><h2>記事を検索</h2><form action="/search" method="get"><label class="sr-only" for="sidebar-search">ニュースを検索</label><input id="sidebar-search" type="search" name="q" maxlength="100" placeholder="ニュースを検索" required /><button type="submit">検索</button></form></section>
 </aside>
