@@ -228,3 +228,5 @@ body.news .news-columns.art-columns{grid-template-columns:290px minmax(0,1fr) 32
 body.news .art-rail{display:block;position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:thin;padding:0 6px 8px 0}
 body.news .news-columns.art-columns>.news-main.art{padding:0}
 }
+/* 縦長や正方形の画像は、切らずに高さを抑える */
+body.news .art .art-cover img{max-height:520px;object-fit:contain}
