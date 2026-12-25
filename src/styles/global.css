@@ -528,3 +528,48 @@ input[type="range"] { height: 32px; }
 /* 見出し横の絵は実際の値ではないので、見本と分かるようにする */
 .tool-heading .preview { position: relative; }
 .tool-heading .preview::after { content: "見本"; position: absolute; top: 0; left: 0; padding: 1px 10px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
+
+/* ---- アニメーション（「動きを減らす」設定では止める） ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-wait { opacity: 0; }
+  .reveal-in { animation: reveal .5s cubic-bezier(.2, .8, .2, 1) var(--delay, 0ms) both; }
+  /* ホバーの transform と重ならないように translate を使う */
+  @keyframes reveal { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+
+  .home-head { animation: reveal .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .home-head h1 span { background-size: 100% 100%; background-repeat: no-repeat; animation: marker .7s ease-out .35s both; }
+  @keyframes marker { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+  .head-flow li { animation: slide-in .45s ease-out both; }
+  .head-flow li:nth-child(1) { animation-delay: .15s; }
+  .head-flow li:nth-child(2) { animation-delay: .25s; }
+  .head-flow li:nth-child(3) { animation-delay: .35s; }
+  .head-flow li:nth-child(4) { animation-delay: .45s; }
+  .head-flow li:nth-child(5) { animation-delay: .55s; }
+  @keyframes slide-in { from { opacity: 0; translate: 24px 0; } to { opacity: 1; translate: 0 0; } }
+  .head-flow li a::before { transition: transform .2s, background-color .2s, color .2s; }
+  .head-flow li a:hover::before { transform: scale(1.18) rotate(-8deg); background: #fff; color: var(--ink); }
+  .brand-mark { transition: transform .25s; }
+  .brand:hover .brand-mark { transform: rotate(8deg) scale(1.08); }
+  .site-header nav a { transition: border-color .2s; }
+  .tool-row-icon svg { transition: transform .2s; }
+  .tool-row:hover .tool-row-icon svg { transform: scale(1.2) rotate(-8deg); }
+  .tool-heading .tool-row-icon { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) .15s both; }
+  @keyframes pop { from { scale: .4; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+  /* 見本は、出てきたときに一度だけ動く。マウスを乗せるともう一度 */
+  .reveal-in .pv-lines i, .reveal-in .pv-list i, .reveal-in .pv-roles i, .reveal-in .pv-code i, a:hover .pv-lines i, a:hover .pv-list i, a:hover .pv-roles i, a:hover .pv-code i { animation: slide-in .4s ease-out both; }
+  .preview i:nth-child(2) { animation-delay: .12s !important; }
+  .preview i:nth-child(3) { animation-delay: .24s !important; }
+  .preview i:nth-child(4) { animation-delay: .36s !important; }
+  .reveal-in .pv-result, .reveal-in .pv-timer, .reveal-in .pv-thumb, .reveal-in .pv-deco, a:hover .pv-result, a:hover .pv-timer, a:hover .pv-thumb, a:hover .pv-deco { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) .2s both; }
+  .reveal-in .pv-goal em, a:hover .pv-goal em { animation: fill-x .9s ease-out .2s both; }
+  @keyframes fill-x { from { width: 0; } }
+  .reveal-in .pv-mic i, a:hover .pv-mic i { transform-origin: bottom; animation: bounce .7s ease-in-out 2 alternate; }
+  @keyframes bounce { from { transform: scaleY(.35); } }
+  .reveal-in .pv-week i.on::after, a:hover .pv-week i.on::after { transform-origin: top; animation: grow-y .45s ease-out .2s both; }
+  @keyframes grow-y { from { transform: scaleY(0); } }
+  .reveal-in .pv-wheel i { animation: spin-once 1.1s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes spin-once { from { transform: rotate(-220deg); } }
+  .result-list > div, .name-result, .name-status { animation: reveal .35s ease-out both; }
+  .button { transition: transform .12s, box-shadow .12s, background-color .15s, border-color .15s; }
+}
