@@ -53,3 +53,10 @@ body.news .wordmark b,body.news .image-placeholder,body.news .ranking-placeholde
 body.news .comment-cta,body.news .comment-cta *{color:#fff!important}
 body.news footer .footer-inner p{color:#c9c9c9}
 body.news footer a{color:#fff}
+body.news .article-detail h1,body.news .article-detail .prose h2,body.news .article-detail .prose h3,body.news .article-keypoints h2,body.news .news-sources h2,body.news .comments h3,body.news .legal h1,body.news .legal h2{color:#0f0f0f}
+body.news .article-keypoints{border-color:#d9d9d9;border-left-color:#0f0f0f}
+body.news #comment-form>button,body.news .comments form button[type=submit]{background:#e00000!important}
+body.news .comments textarea,body.news .comments button{box-shadow:5px 5px 0 #d9d9d9}
+body.news .comments .comment-actions button{box-shadow:none}
+body.news .header-search,body.news input{border-color:#ccc}
+body.news footer p,body.news footer .footer-inner p{color:#c9c9c9!important}
