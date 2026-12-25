@@ -5,6 +5,7 @@ import Personal from '../components/Personal.astro';
 import '../styles/global.css';
 import '../styles/corporate.css';
 import '../styles/brand.css';
+import '../styles/photos.css';
 interface Props { title: string; description: string; canonical?: string; ogImage?: string; index?: boolean; }
 const { title, description, canonical = Astro.url.pathname, ogImage = '/og/vtooldock.png', index = true } = Astro.props;
 const canonicalUrl = new URL(canonical, Astro.site ?? Astro.url.origin);

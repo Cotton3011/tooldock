@@ -3,7 +3,7 @@ import { ArrowRight, Pause, Play } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolCard from '../components/ToolCard.astro';
 import ToolIcon from '../components/ToolIcon.astro';
-import ToolPreview from '../components/ToolPreview.astro';
+import Photo from '../components/Photo.astro';
 import toolsData from '../data/tools.json';
 import { categories, categoryPaths, type CategoryId, type Tool } from '../lib/tool-types';
 import { guides } from '../data/guide-content';
@@ -11,19 +11,19 @@ import { updates } from '../data/updates';
 const tools = (toolsData as Tool[]).filter((tool) => tool.enabled);
 const pick = (ids: string[]) => ids.flatMap((id) => tools.filter((tool) => tool.id === id));
 const order: CategoryId[] = ['vtuber', 'text', 'development', 'image', 'random'];
-const leads: Record<CategoryId, { title: string; text: string; samples: string[] }> = {
-  vtuber: { title: '本番の前に、抜けをなくす', text: '確認項目、活動日数、海外向けの時刻。始める前に必要なことをそろえます。', samples: ['pre-stream-checklist', 'name-checker'] },
-  text: { title: '伝わる文章を、すぐ用意する', text: 'タイトル、告知文、概要欄、チャプター。入力した内容から形を整えます。', samples: ['stream-title-generator', 'stream-announcement-generator'] },
-  development: { title: '配信画面と設定を整える', text: 'タイマー、文字装飾、ビットレート、マイク音量。OBSの準備を支えます。', samples: ['obs-countdown', 'mic-level-checker'] },
-  image: { title: '見てもらえる画像を作る', text: 'サムネイル、週間予定、ビンゴカード。画像はアップロードせずに作れます。', samples: ['thumbnail-text-editor', 'stream-schedule-maker'] },
-  random: { title: '参加型の企画を回す', text: '順番管理、チーム分け、ルーレット。視聴者と遊ぶ時間を止めません。', samples: ['roulette', 'viewer-queue'] },
+const leads: Record<CategoryId, { title: string; text: string; photo: string }> = {
+  vtuber: { title: '本番の前に、抜けをなくす', text: '確認項目、活動日数、海外向けの時刻。始める前に必要なことをそろえます。', photo: 'mic' },
+  text: { title: '伝わる文章を、すぐ用意する', text: 'タイトル、告知文、概要欄、チャプター。入力した内容から形を整えます。', photo: 'keyboard' },
+  development: { title: '配信画面と設定を整える', text: 'タイマー、文字装飾、ビットレート、マイク音量。OBSの準備を支えます。', photo: 'mixer' },
+  image: { title: '見てもらえる画像を作る', text: 'サムネイル、週間予定、ビンゴカード。画像はアップロードせずに作れます。', photo: 'drawing' },
+  random: { title: '参加型の企画を回す', text: '順番管理、チーム分け、ルーレット。視聴者と遊ぶ時間を止めません。', photo: 'controller' },
 };
 const groups = order.map((id) => ({ id, name: categories[id], href: categoryPaths[id], tools: tools.filter((tool) => tool.category === id), ...leads[id] }));
 const slides = [
-  { id: 'thumbnail-text-editor', category: 'image', kicker: '画像・素材', title: 'サムネイルを、ブラウザで。', text: '背景を選んで文字を置くだけ。1280×720のPNGで保存できます。' },
-  { id: 'viewer-queue', category: 'random', kicker: '新しいツール', title: '参加型の順番を、迷わず回す。', text: '今の回と順番待ちを分けて表示。ボタンひとつで次の回へ進みます。' },
-  { id: 'obs-countdown', category: 'development', kicker: '配信・OBS', title: '待機画面の時間を、正確に。', text: 'OBSで使えるカウントダウン。全画面表示にも対応します。' },
-  { id: 'name-checker', category: 'vtuber', kicker: '配信準備', title: '活動名を、決める前に調べる。', text: '読み方でも検索できる、参加型の名前データベースです。' },
+  { id: 'thumbnail-text-editor', photo: 'drawing', category: 'image', kicker: '画像・素材', title: 'サムネイルを、ブラウザで。', text: '背景を選んで文字を置くだけ。1280×720のPNGで保存できます。' },
+  { id: 'viewer-queue', photo: 'controller', category: 'random', kicker: '新しいツール', title: '参加型の順番を、迷わず回す。', text: '今の回と順番待ちを分けて表示。ボタンひとつで次の回へ進みます。' },
+  { id: 'obs-countdown', photo: 'mixer', category: 'development', kicker: '配信・OBS', title: '待機画面の時間を、正確に。', text: 'OBSで使えるカウントダウン。全画面表示にも対応します。' },
+  { id: 'name-checker', photo: 'mic', category: 'vtuber', kicker: '配信準備', title: '活動名を、決める前に調べる。', text: '読み方でも検索できる、参加型の名前データベースです。' },
 ].flatMap((slide) => tools.filter((tool) => tool.id === slide.id).map((tool) => ({ ...slide, tool })));
 const quick = pick(['pre-stream-checklist', 'thumbnail-text-editor', 'stream-title-generator', 'stream-announcement-generator', 'obs-countdown', 'roulette', 'mic-level-checker', 'name-checker']);
 const flow = [
@@ -40,9 +40,9 @@ const flow = [
   <section class="spotlight" aria-roledescription="カルーセル" aria-label="特集">
     <div class="slides">
       {slides.map((slide, index) => <article class={`slide cat-${slide.category}`} aria-label={`${index + 1} / ${slides.length}`} data-active={index === 0 ? '' : undefined}>
+        <Photo name={slide.photo} eager={index === 0} />
         <div class="container slide-inner">
           <div class="slide-copy"><p class="kicker">{slide.kicker}</p><p class="slide-title">{slide.title}</p><p>{slide.text}</p><a class="cta" href={`${slide.tool.path}/`}>{slide.tool.name}を使う<ArrowRight size={18} aria-hidden="true" /></a></div>
-          <div class="slide-visual"><ToolPreview id={slide.id} /></div>
         </div>
       </article>)}
     </div>
@@ -69,7 +69,7 @@ const flow = [
     <section class="showcase" aria-labelledby="showcase-title">
       <header class="section-head"><p class="kicker">CATEGORY</p><h2 id="showcase-title">目的から探す</h2></header>
       {groups.map((group) => <article class={`showcase-row cat-${group.id}`} id={group.id}>
-        <div class="showcase-visual">{group.samples.map((id) => <ToolPreview id={id} />)}</div>
+        <div class="showcase-visual"><Photo name={group.photo} sizes="(max-width: 860px) 100vw, 580px" /></div>
         <div class="showcase-copy"><p class="showcase-name">{group.name}<span>{group.tools.length}ツール</span></p><h3>{group.title}</h3><p>{group.text}</p>
           <ul>{group.tools.slice(0, 6).map((tool) => <li><a href={`${tool.path}/`}>{tool.name}</a></li>)}</ul>
           <a class="cta ghost" href={group.href}>{group.name}の一覧を見る<ArrowRight size={16} aria-hidden="true" /></a></div>

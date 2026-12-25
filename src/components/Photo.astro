@@ -1,0 +1,6 @@
+---
+// フリー写真（public/photos）。飾りなので代替テキストは空
+const { name, eager = false, sizes = '100vw' } = Astro.props as { name: string; eager?: boolean; sizes?: string };
+---
+
+<img class="photo" src={`/photos/${name}.webp`} srcset={`/photos/${name}-960.webp 960w, /photos/${name}.webp 1920w`} sizes={sizes} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" width="1920" height="1280" />
