@@ -36,3 +36,5 @@ body.news .sidebar-search-section button{margin-top:8px;padding:6px 14px;border:
 body.news .ranking-placeholder{display:grid;place-items:center;background:var(--cc);font-weight:900;aspect-ratio:16/9}
 @media(max-width:760px){body.news .wordmark{font-size:16px;line-height:1.15}body.news .wordmark b{width:28px;height:28px}}
 body.news main.shell{padding-top:8px}
+body.news .wordmark span{display:inline;white-space:nowrap}
+body.news .wordmark strong{display:inline}
