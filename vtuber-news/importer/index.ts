@@ -29,7 +29,11 @@ async function accessToken(env: Env) {
 
 async function driveGet(token: string, path: string) {
   const response = await fetch(`https://www.googleapis.com/drive/v3/${path}`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20000) });
-  if (!response.ok) throw new Error(`Google Driveの取得に失敗しました (${response.status})。`);
+  if (!response.ok) {
+    // Googleが返す理由（APIが無効、権限不足など）をログに残す
+    const reason = ((await response.json().catch(() => null)) as { error?: { message?: string } } | null)?.error?.message ?? '';
+    throw new Error(`Google Driveの取得に失敗しました (${response.status})。${reason.slice(0, 300)}`);
+  }
   return response;
 }
 
