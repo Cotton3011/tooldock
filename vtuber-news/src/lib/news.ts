@@ -9,7 +9,7 @@ export function markdown(value: string) {
   return safeHtml(value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/\[x-post\]\((https?:\/\/[^ )]+)\)/g, (_, url) => isXPostUrl(url) ? `<blockquote class="twitter-tweet"><a href="${url}">元のポストをXで見る</a></blockquote>` : `<p><a href="${url}" target="_blank" rel="noreferrer noopener">元のポストを開く ↗</a></p>`)
     .replace(/!\[([^\]]*)\]\((\/images\/[^ )]+)(?: "([^"]*)")?\)/g,(_, alt, url, caption) => `<figure><img src="${url}" alt="${alt}" loading="lazy" />${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`)
-    .replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>').replace(/^> (.*)$/gm,'<blockquote>$1</blockquote>').replace(/^[-*] (.*)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>)/gs,'<ul>$1</ul>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\[([^\]]+)\]\((https?:\/\/[^ )]+)\)/g,'<a href="$2" rel="noreferrer noopener" target="_blank">$1 ↗</a>')
+    .replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>').replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>').replace(/^[-*] (.*)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>)/gs,'<ul>$1</ul>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\[([^\]]+)\]\((https?:\/\/[^ )]+)\)/g,'<a href="$2" rel="noreferrer noopener" target="_blank">$1 ↗</a>')
     .split(/\n{2,}/).map(p => /^<(h[1-3]|ul|blockquote|figure|p)/.test(p) ? p : `<p>${p.replace(/\n/g,'<br>')}</p>`).join(''));
 }
 function safeHtml(value: string) {

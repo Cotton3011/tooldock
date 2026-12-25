@@ -2,7 +2,7 @@
 const { articleId, count, siteKey } = Astro.props as { articleId: number; count: number; siteKey?: string };
 ---
 <section class="comments" id="comments" data-article-id={articleId}>
-  <div class="section-head"><h2>コメント <span id="comment-count">{count}</span>件</h2></div>
+  <h2 class="art-heading"><span>コメント <span id="comment-count">{count}</span>件</span></h2>
   <p class="muted">投稿者IDは一定期間・接続環境をもとに生成される匿名IDです。同一人物であることを保証するものではありません。</p>
   <div id="comment-list" aria-live="polite"></div>
   <button type="button" id="comments-more" hidden>さらに読み込む</button>
