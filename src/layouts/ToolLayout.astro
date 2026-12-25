@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import ToolCard from '../components/ToolCard.astro';
+import ToolPreview from '../components/ToolPreview.astro';
 import toolsData from '../data/tools.json';
 import { categories, categoryPaths, type Tool } from '../lib/tool-types';
 import ToolIcon from '../components/ToolIcon.astro';
@@ -95,23 +96,25 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
     <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><a href={categoryPaths[tool.category]}>{categories[tool.category]}</a><span>/</span><span>{tool.name}</span></nav>
     <header class="tool-heading">
       <span class="tool-row-icon"><ToolIcon name={tool.icon} size={26} /></span>
-      <div><h1>{pageHeading}</h1><p>{tool.description}{privacyNote}</p></div>
+      <div class="heading-text"><h1>{pageHeading}</h1><p>{tool.description}{privacyNote}</p></div>
+      <ToolPreview id={tool.id} />
     </header>
-    <section class="tool-surface" aria-label={`${tool.name} 操作画面`}><slot name="tool" /></section>
+    <nav class="page-jump" aria-label="このページの内容"><a href="#tool">ツールを使う</a><a href="#how">使い方</a><a href="#uses">用途</a><a href="#tips">使いどころ</a><a href="#faq">よくある質問</a></nav>
+    <section class="tool-surface" id="tool" aria-label={`${tool.name} 操作画面`}><slot name="tool" /></section>
     <div class="tool-columns">
       <article class="tool-article">
-        <h2>使い方</h2>
+        <h2 id="how">使い方</h2>
         <slot name="usage" />
-        <h2>主な用途</h2>
+        <h2 id="uses">主な用途</h2>
         <ul>{tool.uses.map((use) => <li>{use}</li>)}</ul>
-        <h2>配信での使いどころ</h2>
+        <h2 id="tips">配信での使いどころ</h2>
         <dl>
           <dt>向いている人</dt><dd>{detail.audience}</dd>
           <dt>利用例</dt><dd>{detail.example}</dd>
           <dt>注意点・制限</dt><dd>{detail.caution}</dd>
           {practicalDetails[tool.id] && <><dt>作業のポイント</dt><dd>{practicalDetails[tool.id]}</dd></>}
         </dl>
-        <h2>よくある質問</h2>
+        <h2 id="faq">よくある質問</h2>
         <div class="faq-list">{tool.faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
       </article>
       <aside class="tool-aside">

@@ -25,7 +25,7 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
 ---
 <BaseLayout title={`${categories[categoryId]}｜VTuber・配信者向け無料ツール | VToolDock`} description={description} canonical={categoryPaths[categoryId]} ogImage="/og/vtuber-tools.png">
   <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  <div class={`category-page container narrow cat-${categoryId}`}>
+  <div class={`category-page container cat-${categoryId}`}>
     <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><span>{categories[categoryId]}</span></nav>
     <header class="page-title"><h1>{categories[categoryId]}</h1><p>{description}</p></header>
     <ToolList tools={tools} />

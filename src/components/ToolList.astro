@@ -1,5 +1,5 @@
 ---
-import ToolCard from './ToolCard.astro';
+import ToolPreview from './ToolPreview.astro';
 import type { Tool } from '../lib/tool-types';
 interface Props { tools: Tool[]; }
 const { tools } = Astro.props;
@@ -10,8 +10,8 @@ const uniqueTools = [...new Map(tools.map((tool) => [tool.id, tool])).values()];
     <label class="search-field">このページのツールを絞り込む<input type="search" placeholder="例：タイトル、サムネイル" autocomplete="off" /></label>
     <p class="tool-result-count" role="status" aria-live="polite">{uniqueTools.length}件</p>
   </div>
-  <ul class="tool-rows">
-    {uniqueTools.map((tool) => <li class="tool-list-item" data-search={[tool.name, tool.description, ...(tool.keywords ?? [])].join(' ')}><ToolCard tool={tool} /></li>)}
+  <ul class="preview-cards">
+    {uniqueTools.map((tool) => <li class={`tool-list-item cat-${tool.category}`} data-search={[tool.name, tool.description, ...(tool.keywords ?? [])].join(' ')}><a data-tool-id={tool.id} href={`${tool.path}/`}><ToolPreview id={tool.id} /><span class="featured-text"><strong>{tool.name}</strong><span>{tool.description}</span></span></a></li>)}
   </ul>
   <p class="tool-list-empty" hidden={uniqueTools.length > 0}>該当するツールがありません。</p>
 </section>

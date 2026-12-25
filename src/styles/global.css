@@ -468,3 +468,63 @@ small { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   .featured li a, .tool-row, .pv-wheel i { transition: none; }
 }
+
+/* ---- 全ツールの見本 ---- */
+.preview-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; margin: 0; padding: 0; list-style: none; }
+.preview-cards li a { display: flex; flex-direction: column; height: 100%; border: 2px solid var(--ink); background: #fff; box-shadow: 6px 6px 0 var(--cat); text-decoration: none; transition: transform .16s, box-shadow .16s; }
+.preview-cards li a:hover { transform: translate(-2px, -2px); box-shadow: 10px 10px 0 var(--cat); color: var(--ink); }
+.pv-lines, .pv-code, .pv-roles { display: grid; gap: 6px; width: min(240px, 100%); }
+.pv-lines i { overflow: hidden; padding: 4px 10px; border: 2px solid var(--ink); background: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.pv-code { gap: 0; padding: 10px 14px; background: var(--ink); color: #fff; font: 12px/1.7 Consolas, monospace; }
+.pv-code i { white-space: pre; }
+.pv-result { display: grid; justify-items: center; gap: 2px; min-width: 190px; max-width: 100%; padding: 14px 20px; border: 2px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); text-align: center; }
+.pv-result small { color: var(--muted); font-size: 12px; }
+.pv-result b { font-size: 17px; line-height: 1.4; }
+.preview-character-counter .pv-result b, .preview-stream-time-calculator .pv-result b { font-size: 34px; }
+.pv-resize { display: flex; align-items: center; gap: 10px; }
+.pv-resize i, .pv-crop i { display: grid; place-items: center; border: 2px solid var(--ink); background: #fff; font-size: 12px; font-weight: 700; }
+.pv-resize .big { width: 126px; height: 74px; }
+.pv-resize .small { width: 78px; height: 46px; }
+.pv-crop { display: grid; place-items: center; width: 208px; height: 116px; border: 2px dashed var(--ink); }
+.pv-crop i { width: 176px; height: 99px; }
+.pv-deco { color: #fff; font-size: 34px; font-weight: 900; -webkit-text-stroke: 2px var(--ink); text-shadow: 4px 4px 0 var(--c-vtuber); }
+.pv-roles i { display: flex; justify-content: space-between; padding: 4px 10px; border: 2px solid var(--ink); background: #fff; font-size: 12px; }
+.pv-goal { display: grid; justify-items: center; gap: 6px; width: 210px; }
+.pv-goal b { font-size: 34px; line-height: 1.1; }
+.pv-goal i { width: 100%; height: 16px; border: 2px solid var(--ink); background: #fff; }
+.pv-goal em { display: block; width: 72%; height: 100%; background: var(--cat); }
+.pv-goal small { color: var(--ink); font-size: 12px; }
+.pv-mic { display: flex; align-items: flex-end; gap: 6px; width: 200px; height: 90px; }
+.pv-mic i { flex: 1; border: 2px solid var(--ink); background: var(--cat); }
+
+/* ---- ツールページの見出しと目次 ---- */
+.tool-heading .heading-text { flex: 1; min-width: 0; }
+.tool-heading .preview { flex: none; width: 270px; height: 138px; border: 2px solid var(--ink); }
+.tool-heading p { font-size: 15px; }
+.page-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 18px; }
+.page-jump a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 14px; border: 2px solid var(--ink); background: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+.page-jump a:first-child { background: var(--ink); color: #fff; }
+.page-jump a:hover { box-shadow: 3px 3px 0 var(--cat); color: var(--ink); }
+.page-jump a:first-child:hover { color: #fff; }
+
+/* ---- 読みやすさ・押しやすさ ---- */
+.featured-text em { font-size: 12px; }
+.dropzone small, small { font-size: 13px; }
+.tool-article { font-size: 16px; }
+.brand, .footer-inner nav a, .breadcrumb a, .group-head a, .side-box a, .flow-all, .guide-read, .setup-steps a, .text-button { display: inline-flex; align-items: center; min-height: 36px; }
+.breadcrumb { align-items: center; padding: 8px 0; }
+input[type="range"] { height: 32px; }
+
+@media (max-width: 900px) {
+  .tool-heading .preview { display: none; }
+}
+@media (max-width: 760px) {
+  .preview-cards { grid-template-columns: 1fr; }
+  html { scroll-padding-top: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-cards li a { transition: none; }
+}
+/* 見出し横の絵は実際の値ではないので、見本と分かるようにする */
+.tool-heading .preview { position: relative; }
+.tool-heading .preview::after { content: "見本"; position: absolute; top: 0; left: 0; padding: 1px 10px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
