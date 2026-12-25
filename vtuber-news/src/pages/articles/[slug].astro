@@ -5,6 +5,7 @@ import Comments from '../../components/Comments.astro';
 import { published, date, imageUrl, markdown, type Article } from '../../lib/news';
 import { readSections } from '../../lib/sections';
 import Sidebar from '../../components/Sidebar.astro';
+import Rail from '../../components/Rail.astro';
 import Icon from '../../components/Icon.astro';
 import Poll from '../../components/Poll.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
@@ -15,6 +16,9 @@ const sources = await Astro.locals.runtime.env.NEWS_DB.prepare('SELECT * FROM so
 const sections = await readSections(Astro.locals.runtime.env.NEWS_DB, article.id);
 // 関連記事は同じタグが付いた記事
 const related = (await published(Astro.locals, 'AND a.id!=? AND a.id IN (SELECT article_id FROM article_tags WHERE tag_id IN (SELECT tag_id FROM article_tags WHERE article_id=?))', [article.id, article.id])).results.slice(0, 3);
+// 「」だけの段落は、反応の声として枠に入れて詰めて表示する
+const voices = (html: string) => html.replace(/<p>(「(?:(?!<\/p>)[\s\S])*」)<\/p>/g, '<p class="voice">$1</p>');
+const discussed = (await published(Astro.locals, 'AND a.id!=?', [article.id])).results.filter(item => item.comment_count).sort((a, b) => (b.comment_count ?? 0) - (a.comment_count ?? 0)).slice(0, 6);
 const latest = (await published(Astro.locals, 'AND a.id!=?', [article.id])).results.slice(0, 4);
 const image = imageUrl(article.thumbnail_key);
 const articleUrl = new URL(Astro.url.pathname, Astro.site).href;
@@ -49,6 +53,7 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
   <div class="read-progress" aria-hidden="true"><span></span></div>
   <div class="news-columns art-columns">
+    <aside class="art-rail" aria-label="コメントが多い記事"><Rail title="コメントが多い記事" articles={discussed} ranked /></aside>
     <article class="news-main art">
       <ol class="art-crumbs" aria-label="パンくずリスト"><li><a href="/">ホーム</a></li><li><a href="/archive">記事一覧</a></li><li aria-current="page">{article.title}</li></ol>
 
@@ -71,7 +76,7 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
       {headings.length > 1 && <details class="art-toc" open><summary>目次</summary><ol>{headings.map(heading => <li><a href={`#${heading.id}`}>{heading.text}</a></li>)}</ol></details>}
 
       <div class="art-body">
-        {sections.length ? sections.map((section, index) => <section id={`section-${index + 1}`}>{section.title && section.title !== '本文' && <h2>{section.title}</h2>}<div set:html={markdown(section.content)}></div>{section.images.map(image => <figure class={`image-size--${image.image_size}`} style={image.image_width ? `max-width:min(100%,${image.image_width}px)` : undefined}><img src={imageUrl(image.image_key) ?? ''} alt={image.alt} loading="lazy" style={image.image_height ? `max-height:${image.image_height}px` : undefined} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}</section>) : <div set:html={legacyContent}></div>}
+        {sections.length ? sections.map((section, index) => <section id={`section-${index + 1}`}>{section.title && section.title !== '本文' && <h2>{section.title}</h2>}<div set:html={voices(markdown(section.content))}></div>{section.images.map(image => <figure class={`image-size--${image.image_size}`} style={image.image_width ? `max-width:min(100%,${image.image_width}px)` : undefined}><img src={imageUrl(image.image_key) ?? ''} alt={image.alt} loading="lazy" style={image.image_height ? `max-height:${image.image_height}px` : undefined} />{image.caption && <figcaption>{image.caption}</figcaption>}</figure>)}</section>) : <div set:html={voices(legacyContent)}></div>}
       </div>
 
       {sources.results.length > 0 && <section class="art-sources"><h2 class="art-heading">出典</h2><ol>{sources.results.map(source => <li><a href={source.url} target="_blank" rel="noreferrer noopener"><span><strong>{source.label}</strong><small>{source.source_type}　{host(source.url)}</small></span><Icon name="external" /></a></li>)}</ol></section>}
