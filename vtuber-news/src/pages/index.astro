@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import ArticleList from '../components/ArticleList.astro';
+import ArticleCard from '../components/ArticleCard.astro';
 import Rail from '../components/Rail.astro';
-import { published, date, imageUrl } from '../lib/news';
-import { colorClass } from '../lib/design';
+import { published } from '../lib/news';
 
 const { results: articles } = await published(Astro.locals);
 const [lead, ...others] = articles;
@@ -18,10 +18,7 @@ const tags = (await Astro.locals.runtime.env.NEWS_DB.prepare("SELECT t.name,COUN
       {lead ? <section class="portal-section news-focus-section">
         <div class="section-head"><h1>今日の注目</h1><span>新着からピックアップ</span></div>
         <div class="portal-focus-grid">
-          <a class:list={['portal-hero', colorClass(lead.id)]} href={`/articles/${lead.slug}`}>
-            <span class="portal-hero-image">{lead.thumbnail_key ? <img src={imageUrl(lead.thumbnail_key)!} alt="" width="1280" height="720" /> : <span class:list={['image-placeholder', colorClass(lead.id)]}>V</span>}</span>
-            <span class="portal-hero-copy"><strong>{lead.title}</strong><span>{date(lead.published_at, false)}</span></span>
-          </a>
+          <ArticleCard article={lead} variant="hero" />
           <div class="portal-focus-side"><ArticleList articles={side} side /></div>
         </div>
       </section> : <section class="portal-section"><div class="section-head"><h1>最新記事</h1></div><p class="news-empty">記事はまだありません。</p></section>}

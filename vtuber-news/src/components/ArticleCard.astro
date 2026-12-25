@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { imageUrl, date, type Article } from '../lib/news';
+
+// hero: 今日の注目の大きいカード / side: その横の小さいカード / grid: 一覧
+const { article, variant = 'grid' } = Astro.props as { article: Article; variant?: 'hero' | 'side' | 'grid' };
+const published = article.published_at ?? article.created_at;
+const isNew = Date.now() - new Date(published).getTime() < 48 * 60 * 60 * 1000;
+const image = imageUrl(article.thumbnail_key);
+const Heading = variant === 'hero' ? 'h2' : 'h3';
+---
+
+<article class:list={['vcard', `vcard-${variant}`]}>
+  <div class="vcard-media">
+    {image ? <img src={image} alt="" loading={variant === 'hero' ? 'eager' : 'lazy'} width="1280" height="720" /> : <span class="vcard-noimage" aria-hidden="true"><b>V</b></span>}
+    {variant === 'hero' && <span class="vcard-badge vcard-badge-hero">注目</span>}
+    {variant !== 'hero' && isNew && <span class="vcard-badge">NEW</span>}
+  </div>
+  <div class="vcard-body">
+    <Heading class="vcard-title"><a href={`/articles/${article.slug}`}>{article.title}</a></Heading>
+    {variant !== 'side' && article.summary && <p class="vcard-summary">{article.summary}</p>}
+    <div class="vcard-meta">
+      <span><Icon name="calendar" /><time datetime={published}>{date(published, false)}</time></span>
+      {article.comment_count ? <span class="vcard-comments"><Icon name="comment" />{article.comment_count}<span class="sr-only">件のコメント</span></span> : null}
+      <span class="vcard-arrow" aria-hidden="true"><Icon name="right" /></span>
+    </div>
+  </div>
+</article>
