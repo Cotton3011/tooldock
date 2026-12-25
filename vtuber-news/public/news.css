@@ -38,3 +38,18 @@ body.news .ranking-placeholder{display:grid;place-items:center;background:var(--
 body.news main.shell{padding-top:8px}
 body.news .wordmark span{display:inline;white-space:nowrap}
 body.news .wordmark strong{display:inline}
+/* 配色: 赤・白・黒（形と配置は watagee.css のまま） */
+body.news,body.news *{--nd-ink:#0f0f0f;--nd-game:#e00000;--nd-creator:#e00000;--nd-anime:#e00000;--nd-sns:#e00000;--nd-other:#e00000;--accent:#e00000;--accent-deep:#0f0f0f}
+body.news .section-head,body.news .section-head *{--sc:#d9d9d9!important}
+body.news a{color:#0f0f0f}
+body.news .prose a,body.news .news-sources a,body.news .legal a,body.news .comment-body a,body.news .article-correction-note a{color:#c00000}
+body.news .portal-copy h3 a,body.news .wide-topic-rank a{color:#0f0f0f}
+body.news .wide-topic-rank li>span{background:#f2f2f2;color:#c00000}
+body.news .site-header nav a:hover,body.news .site-header nav a[aria-current],body.news .portal-copy h3 a:hover,body.news a:hover{color:#c00000}
+body.news .site-header nav a::after{background:#e00000}
+body.news .header-search button{color:#0f0f0f}
+body.news .wordmark strong{color:#e00000}
+body.news .wordmark b,body.news .image-placeholder,body.news .ranking-placeholder,body.news .live-ticker-heading,body.news .article-share button,body.news .legal button,body.news #comment-form>button,body.news .comments form button[type=submit],body.news .comment-jump a,body.news .comment-jump .button,body.news .sidebar-search-section button,body.news .comment-no{color:#fff!important}
+body.news .comment-cta,body.news .comment-cta *{color:#fff!important}
+body.news footer .footer-inner p{color:#c9c9c9}
+body.news footer a{color:#fff}
