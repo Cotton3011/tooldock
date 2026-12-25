@@ -1,0 +1,68 @@
+/*
+ * 配色: 紙と墨を基調に、色は「分類の目印」と「押す場所」だけに使う。
+ * 分類色は日本の伝統色寄りの落ち着いた色で、どれも文字として読める濃さにしてある。
+ */
+:root {
+  --ink: #1f1c19;
+  --muted: #605a52;
+  --paper: #f6f3ec;      /* 生成り */
+  --line: #e4dfd4;
+  --line-strong: #c6bfb1;
+  --soft: #f6f3ec;
+  --accent: #9b2d30;     /* 臙脂 */
+  --accent-soft: #f6eceb;
+  --night: #202a36;      /* 鉄紺 */
+  --shadow: 0 10px 28px rgba(31, 28, 25, .09);
+  --c-vtuber: #9b2d30;   /* 臙脂 */
+  --c-text: #24587a;     /* 藍 */
+  --c-development: #3d6650; /* 常磐 */
+  --c-image: #6a4a6e;    /* 古代紫 */
+  --c-random: #8a5f14;   /* 芥子 */
+  color: var(--ink);
+}
+::selection { background: #e9dfc8; color: var(--ink); }
+body { background: #fffefb; }
+.site-header, .masthead, .mega, .search-dialog, .drawer-panel { background: #fffefb; }
+.utility { background: var(--night); color: #c3cad3; }
+.brand-mark { background: var(--accent); }
+
+/* 淡いパステルの面はやめて、生成りにそろえる */
+.spotlight, .slide, .showcase-visual, .page-title { background: var(--paper); }
+.slide-controls { background: #fffefb; }
+.slide-visual, .showcase-visual .preview { background: #fffefb; }
+.preview, .preview-cards .preview { background: var(--paper); }
+.slide-visual .preview, .showcase-visual .preview { background: transparent; }
+.tool-row-icon { background: var(--paper); color: var(--cat); }
+.tool-row:hover { background: #fffefb; }
+.tool-row:hover .tool-row-icon { background: var(--cat); color: #fff; }
+.quick li a > span { background: #fffefb; border: 1px solid var(--line-strong); color: var(--cat); }
+.quick li a:hover > span { background: var(--cat); border-color: var(--cat); color: #fff; }
+
+/* 分類色は細い線と小さな文字にだけ */
+.slide .kicker { color: var(--cat); }
+.kicker { color: var(--accent); }
+.showcase-name { color: var(--cat); }
+.showcase-name span { color: var(--muted); }
+.showcase-visual { border-bottom: 3px solid var(--cat); border-radius: 8px; }
+.page-title { border-top: 4px solid var(--cat); }
+
+/* 濃い面 */
+.flow-band, .site-footer { background: var(--night); }
+.flow-band .kicker { color: #e3c178; }
+.flow-band ol p { color: #c3cad3; }
+.flow-band ol > li::before { background: #46525f; }
+.sitemap { border-bottom-color: #3a4653; }
+.sitemap a, .site-footer { color: #c3cad3; }
+.sitemap h2 a { color: #fff; }
+.footer-bottom p { color: #9aa4b0; }
+
+/* 見本の絵 */
+.pv-thumb { background: var(--night); }
+.pv-timer, .pv-code { background: var(--ink); }
+.pv-name b { background: var(--c-development); }
+.pv-deco { -webkit-text-stroke: 2px var(--ink); text-shadow: 3px 3px 0 var(--accent); }
+.pv-list i.on::before { background: var(--accent); border-color: var(--accent); }
+.registered-label { background: #e9efe9; color: #2f5240; }
+.mic-meter.level-good span { background: var(--c-development); }
+.favorite-button[aria-pressed="true"] b { color: #e3c178; }
+.name-status.complete { border-color: var(--c-development); }
