@@ -1,5 +1,5 @@
 // Google DriveのMuse原稿を news のD1に取り込む定期実行Worker。
-// 既定は下書き保存。AUTO_PUBLISH="1" のときは、騒動・賛否両論以外を公開する。
+// AUTO_PUBLISH="1" のときはすべて公開し、それ以外は下書き保存する。
 import { parseArticle, titleSimilarity, type ParsedArticle } from './parse';
 import { saveThumbnail } from './thumbnail';
 
@@ -16,8 +16,6 @@ export interface Env {
 const docsMime = 'application/vnd.google-apps.document';
 const maxChars = 200_000;
 const duplicateTitle = 0.6;
-// 名誉毀損の恐れがあるため、人が確認してから公開する
-const reviewRequired = new Set(['incident', 'debate']);
 
 async function accessToken(env: Env) {
   const response = await fetch('https://oauth2.googleapis.com/token', {
@@ -123,11 +121,11 @@ export async function importDrafts(env: Env, limit = 5) {
         result.failed++;
         continue;
       }
-      const publish = env.AUTO_PUBLISH === '1' && !reviewRequired.has(article.categorySlug);
+      const publish = env.AUTO_PUBLISH === '1';
       if (article.updateSlug) {
         const target = await env.NEWS_DB.prepare('SELECT id,status FROM articles WHERE slug=?').bind(article.updateSlug).first<{ id: number; status: string }>();
         // 公開中の記事は、自動公開できる原稿でなければ書き換えない
-        const problem = !target ? '更新先の記事が見つかりません。' : target.status === 'published' && !publish ? '公開中の記事の更新は自動で反映しません。管理画面で直してください。' : null;
+        const problem = !target ? '更新先の記事が見つかりません。' : target.status === 'published' && !publish ? '下書き運用中のため、公開中の記事の更新は反映しません。管理画面で直してください。' : null;
         if (problem) {
           await record(env.NEWS_DB, file.id, 'ignored', problem, file.modifiedTime).run();
           result.ignored++;

@@ -7,8 +7,8 @@ workers_dev = false
 # `wrangler secret put <名前> --config importer/wrangler.toml` で登録する。
 
 [vars]
-# "1" にすると、騒動・賛否両論以外を自動公開する
-AUTO_PUBLISH = "0"
+# "1" はすべて自動公開、"0" は下書き保存
+AUTO_PUBLISH = "1"
 
 [[r2_buckets]]
 binding = "NEWS_IMAGES"

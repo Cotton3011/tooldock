@@ -48,7 +48,7 @@ bodies.c=draft('3Dライブ開催のお知らせ','https://example.com/live');
 files=files.map(file=>file.id==='c'?{id:'c',modifiedTime:'2'}:file);
 assert.deepEqual(await importDrafts(env),{imported:1,ignored:0,failed:0});
 assert.equal(sqlite.prepare('SELECT COUNT(*) count FROM articles').get().count,2);
-// 自動公開: 発表は公開、騒動は下書きのまま
+// 自動公開: 種別にかかわらず公開する
 files=[{id:'d',modifiedTime:'1'},{id:'e',modifiedTime:'1'}];
 bodies.d=draft('公式グッズの受注が開始','https://example.com/goods');
 bodies.e=draft('配信中の発言が波紋を呼ぶ','https://example.com/incident').replace('CATEGORY: 発表','CATEGORY: 騒動');
@@ -56,7 +56,7 @@ assert.deepEqual(await importDrafts({...env,AUTO_PUBLISH:'1'}),{imported:2,ignor
 const statuses=sqlite.prepare("SELECT c.slug,a.status,a.published_at FROM articles a JOIN categories c ON c.id=a.category_id ORDER BY a.id DESC LIMIT 2").all();
 assert.equal(statuses.find(row=>row.slug==='announcement').status,'published');
 assert.ok(statuses.find(row=>row.slug==='announcement').published_at);
-assert.equal(statuses.find(row=>row.slug==='incident').status,'draft');
+assert.equal(statuses.find(row=>row.slug==='incident').status,'published');
 
 // BODY_MARKDOWN: の行や出典のURLが抜けても補って読む
 const broken=draft('行が抜けた原稿','なし').replace('BODY_MARKDOWN:\r\n','');
