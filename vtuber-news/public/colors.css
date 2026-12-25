@@ -1,0 +1,42 @@
+/* 配色: 赤を主役に、水色とピンクを足す。文字は読みやすさのため黒か白にする */
+body.news{--red:#e00000;--cyan:#00b8d9;--pink:#ff5c9d}
+body.news .topline{background:linear-gradient(90deg,var(--red) 0 33.34%,var(--cyan) 33.34% 66.67%,var(--pink) 66.67%)}
+body.news .wordmark b{box-shadow:3px 3px 0 var(--cyan)}
+body.news .live-ticker-heading{background:var(--cyan)!important;color:#0f0f0f!important}
+
+/* 見出しの帯の影 */
+body.news .section-head h1,body.news .section-head h2{box-shadow:5px 5px 0 var(--pink)!important}
+body.news .latest-section .section-head h1,body.news .latest-section .section-head h2{box-shadow:5px 5px 0 var(--cyan)!important}
+
+/* カードの影は3色を順番に使う */
+body.news .vcard{--card:var(--red);box-shadow:5px 5px 0 var(--card)}
+body.news .vcard:hover{box-shadow:9px 9px 0 var(--card)}
+body.news .vcards .vcard:nth-child(3n+2),body.news .portal-focus-side .vcard:nth-child(1){--card:var(--cyan)}
+body.news .vcards .vcard:nth-child(3n),body.news .portal-focus-side .vcard:nth-child(2){--card:var(--pink)}
+body.news .vcard-hero{box-shadow:9px 9px 0 var(--card)}
+body.news .vcard-hero:hover{box-shadow:13px 13px 0 var(--card)}
+body.news .vcard:hover .vcard-media,body.news .vcard.vcard-side:hover .vcard-media{border-color:var(--card)}
+body.news .vcard-badge:not(.vcard-badge-hero){background:var(--pink);color:#0f0f0f}
+
+/* タグ */
+body.news .topic-chips a:nth-child(3n+1){box-shadow:3px 3px 0 var(--cyan)}
+body.news .topic-chips a:nth-child(3n+2){box-shadow:3px 3px 0 var(--pink)}
+body.news .topic-chips a:nth-child(3n){box-shadow:3px 3px 0 var(--red)}
+
+/* 右の欄 */
+body.news .sidebar-section:nth-of-type(2)>h2::before,body.news .art-columns .sidebar-search-section>h2::before{background:var(--cyan)}
+
+/* 記事ページ */
+body.news .read-progress span{background:var(--pink)}
+body.news .art .art-cover{box-shadow:8px 8px 0 var(--cyan)}
+body.news .art .art-summary{box-shadow:6px 6px 0 var(--pink)}
+body.news .art .art-toc{border-top-color:var(--cyan)}
+body.news .art .art-body h2::after{width:96px;background:linear-gradient(90deg,var(--red) 0 33.34%,var(--cyan) 33.34% 66.67%,var(--pink) 66.67%)}
+body.news .art .art-body h3{border-left-color:var(--cyan)}
+body.news .art .art-body strong{background:linear-gradient(transparent 68%,#ffd3e5 68%)}
+body.news .art .art-heading::before{background:linear-gradient(var(--red) 0 33.34%,var(--cyan) 33.34% 66.67%,var(--pink) 66.67%)}
+body.news .art .art-tags a:nth-child(3n+1){box-shadow:3px 3px 0 var(--cyan)}
+body.news .art .art-tags a:nth-child(3n+2){box-shadow:3px 3px 0 var(--pink)}
+body.news .art .art-author>b{box-shadow:3px 3px 0 var(--cyan)}
+body.news .art #comment-form{border-top-color:var(--pink)}
+@media(max-width:760px){body.news .art .art-cover{box-shadow:5px 5px 0 var(--cyan)}}
