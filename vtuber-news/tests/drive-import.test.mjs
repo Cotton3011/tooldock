@@ -106,7 +106,7 @@ assert.equal(updated.thumbnail_key,created.thumbnail_key);
 assert.deepEqual(sqlite.prepare('SELECT url FROM sources WHERE article_id=?').all(created.id).map(row=>row.url),['https://example.com/anniversary-2']);
 console.log('drive import: ok');
 
-const sample=readFileSync('docs/muse-vtuber-prompt.md','utf8').replace(/\r\n/g,'\n').match(/^<VTNEWS_ARTICLE>$[\s\S]*?^<\/VTNEWS_ARTICLE>$/m)[0].replace('CATEGORY: 話題 / 賛否両論 / 騒動 / 活動休止・卒業 / 発表 / その他 のどれか1つ','CATEGORY: 話題').replace('20〜45字のタイトル。根拠のない煽りを使わない','見本のタイトル').replace('https://出典1のURL','https://example.com/1').replace('https://出典2のURL','https://example.com/2').replace('サムネイルにする画像があるページのURL（公式ページ優先）。なければ NONE','NONE');
+const sample=readFileSync('docs/muse-vtuber-prompt.md','utf8').replace(/\r\n/g,'\n').match(/^<VTNEWS_ARTICLE>$[\s\S]*?^<\/VTNEWS_ARTICLE>$/m)[0].replace('CATEGORY: 話題 / 賛否両論 / 騒動 / 活動休止・卒業 / 発表 / その他 のどれか1つ','CATEGORY: 話題').replace('20〜45字のタイトル','見本のタイトル').replace('https://出典1のURL','https://example.com/1').replace('https://出典2のURL','https://example.com/2').replace('サムネイルにする画像があるページのURL。なければ NONE','NONE');
 const example=parseArticle(sample);
 assert.equal(example.title,'見本のタイトル');
 assert.equal(example.updateSlug,null);
