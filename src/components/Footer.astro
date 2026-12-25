@@ -1,12 +1,18 @@
+---
+import toolsData from '../data/tools.json';
+import { categories, categoryPaths, type CategoryId, type Tool } from '../lib/tool-types';
+const tools = (toolsData as Tool[]).filter((tool) => tool.enabled);
+const order: CategoryId[] = ['vtuber', 'text', 'development', 'image', 'random'];
+---
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <div class="footer-about">
+  <div class="container">
+    <nav class="sitemap" aria-label="サイトマップ">
+      {order.map((id) => <div><h2><a href={categoryPaths[id]}>{categories[id]}</a></h2><ul>{tools.filter((tool) => tool.category === id).map((tool) => <li><a href={`${tool.path}/`}>{tool.name}</a></li>)}</ul></div>)}
+    </nav>
+    <div class="footer-bottom">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">V</span><span>VToolDock</span></a>
-      <p>VTuber・配信者向けの無料ツールと配信ガイド。運営：Cotton Tools</p>
+      <nav aria-label="サイト情報"><a href="/info/about/">VToolDockについて</a><a href="/guides/">配信ガイド</a><a href="/setup/">配信セットアップ</a><a href="/info/privacy/">プライバシー</a><a href="/info/terms/">利用規約</a><a href="/info/disclaimer/">免責事項</a><a href="/info/contact/">お問い合わせ</a><a href="https://news.vtooldock.com/">VTuberニュース</a></nav>
+      <p>© {new Date().getFullYear()} VToolDock　運営：Cotton Tools</p>
     </div>
-    <nav aria-label="ツール"><h2>ツール</h2><a href="/vtuber/">配信準備</a><a href="/text/">告知・文章</a><a href="/developer/">配信・OBS</a><a href="/image/">画像・素材</a><a href="/random/">企画・抽選</a></nav>
-    <nav aria-label="サイト情報"><h2>サイト情報</h2><a href="/info/about/">VToolDockについて</a><a href="/info/privacy/">プライバシー</a><a href="/info/terms/">利用規約</a><a href="/info/contact/">お問い合わせ</a><a href="/info/disclaimer/">免責事項</a></nav>
-    <nav aria-label="関連サイト"><h2>関連サイト</h2><a href="https://news.vtooldock.com/">VTuberニュース</a><a href="https://cotton593.booth.pm/" target="_blank" rel="noopener noreferrer">BOOTHショップ</a><a href="/setup/">配信セットアップ</a><a href="/guides/">配信ガイド</a></nav>
   </div>
-  <p class="container footer-copy">© {new Date().getFullYear()} VToolDock</p>
 </footer>

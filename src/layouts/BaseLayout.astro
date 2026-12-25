@@ -3,6 +3,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Personal from '../components/Personal.astro';
 import '../styles/global.css';
+import '../styles/corporate.css';
 interface Props { title: string; description: string; canonical?: string; ogImage?: string; index?: boolean; }
 const { title, description, canonical = Astro.url.pathname, ogImage = '/og/vtooldock.png', index = true } = Astro.props;
 const canonicalUrl = new URL(canonical, Astro.site ?? Astro.url.origin);
@@ -39,6 +40,6 @@ const websiteSchema = { '@context':'https://schema.org', '@type':'WebSite', name
     <main><slot /></main>
     <Footer />
     <Personal />
-    <script is:inline src="/reveal.js?v=1" data-targets=".featured li, .preview-cards li, .tool-rows li, .group-head, .band-title, .link-list li, .side-box, .tool-article > h2, .tool-aside section, .guide-index article"></script>
+    <script is:inline src="/reveal.js?v=1" data-targets=".showcase-row, .quick li, .guide-cards li, .updates li, .flow-band ol > li, .sister a, .section-head, .preview-cards li, .tool-rows li, .group-head, .band-title, .link-list li, .side-box, .tool-article > h2, .tool-aside section, .guide-index article"></script>
   </body>
 </html>

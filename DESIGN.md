@@ -1,367 +1,390 @@
 ---
 version: alpha
-name: Ollama-design-analysis
-description: |
-  An almost defiantly minimal documentation-first system that treats the home page like a Markdown README — paper-white canvas, 36px center-aligned heading, a single black pill CTA, an inline terminal install snippet, and a hand-drawn llama mascot as the only ornamental element. No gradient, no hero photography, no marketing pyrotechnics. The chrome is a tiny utility palette of pure black, pure white, and three neutral grays; every interactive element is fully rounded into a pill (`{rounded.full}`); typography is SF Pro Rounded for headings paired with system sans for body and ui-monospace for code. Pricing tiers, FAQs, and "your data stays yours" guarantees all sit on the same flat canvas inside thin-border cards — the system is the documentation, and the documentation is the system.
+name: IBM-design-analysis
+description: "An enterprise-marketing canvas faithful to Carbon Design System: white surfaces, charcoal type, IBM Blue (#0f62fe) as the single confident accent, and a deliberately flat-square aesthetic where corners stay at 0–4px. Type runs IBM Plex Sans at light weight 300 for display sizes (a brand signature) and 400/600 for body and emphasis. Cards live as thin-bordered tiles with no shadow; sections separate via subtle gray rows. The chrome is square, the typography is light, and the only color in the system is one assertive blue — the result reads as old-world enterprise gravitas reframed for the cloud era."
 
 colors:
-  primary: "#000000"
+  primary: "#0f62fe"
   on-primary: "#ffffff"
-  ink: "#000000"
-  ink-deep: "#090909"
-  charcoal: "#525252"
-  body: "#737373"
-  mute: "#a3a3a3"
+  ink: "#161616"
+  ink-muted: "#525252"
+  ink-subtle: "#8c8c8c"
   canvas: "#ffffff"
-  surface-soft: "#fafafa"
-  surface-card: "#ffffff"
-  hairline: "#e5e5e5"
-  hairline-strong: "#d4d4d4"
-  on-dark: "#ffffff"
-  on-dark-mute: "rgba(255,255,255,0.7)"
-  surface-dark: "#171717"
-  focus-ring: "rgba(59,130,246,0.5)"
-  link: "#000000"
-  link-mute: "#737373"
-  terminal-red: "#ff5f56"
-  terminal-yellow: "#ffbd2e"
-  terminal-green: "#27c93f"
+  surface-1: "#f4f4f4"
+  surface-2: "#e0e0e0"
+  inverse-canvas: "#161616"
+  inverse-surface-1: "#262626"
+  inverse-ink: "#ffffff"
+  inverse-ink-muted: "#c6c6c6"
+  hairline: "#e0e0e0"
+  hairline-strong: "#161616"
+  blue-60: "#0043ce"
+  blue-80: "#002d9c"
+  blue-hover: "#0050e6"
+  semantic-success: "#24a148"
+  semantic-warning: "#f1c21b"
+  semantic-error: "#da1e28"
+  semantic-info: "#0f62fe"
 
 typography:
   display-xl:
-    fontFamily: SF Pro Rounded
-    fontSize: 36px
-    fontWeight: 500
-    lineHeight: 1.11
-    letterSpacing: 0
+    fontFamily: IBM Plex Sans
+    fontSize: 76px
+    fontWeight: 300
+    lineHeight: 1.17
+    letterSpacing: -0.5px
   display-lg:
-    fontFamily: SF Pro Rounded
-    fontSize: 30px
-    fontWeight: 500
-    lineHeight: 1.2
+    fontFamily: IBM Plex Sans
+    fontSize: 60px
+    fontWeight: 300
+    lineHeight: 1.17
+    letterSpacing: -0.4px
+  display-md:
+    fontFamily: IBM Plex Sans
+    fontSize: 42px
+    fontWeight: 300
+    lineHeight: 1.20
     letterSpacing: 0
-  heading-lg:
-    fontFamily: SF Pro Rounded
+  headline:
+    fontFamily: IBM Plex Sans
+    fontSize: 32px
+    fontWeight: 400
+    lineHeight: 1.25
+    letterSpacing: 0
+  card-title:
+    fontFamily: IBM Plex Sans
     fontSize: 24px
-    fontWeight: 600
+    fontWeight: 400
     lineHeight: 1.33
     letterSpacing: 0
-  heading-md:
-    fontFamily: ui-sans-serif
+  subhead:
+    fontFamily: IBM Plex Sans
     fontSize: 20px
-    fontWeight: 500
-    lineHeight: 1.4
+    fontWeight: 400
+    lineHeight: 1.40
     letterSpacing: 0
-  heading-sm:
-    fontFamily: ui-sans-serif
+  body-lg:
+    fontFamily: IBM Plex Sans
     fontSize: 18px
-    fontWeight: 500
-    lineHeight: 1.56
+    fontWeight: 400
+    lineHeight: 1.50
     letterSpacing: 0
-  body-md:
-    fontFamily: ui-sans-serif
+  body:
+    fontFamily: IBM Plex Sans
     fontSize: 16px
     fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: 0
-  body-strong:
-    fontFamily: ui-sans-serif
-    fontSize: 16px
-    fontWeight: 500
-    lineHeight: 1.5
-    letterSpacing: 0
+    lineHeight: 1.50
+    letterSpacing: 0.16px
   body-sm:
-    fontFamily: ui-sans-serif
+    fontFamily: IBM Plex Sans
     fontSize: 14px
     fontWeight: 400
-    lineHeight: 1.43
-    letterSpacing: 0
-  body-sm-strong:
-    fontFamily: ui-sans-serif
+    lineHeight: 1.29
+    letterSpacing: 0.16px
+  body-emphasis:
+    fontFamily: IBM Plex Sans
     fontSize: 14px
-    fontWeight: 500
-    lineHeight: 1.43
-    letterSpacing: 0
-  caption-sm:
-    fontFamily: ui-sans-serif
+    fontWeight: 600
+    lineHeight: 1.29
+    letterSpacing: 0.16px
+  caption:
+    fontFamily: IBM Plex Sans
     fontSize: 12px
     fontWeight: 400
     lineHeight: 1.33
-    letterSpacing: 0
-  code-md:
-    fontFamily: ui-monospace
-    fontSize: 16px
-    fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: 0
-  code-sm:
-    fontFamily: ui-monospace
+    letterSpacing: 0.32px
+  button:
+    fontFamily: IBM Plex Sans
     fontSize: 14px
     fontWeight: 400
-    lineHeight: 1.43
-    letterSpacing: 0
-  button-md:
-    fontFamily: ui-sans-serif
+    lineHeight: 1.29
+    letterSpacing: 0.16px
+  eyebrow:
+    fontFamily: IBM Plex Sans
     fontSize: 14px
-    fontWeight: 500
-    lineHeight: 1
-    letterSpacing: 0
+    fontWeight: 400
+    lineHeight: 1.29
+    letterSpacing: 0.16px
 
 rounded:
   none: 0px
-  sm: 6px
-  md: 8px
-  lg: 12px
+  xs: 2px
+  sm: 4px
+  md: 6px
+  lg: 8px
+  pill: 9999px
   full: 9999px
 
 spacing:
-  xxs: 2px
-  xs: 4px
-  sm: 8px
-  md: 12px
-  lg: 16px
-  xl: 24px
-  xxl: 32px
-  section: 88px
+  xxs: 4px
+  xs: 8px
+  sm: 12px
+  md: 16px
+  lg: 24px
+  xl: 32px
+  xxl: 48px
+  section: 96px
 
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    typography: "{typography.button-md}"
-    rounded: "{rounded.full}"
-    padding: 8px 20px
-    height: 36px
-  button-primary-active:
-    backgroundColor: "{colors.ink-deep}"
+    typography: "{typography.button}"
+    rounded: "{rounded.none}"
+    padding: 12px 16px
+  button-primary-pressed:
+    backgroundColor: "{colors.blue-80}"
     textColor: "{colors.on-primary}"
-    typography: "{typography.button-md}"
-    rounded: "{rounded.full}"
+    typography: "{typography.button}"
+    rounded: "{rounded.none}"
   button-secondary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.inverse-ink}"
+    typography: "{typography.button}"
+    rounded: "{rounded.none}"
+    padding: 12px 16px
+  button-tertiary:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.none}"
+    padding: 12px 16px
+  button-ghost:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.none}"
+    padding: 12px 16px
+  button-danger:
+    backgroundColor: "{colors.semantic-error}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.none}"
+    padding: 12px 16px
+  feature-card:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
-    typography: "{typography.button-md}"
-    rounded: "{rounded.full}"
-    padding: 8px 20px
-    height: 36px
-  button-pill-on-dark:
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: 24px
+  feature-card-elevated:
+    backgroundColor: "{colors.surface-1}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: 24px
+  product-card:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
-    typography: "{typography.button-md}"
-    rounded: "{rounded.full}"
-    padding: 8px 20px
-  button-disabled:
-    backgroundColor: "{colors.surface-soft}"
-    textColor: "{colors.mute}"
-    rounded: "{rounded.full}"
-  search-pill:
-    backgroundColor: "{colors.surface-soft}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-sm}"
-    rounded: "{rounded.full}"
-    padding: 8px 16px
-    height: 36px
-  search-pill-focused:
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: 32px
+  hero-card:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
+    typography: "{typography.display-md}"
+    rounded: "{rounded.none}"
+    padding: 48px
+  cta-banner:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.headline}"
+    rounded: "{rounded.none}"
+    padding: 48px
   text-input:
-    backgroundColor: "{colors.canvas}"
+    backgroundColor: "{colors.surface-1}"
     textColor: "{colors.ink}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.full}"
-    padding: 8px 16px
-    height: 40px
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: 11px 16px
   text-input-focused:
+    backgroundColor: "{colors.surface-1}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: 11px 16px
+  text-input-error:
+    backgroundColor: "{colors.surface-1}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: 11px 16px
+  newsletter-input:
+    backgroundColor: "{colors.surface-1}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: 11px 16px
+  product-tab:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.none}"
+    padding: 16px 20px
+  product-tab-selected:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-  install-snippet:
-    backgroundColor: "{colors.surface-soft}"
-    textColor: "{colors.ink}"
-    typography: "{typography.code-md}"
-    rounded: "{rounded.full}"
-    padding: 12px 20px
-    height: 48px
-  command-tag:
-    backgroundColor: "{colors.surface-soft}"
-    textColor: "{colors.ink}"
-    typography: "{typography.code-sm}"
-    rounded: "{rounded.full}"
-    padding: 6px 12px
-  terminal-card:
+    typography: "{typography.body-emphasis}"
+    rounded: "{rounded.none}"
+    padding: 16px 20px
+  resource-tile:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
-    typography: "{typography.code-sm}"
-    rounded: "{rounded.lg}"
+    typography: "{typography.body-sm}"
+    rounded: "{rounded.none}"
     padding: 16px
-  terminal-traffic-lights:
-    rounded: "{rounded.full}"
-    size: 12px
-  pricing-card:
+  customer-logo-tile:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.none}"
+    padding: 24px
+  top-nav:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.lg}"
-    padding: 32px
-  pricing-card-dark:
-    backgroundColor: "{colors.surface-dark}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.lg}"
-    padding: 32px
-  feature-bullet:
-    textColor: "{colors.charcoal}"
     typography: "{typography.body-sm}"
-  faq-row:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-md}"
     rounded: "{rounded.none}"
-    padding: 16px 0px
-  link-inline:
-    textColor: "{colors.ink}"
-    typography: "{typography.body-md}"
-  link-mute:
-    textColor: "{colors.body}"
+    height: 48px
+  utility-bar:
+    backgroundColor: "{colors.surface-1}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.none}"
+    height: 32px
+  footer:
+    backgroundColor: "{colors.inverse-canvas}"
+    textColor: "{colors.inverse-ink-muted}"
     typography: "{typography.body-sm}"
-  primary-nav:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-sm-strong}"
     rounded: "{rounded.none}"
-    height: 56px
-  footer-section:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.body}"
-    typography: "{typography.caption-sm}"
-    rounded: "{rounded.none}"
-    padding: 32px 24px
-  cta-strip-dark:
-    backgroundColor: "{colors.surface-dark}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.heading-lg}"
-    rounded: "{rounded.lg}"
-    padding: 24px 32px
+    padding: 64px 32px
 ---
 
 ## Overview
 
-Ollama's site is the most aggressively under-designed marketing surface in the AI tooling space, and that is the entire point. The home page reads like a Markdown README rendered with care: a 36px center-aligned heading sits above an inline `curl` install snippet inside a soft-gray pill, a single black "Download" CTA, and a hand-drawn llama mascot as the only ornament. Everything else — automate-your-work block, "Start local. Scale cloud." pricing pair, "Your data stays yours" guarantee strip, FAQ wall on `/pricing` — sits on the same paper-white canvas (`{colors.canvas}`) with quiet `{colors.body}` neutrals carrying the prose. The system is the documentation, and the documentation is the system.
+IBM's marketing system is a faithful application of **Carbon Design System** — IBM's open-source enterprise design system. The dominant surface is `{colors.canvas}` pure white with `{colors.surface-1}` light gray for elevation, charcoal `{colors.ink}` (#161616) for text, and IBM Blue `{colors.primary}` (#0f62fe) as the single brand accent.
 
-The design philosophy is geometric: every interactive element collapses to `{rounded.full}` (9999px) — buttons, search pills, install-snippet pills, text inputs, and the terminal-traffic-light dots. There are no decorative drop shadows, no gradients, no hero illustrations beyond the llama. Cards (the rare ones, on `/pricing`) use a soft `{rounded.lg}` (12px) and a 1px hairline. The single inverted moment in the entire system is the dark "Max" pricing tier — `{colors.surface-dark}` with white text — which acts as the only attention-grabbing surface in an otherwise studiously flat layout.
+The defining choice is **flat geometry**: every CTA, every card, every input, every container uses square corners (`{rounded.none}` 0px) with thin 1px borders. There are no rounded pills, no soft shadows, no atmospheric gradients. The system is engineered, not stylized.
 
-Typography pairs SF Pro Rounded (display headings, weight 500–600) with the operating system's default sans (`ui-sans-serif`) for body and `ui-monospace` for code. The roundness of the heading face is the only "personality" the chrome carries — it gently echoes the `{rounded.full}` button geometry without being decorative about it.
+**IBM Plex Sans** carries the entire type hierarchy. Display sizes (76 / 60 / 42px) run at weight **300** — IBM's signature light display treatment that makes 76px feel calmer than competing brands' 700-weight display. Body type sits at weight 400 with `letter-spacing: 0.16px` (a Carbon precision detail) and line-height 1.50. The voice reads as careful, technical, and trustworthy.
+
+The system reaches for color rarely — IBM Blue marks links, primary CTAs, and the rare full-bleed CTA banner. Charcoal carries every other surface that isn't white. The result is enterprise gravitas without the enterprise stiffness: rigorous, light-weighted, and intentionally restrained.
 
 **Key Characteristics:**
-- Paper-white `{colors.canvas}` end-to-end with no surface alternation — the whole page is one continuous sheet
-- Center-aligned hero with `{typography.display-xl}` SF Pro Rounded headline, no eyebrow, no subhead beyond a small "Power OpenClaw with Ollama" line under the llama
-- Pill geometry everywhere: every button and pill input is `{rounded.full}`; cards use `{rounded.lg}`; nothing is sharp-cornered except section dividers
-- Single-color CTA system: pure black `{colors.primary}` pills carry every action; "Get Pro" / "Get Max" inside pricing cards are the only variations
-- Inline `curl` install snippet rendered as a pill with `{typography.code-md}` — the most signature element, sitting directly under the hero headline
-- Terminal-mockup card with macOS traffic-light dots and inline `ollama launch openclaw` example — the home page's only "product preview"
-- Inverted dark `{component.pricing-card-dark}` for the highest-tier "Max" plan, breaking the flat-white rhythm exactly once per page
+- **Carbon Design System** — IBM's marketing chrome IS Carbon. Buttons are square, inputs are square-with-bottom-rule, corners stay at 0px.
+- **Light-weight display type**: Plex Sans at weight 300 for 42–76px headlines is the brand's typographic signature.
+- **One accent color**: `{colors.primary}` IBM Blue carries every link, primary CTA, and CTA banner. There is no second brand color.
+- White canvas + light gray (`{colors.surface-1}`) + charcoal (`{colors.ink}`) cover 95% of surfaces.
+- Footer inverts to charcoal (`{colors.inverse-canvas}` #161616) — the only dark surface above the page break.
+- Card hierarchy is carried by 1px hairlines and surface change, never by drop shadow.
+- `letter-spacing: 0.16px` on body is a Carbon precision detail — the small positive tracking is part of the brand voice.
+- Page rhythm: utility bar → top nav → hero with light-weight headline → feature card grid → customer logo marquee → enterprise feature row → training section → newsletter / sign-in CTA → dark footer.
 
 ## Colors
 
-> **Source pages:** `/` (home) and `/pricing`. The chrome palette is identical across both — only content changes.
+> Source pages: ibm.com (home), /software/ai-productivity, /consulting, /products/cloud-pak-for-aiops, /products/bare-metal-servers, community.ibm.com.
 
 ### Brand & Accent
-- **Pure Black** (`{colors.primary}` — `#000000`): the brand. Every primary CTA, every black pill, every link in the nav, and every solid icon. There is no other "brand color."
-- **Ink Deep** (`{colors.ink-deep}` — `#090909`): pressed-state black for the primary pill — a single notch below pure.
+- **IBM Blue** ({colors.primary}): The single brand accent. Links, primary CTAs, CTA banner backgrounds, focus rings.
+- **Blue 60** ({colors.blue-60}): Hovered link state.
+- **Blue 80** ({colors.blue-80}): Pressed primary button.
+- **Blue Hover** ({colors.blue-hover}): Hover state for primary buttons.
 
 ### Surface
-- **Canvas** (`{colors.canvas}` — `#ffffff`): the page itself. Nearly every surface in the system.
-- **Soft Surface** (`{colors.surface-soft}` — `#fafafa`): install-snippet pill background, search pill, secondary chip backgrounds, alternating row fill where one is needed.
-- **Surface Dark** (`{colors.surface-dark}` — `#171717`): the dark "Max" pricing card and dark CTA strips. The single inverted surface in the system.
-- **Hairline** (`{colors.hairline}` — `#e5e5e5`): 1px card border, divider line above footer, divider between FAQ rows.
-- **Hairline Strong** (`{colors.hairline-strong}` — `#d4d4d4`): rare slightly stronger divider where extra separation is needed (e.g., between unrelated FAQ groups).
+- **Canvas** ({colors.canvas}): Default page background.
+- **Surface 1** ({colors.surface-1}): Light gray (#f4f4f4) — input fields, alternate-row stripes, subtle section bands.
+- **Surface 2** ({colors.surface-2}): Slightly darker gray (#e0e0e0) — disabled fields, hairline-as-fill for separators.
+- **Hairline** ({colors.hairline}): 1px borders on cards, inputs, dividers.
+- **Hairline Strong** ({colors.hairline-strong}): 1px charcoal underline on focused inputs (Carbon's signature focus treatment).
+- **Inverse Canvas** ({colors.inverse-canvas}): Charcoal #161616 — footer surface.
+- **Inverse Surface 1** ({colors.inverse-surface-1}): One step lighter than inverse canvas — footer column dividers, hovered footer items.
 
 ### Text
-- **Ink** (`{colors.ink}` — `#000000`): all headlines, primary nav links, button text on light surfaces, prices on pricing cards.
-- **Charcoal** (`{colors.charcoal}` — `#525252`): list-item text and disabled-state secondary copy.
-- **Body** (`{colors.body}` — `#737373`): default body color for paragraph copy, FAQ answers, footer link text — the system's most-used text color after pure black.
-- **Mute** (`{colors.mute}` — `#a3a3a3`): caption text, command-line "comment" gray inside terminal mockups, lowest-emphasis utility text.
-- **On Dark** (`{colors.on-dark}` — `#ffffff`): primary text on `{colors.surface-dark}`.
-- **On Dark Mute** (`{colors.on-dark-mute}` — `rgba(255,255,255,0.7)`): secondary copy inside the dark "Max" pricing card.
+- **Ink** ({colors.ink}): All headlines and emphasized body type — charcoal #161616.
+- **Ink Muted** ({colors.ink-muted}): Secondary type at #525252 — meta, sub-headlines, footer body.
+- **Ink Subtle** ({colors.ink-subtle}): Tertiary type at #8c8c8c — disabled, helper text, captions.
+- **Inverse Ink** ({colors.inverse-ink}): White on charcoal — footer headings.
+- **Inverse Ink Muted** ({colors.inverse-ink-muted}): Light gray on charcoal — footer body.
 
 ### Semantic
-The system has effectively no error/success/warning palette in its public marketing surfaces — there are no validation states, no destructive flows, no banners. The only "semantic" colors are the macOS terminal traffic lights inside the terminal mockup:
-
-- **Terminal Red** (`{colors.terminal-red}` — `#ff5f56`): close-window dot.
-- **Terminal Yellow** (`{colors.terminal-yellow}` — `#ffbd2e`): minimize dot.
-- **Terminal Green** (`{colors.terminal-green}` — `#27c93f`): zoom dot.
-
-These appear only inside `{component.terminal-card}` and have no other use.
-
-### Focus
-- **Focus Ring** (`{colors.focus-ring}` — `rgba(59,130,246,0.5)`): translucent blue browser-default focus ring around interactive elements. The only blue in the system.
+- **Success Green** ({colors.semantic-success}): Carbon green-50 — success states.
+- **Warning Yellow** ({colors.semantic-warning}): Carbon yellow-30 — warning states.
+- **Error Red** ({colors.semantic-error}): Carbon red-60 — error states; danger button background.
+- **Info Blue** ({colors.semantic-info}): Identical to primary — informational badges.
 
 ## Typography
 
 ### Font Family
-- **SF Pro Rounded** (display headings) — Apple's rounded geometric sans, used at weights 500 and 600 for headlines from `{typography.display-xl}` (36px) down to `{typography.heading-lg}` (24px). Falls back to `system-ui` → `-apple-system`.
-- **ui-sans-serif** (body, links, buttons, captions) — the operating system's default sans-serif. Carries every non-display text role at 12–20px. Falls back through `system-ui` and platform emoji families.
-- **ui-monospace** (code, install snippet, command tags) — the OS default monospace. Used inside the terminal mockup, the inline `curl` install pill, and any inline `<code>` formatting. Falls back to SFMono-Regular → Menlo → Monaco → Consolas.
 
-The pairing of SF Pro Rounded display + system sans body + system mono code is intentionally "stock Apple" — the design decision is to not have a typography decision. Branded display faces would compete with the system's documentation feel.
+- **IBM Plex Sans** — IBM's open-source proprietary typeface (free for any use). Geometric, slightly humanist, designed specifically for enterprise UI. Fallback: `Helvetica Neue, Arial, sans-serif`.
+
+The same family carries display, body, and caption — there is no display + body pairing. Hierarchy is carried by **size + weight** rather than by family change. Plex Sans is also free / open-source under the SIL Open Font License — making it the easiest custom face on this list to substitute for in implementation.
 
 ### Hierarchy
 
 | Token | Size | Weight | Line Height | Letter Spacing | Use |
 |---|---|---|---|---|---|
-| `{typography.display-xl}` | 36px | 500 | 1.11 | 0 | Hero headline ("The easiest way to build with open models") |
-| `{typography.display-lg}` | 30px | 500 | 1.2 | 0 | Major section headlines ("Pricing", "Frequently asked questions") |
-| `{typography.heading-lg}` | 24px | 600 | 1.33 | 0 | Section subheading inside body ("Automate your work", "Start local. Scale cloud.") |
-| `{typography.heading-md}` | 20px | 500 | 1.4 | 0 | Pricing tier name ("Free", "Pro", "Max"), card title |
-| `{typography.heading-sm}` | 18px | 500 | 1.56 | 0 | FAQ question label, in-card subtitle |
-| `{typography.body-md}` | 16px | 400 | 1.5 | 0 | Default body, FAQ answers, paragraph copy |
-| `{typography.body-strong}` | 16px | 500 | 1.5 | 0 | Inline emphasis, primary-nav link |
-| `{typography.body-sm}` | 14px | 400 | 1.43 | 0 | Feature bullet ("Access larger models on data-center-grade hardware"), footer link |
-| `{typography.body-sm-strong}` | 14px | 500 | 1.43 | 0 | Button label, pricing-card eyebrow ("Solve harder tasks, faster") |
-| `{typography.caption-sm}` | 12px | 400 | 1.33 | 0 | Footer copyright row, smallest meta text |
-| `{typography.code-md}` | 16px | 400 | 1.5 | 0 | Install-snippet `curl` line, in-terminal command |
-| `{typography.code-sm}` | 14px | 400 | 1.43 | 0 | Terminal output line, inline `<code>` chips |
-| `{typography.button-md}` | 14px | 500 | 1 | 0 | Every button label across the system |
+| `{typography.display-xl}` | 76px | 300 | 1.17 | -0.5px | Largest hero headline |
+| `{typography.display-lg}` | 60px | 300 | 1.17 | -0.4px | Section opener headlines |
+| `{typography.display-md}` | 42px | 300 | 1.20 | 0 | Sub-section headlines, hero card title |
+| `{typography.headline}` | 32px | 400 | 1.25 | 0 | Card collection heading, FAQ category |
+| `{typography.card-title}` | 24px | 400 | 1.33 | 0 | Feature card title |
+| `{typography.subhead}` | 20px | 400 | 1.40 | 0 | Lead body next to display headlines |
+| `{typography.body-lg}` | 18px | 400 | 1.50 | 0 | Hero subhead, lead paragraphs |
+| `{typography.body}` | 16px | 400 | 1.50 | 0.16px | Default body |
+| `{typography.body-sm}` | 14px | 400 | 1.29 | 0.16px | Card body, footer columns |
+| `{typography.body-emphasis}` | 14px | 600 | 1.29 | 0.16px | Selected tab label, emphasized body line |
+| `{typography.caption}` | 12px | 400 | 1.33 | 0.32px | Captions, meta, utility bar |
+| `{typography.button}` | 14px | 400 | 1.29 | 0.16px | All button labels |
+| `{typography.eyebrow}` | 14px | 400 | 1.29 | 0.16px | Section eyebrows (Carbon avoids strong eyebrows; uses sentence case 14px) |
 
 ### Principles
-The typography is built for legibility at small sizes on a flat-white canvas. SF Pro Rounded's softened terminals on the heading face do almost all of the brand expression; everything below 20px collapses into the operating system's default sans, which renders identically to the way docs.ollama.com and the Ollama CLI's own help text would appear in a terminal. There is almost no letter-spacing variation, no display-only weights, no italic, and the heading-to-body ratio compresses tightly (36 → 30 → 24 → 20 → 16) so the page reads as a single readable column rather than a marketing pyramid.
+
+- **Light-weight display is the brand voice.** Plex Sans at weight 300 for 76px headlines reads as quietly authoritative — switching to 700 would make it look like every other enterprise site.
+- **Carbon's `letter-spacing: 0.16px`** on body sizes is a precision detail. Don't remove it.
+- **No mono** on marketing surfaces (Plex Mono exists but lives in product surfaces only).
+- **Eyebrow typography uses sentence case 14px** — Carbon resists the all-caps tracked eyebrow common to other enterprise brands.
+- **Line-heights tighten on display, relax on body**: 1.17 at display-xl, 1.50 at body — proportional to size.
 
 ### Note on Font Substitutes
-SF Pro Rounded is Apple-licensed and ships only on macOS/iOS. On other systems it falls back to `system-ui` (Segoe UI / Roboto / DejaVu Sans depending on platform) — Ollama explicitly accepts that the heading face will look slightly different on Windows/Linux. The closest open-source substitute is **Nunito** (rounded geometric sans, weights 500/600). For the body face, **Inter** is a near-perfect match for `system-ui` rendered metrics. For code, **JetBrains Mono** or **Fira Code** are the canonical open-source substitutes for `ui-monospace`.
+
+IBM Plex Sans is **free and open-source** (SIL OFL license) and available on Google Fonts. It is the recommended implementation. The Plex family also includes Plex Mono and Plex Serif if expanded typographic needs arise.
 
 ## Layout
 
 ### Spacing System
-- **Base unit:** 8px (with finer 2/4/6px steps available for tight inline gaps)
-- **Tokens (front matter):** `{spacing.xxs}` (2px) · `{spacing.xs}` (4px) · `{spacing.sm}` (8px) · `{spacing.md}` (12px) · `{spacing.lg}` (16px) · `{spacing.xl}` (24px) · `{spacing.xxl}` (32px) · `{spacing.section}` (88px)
-- **Universal section rhythm:** every page uses `{spacing.section}` (88px) as the vertical gap between major content blocks (hero → automate → start local/scale cloud → your data stays yours → get-started footer call). This is the single largest spacing token in the system and it is used liberally.
-- **Card internal padding:** pricing cards sit at `{spacing.xxl}` (32px) all around; FAQ rows use `{spacing.lg}` (16px) vertical with no horizontal padding.
+
+- **Base unit**: 4px (Carbon's signature 4-pixel grid).
+- **Tokens (front matter)**: `{spacing.xxs}` 4px · `{spacing.xs}` 8px · `{spacing.sm}` 12px · `{spacing.md}` 16px · `{spacing.lg}` 24px · `{spacing.xl}` 32px · `{spacing.xxl}` 48px · `{spacing.section}` 96px.
+- Card interior padding: `{spacing.lg}` 24px on feature cards; `{spacing.xl}` 32px on product cards; `{spacing.xxl}` 48px on hero cards and CTA banners.
+- Button padding: 12px vertical · 16px horizontal — Carbon spec.
+- Form input padding: 11px vertical · 16px horizontal.
 
 ### Grid & Container
-- **Max width:** ~720px content column on the home page (the whole page is laid out as a single narrow reading column with optional 2-column splits inside specific sections).
-- **Pricing grid:** 3-up cards at desktop with a max content width of ~960px; collapses to 1-up below 768px.
-- **Automate-your-work split:** desktop 50/50 left-text/right-terminal-mockup; mobile stacks vertical with the terminal below the text.
-- **FAQ:** single-column stacked rows, full-width within the 720px content column.
-- **Footer:** single-row of small body-sm links, center-aligned at desktop, wrapping to two rows on narrow screens.
+
+- Carbon's 16-column grid at desktop, scaling to 8 / 4 columns at tablet / mobile.
+- Max content width sits around 1584px (Carbon's max-grid breakpoint).
+- Card grids are 4-up at desktop, 2-up at tablet, 1-up at mobile.
+- The customer logo marquee uses fixed-width tiles in a flex row, scrolling horizontally on smaller viewports.
 
 ### Whitespace Philosophy
-Whitespace is the entire layout. Sections are separated by 88px of plain white air, never by decorative dividers, never by colored bands. Inside a section, content sits in a tight reading column with no decorative columns, callout boxes, or lifted cards. The site treats the page as a long-form Markdown document, and the air between sections is the equivalent of a blank line in Markdown source.
+
+Carbon uses precise alignment to a 4-pixel grid as its whitespace system. Sections separate via thin gray rows (`{colors.surface-1}`) rather than via large vertical gaps. Content is dense by design — IBM's customers expect to see a lot on a page, not a lot of air.
 
 ## Elevation & Depth
 
 | Level | Treatment | Use |
 |---|---|---|
-| 0 — Flat | No border, no shadow | Hero, automate-your-work, your-data-stays-yours, footer — the dominant treatment across the page |
-| 1 — Hairline border | 1px solid `{colors.hairline}` | Pricing cards, FAQ row dividers, terminal mockup card |
-| 2 — Inverted dark | `{colors.surface-dark}` fill | Dark "Max" pricing card and dark CTA strip — the system's only "elevated" surfaces use color, not shadow |
+| 0 (flat) | No shadow, no border | Default for body type, hero text, footer body |
+| 1 (hairline) | 1px `{colors.hairline}` border on canvas | Feature cards, inputs, list items |
+| 2 (surface lift) | `{colors.surface-1}` background on canvas | Alternate-row banners, hovered cards |
+| 3 (focus ring) | 2px `{colors.primary}` outline + 1px `{colors.hairline-strong}` underline | Focused input, focused button |
 
-The system has no drop-shadow elevation at all. Nothing lifts, nothing floats, nothing layers. The only depth cue beyond hairline borders is the single dark surface used on the highest-tier pricing card to draw attention to it.
+Carbon resists drop shadows on marketing — depth is carried by surface change and 1px hairlines. The exception is product / app surfaces (Carbon documents shadow tokens for elevated panels), but the marketing site barely uses them.
 
 ### Decorative Depth
-The site has effectively zero decorative depth in the traditional sense. The "depth" comes entirely from two recurring devices:
-- **The hand-drawn llama mascot** — appearing once at the top of the hero, once at the top of each pricing card, and once next to the lock icon in the "Your data stays yours" section. It is the only illustration in the system.
-- **A single line-drawn lock icon** — used in the data-privacy section. Stroke-only, no fill, drawn in `{colors.ink}`.
+
+- **Soft blue gradient backdrops** appear behind some hero illustrations — a faint blue-to-white wash that warms the canvas without competing with the headline.
+- **No atmospheric depth.** No spotlight cards, no pastel section blocks, no gradient panels.
 
 ## Shapes
 
@@ -369,129 +392,114 @@ The site has effectively zero decorative depth in the traditional sense. The "de
 
 | Token | Value | Use |
 |---|---|---|
-| `{rounded.none}` | 0px | Nav, footer, FAQ row dividers — flat structural lines |
-| `{rounded.sm}` | 6px | Inline code chips, command tags |
-| `{rounded.md}` | 8px | Rare medium-radius surfaces (e.g., dropdown panels) |
-| `{rounded.lg}` | 12px | Pricing cards, terminal mockup card |
-| `{rounded.full}` | 9999px | Every button, every pill input, install-snippet pill, search pill, traffic-light dots |
+| `{rounded.none}` | 0px | Default — every button, card, input, container |
+| `{rounded.xs}` | 2px | Small badges (rare exception) |
+| `{rounded.sm}` | 4px | Avatar circles squared, dropdown menus |
+| `{rounded.md}` | 6px | (Used rarely; documented for completeness) |
+| `{rounded.lg}` | 8px | (Used rarely; documented for completeness) |
+| `{rounded.pill}` | 9999px | Status pills, badges in product UI (rare on marketing) |
 
-The dominant shape vocabulary is just two values: pills (`{rounded.full}`) for everything interactive and 12px (`{rounded.lg}`) for the few cards in the system. There are no medium-radius "soft cards" — surfaces are either pills or rectangles with corners large enough to read as deliberately soft.
+The brand commits to flat 0px corners. The other tokens exist for product / mobile surfaces but rarely surface on marketing.
 
-### Photography Geometry
-There is no photography. The only image-like elements are:
-- **The llama mascot** — a hand-drawn line illustration, ~80–120px on the hero, ~32–48px when it appears as a pricing-card eyebrow icon.
-- **The lock icon** — single stroke line drawing in the privacy section.
-- **macOS traffic-light dots** — three filled circles at 12px (`{rounded.full}`) inside the terminal mockup card.
+### Photography & Illustration Geometry
+
+- IBM uses photography (people, hardware, sports cars) and abstract illustration (geometric mesh, dotted patterns) interchangeably.
+- Image frames are flat — no rounded corners.
+- Customer logo tiles sit on `{rounded.none}` 0px tiles with thin 1px borders.
 
 ## Components
 
-> **No hover states documented** per system policy. Each spec covers Default and Active/Pressed only.
-
 ### Buttons
 
-**`button-primary`** — the universal Ollama CTA
-- Background `{colors.primary}`, text `{colors.on-primary}`, type `{typography.button-md}`, padding `8px 20px`, height `36px`, rounded `{rounded.full}`.
-- Used for "Download" (top nav), "Sign in" (top nav, paired with Download), "Create account", "Get Pro", "Get Max" — every primary action in the system.
-- Pressed state lives in `button-primary-active` — background drops to `{colors.ink-deep}`.
+**`button-primary`** — Blue solid CTA. The default primary across all pages.
+- Background `{colors.primary}`, text `{colors.on-primary}`, type `{typography.button}`, padding 12px 16px, rounded `{rounded.none}`.
+- Pressed state lives in `button-primary-pressed` (background shifts to `{colors.blue-80}`).
 
-**`button-secondary`** — outline alternative on light canvas
-- Background `{colors.canvas}`, text `{colors.ink}`, 1px solid `{colors.hairline-strong}`, type `{typography.button-md}`, padding `8px 20px`, height `36px`, rounded `{rounded.full}`.
-- Used as a secondary affordance — e.g., the "Sign in" pill in the top nav when paired with the black "Download" pill, "See more apps →" arrow link in compact form.
+**`button-secondary`** — Charcoal solid button — Carbon's "secondary" treatment.
+- Background `{colors.ink}`, text `{colors.inverse-ink}`, type `{typography.button}`, padding 12px 16px, rounded `{rounded.none}`.
 
-**`button-pill-on-dark`** — white pill on dark surface
-- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.button-md}`, rounded `{rounded.full}`.
-- Sits inside the dark "Max" pricing card as the "Get Max" CTA — inverts the standard primary so the dark card itself becomes the visual anchor and the white pill reads as the CTA.
+**`button-tertiary`** — White button with blue 1px border + blue text. Used for tertiary CTAs.
+- Background `{colors.canvas}`, text `{colors.primary}`, type `{typography.button}`, rounded `{rounded.none}`, padding 12px 16px. (Border in implementation: 1px `{colors.primary}`.)
 
-**`button-disabled`**
-- Background `{colors.surface-soft}`, text `{colors.mute}`, rounded `{rounded.full}` — flat soft gray.
+**`button-ghost`** — Plain text + chevron, no background until hover.
+- Background `{colors.canvas}`, text `{colors.primary}`, type `{typography.button}`, rounded `{rounded.none}`, padding 12px 16px.
 
-### Inputs & Forms
-
-**`search-pill`** + **`search-pill-focused`**
-- Default: background `{colors.surface-soft}`, text `{colors.ink}`, type `{typography.body-sm}`, padding `8px 16px`, height `36px`, rounded `{rounded.full}`. Anchored in the center of the primary nav with a small magnifier icon prefix and "Search models" placeholder.
-- Focused: background flips to `{colors.canvas}` and the browser-default `{colors.focus-ring}` translucent blue ring appears.
-
-**`text-input`** + **`text-input-focused`**
-- Default: background `{colors.canvas}`, 1px solid `{colors.hairline}`, type `{typography.body-md}`, padding `8px 16px`, height `40px`, rounded `{rounded.full}`.
-- Focused: 1px ink border + browser-default focus ring.
-
-**`install-snippet`** — the signature install pill
-- Background `{colors.surface-soft}`, text `{colors.ink}` rendered in `{typography.code-md}`, padding `12px 20px`, height `48px`, rounded `{rounded.full}`.
-- Contains the literal `curl -fsSL https://ollama.com/install.sh | sh` install command with a small copy-icon at the right edge. Sits directly below the hero headline as the page's most prominent "CTA."
-
-**`command-tag`** — small inline command chip
-- Background `{colors.surface-soft}`, text `{colors.ink}` in `{typography.code-sm}`, padding `6px 12px`, rounded `{rounded.full}`.
-- Used inside the "Automate your work" section for the `ollama launch openclaw` example chip and similar inline-command demos.
+**`button-danger`** — Carbon's destructive variant.
+- Background `{colors.semantic-error}`, text `{colors.on-primary}`, type `{typography.button}`, rounded `{rounded.none}`, padding 12px 16px.
 
 ### Cards & Containers
 
-**`terminal-card`** — the home page's only "product preview"
-- Container: background `{colors.canvas}`, 1px solid `{colors.hairline}`, padding `{spacing.lg}` (16px), rounded `{rounded.lg}`.
-- Header: three `{component.terminal-traffic-lights}` dots (red/yellow/green at 12px) anchored to the top-left of the card.
-- Body: terminal output rendered in `{typography.code-sm}` with comments in `{colors.mute}` and active commands in `{colors.ink}`.
+**`feature-card`** — Default feature highlight tile on the home and product pages.
+- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.none}`, padding 24px. Stroked with 1px `{colors.hairline}`.
 
-**`terminal-traffic-lights`**
-- Three 12px filled circles at `{rounded.full}`: `{colors.terminal-red}`, `{colors.terminal-yellow}`, `{colors.terminal-green}`. Sits as a row of three with `{spacing.xs}` gaps between dots inside the terminal card header.
+**`feature-card-elevated`** — Same shape on `{colors.surface-1}` ground — used for "Recommended" cards in the latest-content carousel.
+- Background `{colors.surface-1}`, otherwise identical structure.
 
-**`pricing-card`** — Free / Pro tiers
-- Container: background `{colors.canvas}`, 1px solid `{colors.hairline}`, padding `{spacing.xxl}` (32px), rounded `{rounded.lg}`.
-- Layout: small llama mascot icon (~32px) at top, tier name in `{typography.heading-md}`, one-line tier description, large price in `{typography.display-lg}` (`$0` / `$20`), single `{component.button-primary}` CTA, divider, `{typography.body-sm-strong}` "Everything in Free, plus:" header, list of `{component.feature-bullet}` rows.
+**`product-card`** — Larger product showcase tile.
+- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.none}`, padding 32px.
 
-**`pricing-card-dark`** — Max tier (inverted)
-- Identical layout to `pricing-card` but with `{colors.surface-dark}` background, `{colors.on-dark}` text, `{colors.on-dark-mute}` secondary text, and `{component.button-pill-on-dark}` CTA. The inversion is the system's single "look here" cue.
+**`hero-card`** — Hero composition card with light-weight title, body, and CTA.
+- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.display-md}`, rounded `{rounded.none}`, padding 48px.
 
-**`feature-bullet`** — pricing card list item
-- Inline `✓` checkmark at `{colors.ink}` followed by `{typography.body-sm}` text in `{colors.charcoal}`. No background, no border, just stacked rows with `{spacing.sm}` between them.
+**`cta-banner`** — Full-width blue CTA panel near the bottom of the page.
+- Background `{colors.primary}`, text `{colors.on-primary}`, type `{typography.headline}`, rounded `{rounded.none}`, padding 48px.
 
-**`faq-row`** — `/pricing` FAQ entry
-- Container: background `{colors.canvas}`, padding `16px 0`, 1px bottom border `{colors.hairline}`.
-- Question: `{typography.heading-sm}` (18px / 500) in `{colors.ink}`.
-- Answer: `{typography.body-md}` (16px / 400) in `{colors.body}`, sitting directly below the question with `{spacing.xs}` gap. Always expanded — no accordion collapse.
+**`resource-tile`** — Smaller article / case-study tile.
+- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.body-sm}`, rounded `{rounded.none}`, padding 16px.
 
-**`cta-strip-dark`** — rare dark CTA band
-- Background `{colors.surface-dark}`, text `{colors.on-dark}` in `{typography.heading-lg}`, padding `24px 32px`, rounded `{rounded.lg}`. Used sparingly between sections.
+**`customer-logo-tile`** — Single tile in the customer marquee on the home page (Ferrari, Pfizer, etc.).
+- Background `{colors.canvas}`, text `{colors.ink-muted}`, type `{typography.caption}`, rounded `{rounded.none}`, padding 24px. 1px hairline border.
 
-### Inline
+### Inputs & Forms
 
-**`link-inline`** — body-prose anchor link
-- `{colors.ink}` text with underline. Default decoration is `text-decoration: underline`.
+**`text-input`** + **`text-input-focused`** + **`text-input-error`** — Carbon's input chrome.
+- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.none}`, padding 11px 16px.
+- Focus state replaces the bottom 1px hairline with a 2px `{colors.primary}` underline (Carbon's signature focus treatment).
+- Error state adds 2px `{colors.semantic-error}` bottom underline.
 
-**`link-mute`** — secondary anchor in long-form prose
-- `{colors.body}` text with underline appearing on default — used in FAQ answers ("see [hello@ollama.com](mailto:)") and footer.
+**`newsletter-input`** — The "Stay connected" newsletter capture on the home page.
+- Background `{colors.surface-1}`, text `{colors.ink}`, type `{typography.body}`, rounded `{rounded.none}`, padding 11px 16px. Adjacent submit is `button-primary`.
+
+### Tabs
+
+**`product-tab`** + **`product-tab-selected`** — The horizontal tab strip on product pages and the home "Recommended" carousel.
+- Default: `{colors.canvas}` background, `{colors.ink-muted}` text, rounded `{rounded.none}`, padding 16px 20px. Bottom 1px hairline.
+- Selected: `{colors.canvas}` background, `{colors.ink}` text, `{typography.body-emphasis}` weight, bottom 2px `{colors.primary}` underline. Same padding / rounding.
 
 ### Navigation
 
-**`primary-nav`**
-- Background `{colors.canvas}`, text `{colors.ink}`, height 56px, type `{typography.body-sm-strong}`, rounded `{rounded.none}`.
-- Layout (desktop): llama icon (left) followed by "Models · Docs · Pricing" text links, centered `{component.search-pill}`, and a right cluster of "Sign in" + black `{component.button-primary}` "Download".
+**`top-nav`** — Sticky white bar with the IBM logomark left, nav categories center, and search / sign-in icons right.
+- Background `{colors.canvas}`, text `{colors.ink}`, type `{typography.body-sm}`, height 48px. 1px bottom hairline.
 
-**Top Nav (Mobile)**
-- Llama icon at left, hamburger drawer trigger at right. Search pill expands to full-width when triggered. The drawer lists "Models · Docs · Pricing · Sign in · Download" stacked vertically with `{spacing.lg}` row gaps.
+**`utility-bar`** — Slim gray ribbon above the top nav with location switch, contact, search shortcuts.
+- Background `{colors.surface-1}`, text `{colors.ink-muted}`, type `{typography.caption}`, height 32px.
 
 ### Footer
 
-**`footer-section`**
-- Background `{colors.canvas}`, 1px top border `{colors.hairline}`, padding `32px 24px`, type `{typography.caption-sm}` `{colors.body}`.
-- Single horizontal row of small links: "Download · Blog · Docs · GitHub · Discord · X · Contact · Privacy · Terms" + a "© 2026 Ollama" copyright at the right edge. Wraps to two rows on narrow screens.
+**`footer`** — Charcoal footer (`{colors.inverse-canvas}`) with the IBM wordmark left and 5–6 columns of caption-sized links. The only inverted surface above the page break.
+- Background `{colors.inverse-canvas}`, text `{colors.inverse-ink-muted}`, type `{typography.body-sm}`, padding 64px 32px.
 
 ## Do's and Don'ts
 
 ### Do
-- Treat the page like a Markdown document: single reading column, plenty of `{spacing.section}` air between sections, no decorative dividers.
-- Use `{component.button-primary}` (black pill) for every primary action. There is no green, no blue, no brand-tinted CTA.
-- Default to `{rounded.full}` for any interactive element. Cards get `{rounded.lg}` (12px) and that is the only exception.
-- Use `{typography.display-xl}` SF Pro Rounded for the hero headline and `{typography.body-md}` system sans for everything else. Avoid intermediate display sizes.
-- Reserve `{component.pricing-card-dark}` (the inverted dark surface) for exactly one "look here" moment per page — never use it twice.
-- Render install commands and CLI examples inside `{component.install-snippet}` or `{component.terminal-card}` with `{typography.code-md}` / `{typography.code-sm}`. Code is a first-class component.
-- Keep the llama mascot the only illustration in the system. It is the brand.
+
+- Use `{rounded.none}` 0px on every CTA, card, input, and container. The flat-square aesthetic is the brand.
+- Pair Plex Sans weight 300 for display sizes (42px+) with weight 400 for body. Resist the urge to bold the headline.
+- Reserve `{colors.primary}` IBM Blue for primary CTAs, links, focused-input underlines, and CTA banner. Do not use it as a card background or eyebrow color.
+- Apply `letter-spacing: 0.16px` to body sizes. It's a Carbon precision detail and part of the typographic voice.
+- Use surface change (`canvas` → `surface-1`) and 1px hairlines for card hierarchy. Skip drop shadows.
+- Stick to sentence case for eyebrows and section labels — Carbon resists all-caps tracking.
+- Invert to `{colors.inverse-canvas}` only at the footer; the rest of the page stays light.
 
 ### Don't
-- Don't introduce gradients, drop shadows, or atmospheric backgrounds. The canvas is pure `{colors.canvas}`.
-- Don't add brand colors. The system is `{colors.primary}` (black) on `{colors.canvas}` (white) with `{colors.body}` (gray) text. That is it.
-- Don't soften pills or sharpen cards — pills stay `{rounded.full}`, cards stay `{rounded.lg}`. Don't introduce `{rounded.md}` for buttons or `{rounded.full}` for cards.
-- Don't lift cards with shadows. Use a 1px `{colors.hairline}` border or invert to `{colors.surface-dark}` — those are the only two card treatments.
-- Don't replace `ui-sans-serif` with a branded display body face. The system relies on `system-ui` rendering to feel native.
-- Don't fill long-form pages with marketing chrome. FAQ answers stay in `{colors.body}` body-md prose with no decorative containers.
+
+- Don't round corners on buttons, cards, or inputs. Even 4px rounded corners break the Carbon look.
+- Don't bold display headlines. Plex Sans at weight 300 is the brand voice; weight 700 makes it look generic.
+- Don't add atmospheric depth (gradient backdrops, drop shadows, atmospheric overlays) outside the documented soft-blue hero gradient.
+- Don't introduce a second brand color. IBM Blue is the only chromatic accent; status semantics use the documented green / yellow / red.
+- Don't replace IBM Plex Sans with Inter or Helvetica without preserving the `letter-spacing: 0.16px` and weight-300 display treatment.
+- Don't use pill-shaped buttons. Carbon uses square corners; pills read as a different brand.
+- Don't write all-caps tracked eyebrows. Carbon's eyebrows are sentence case at 14px.
 
 ## Responsive Behavior
 
@@ -499,41 +507,44 @@ There is no photography. The only image-like elements are:
 
 | Name | Width | Key Changes |
 |---|---|---|
-| desktop-large | 1280px+ | Default desktop — 720px content column, 3-up pricing grid |
-| desktop | 1024px | Same layout; nav remains horizontal |
-| tablet | 850px | Pricing collapses from 3-up to 2-up + 1; nav search pill compresses |
-| tablet-narrow | 768px | Pricing collapses to 1-up stacked; primary nav becomes hamburger |
-| mobile | 640px | Hero headline drops from `{typography.display-xl}` (36px) to ~28px; install-snippet wraps; section padding tightens |
+| Max | 1584px | Carbon max grid; gutters expand |
+| Desktop-XL | 1312px | Default desktop layout |
+| Desktop | 1056px | Card grid 4-up maintained |
+| Tablet | 672px | Card grid 4-up → 2-up; nav becomes hamburger |
+| Mobile | 320px | Single-column; display-xl scales 76px → ~32px |
 
 ### Touch Targets
-All interactive elements meet WCAG AA at the 36–40px height range. `{component.button-primary}` and `{component.button-secondary}` sit at 36px height with 20px horizontal padding, giving an effective tappable area of ~36×80px which exceeds the 44×44px AAA threshold via the inline padding. `{component.text-input}` sits at 40px. `{component.search-pill}` sits at 36px height with 16px padding. Footer links use `{typography.caption-sm}` (12px) but receive ~12px line-height + ~8px vertical padding for a tappable row of ~32–36px.
+
+- Carbon spec: 48px minimum tap target. Buttons and inputs hold 48px on touch viewports.
+- Top-nav links grow from 36px to 48px tap height on touch.
+- Tab strip rows hold 48px tap height.
 
 ### Collapsing Strategy
-- **Primary nav:** desktop horizontal → tablet-narrow hamburger drawer at 768px. The black "Download" CTA stays visible at all widths; it never collapses into the menu.
-- **Search pill:** desktop fixed width ~360px → tablet compressed to ~240px → mobile collapses to icon-only with a full-width overlay on tap.
-- **Pricing grid:** 3-up → 2+1 → 1-up stacked at 850, 768, and below. The dark "Max" card stays in its inverted treatment at every breakpoint.
-- **Automate-your-work split:** desktop 50/50 → tablet stacks vertical with text above terminal mockup.
-- **Hero headline:** `{typography.display-xl}` (36px) at desktop, scaling to ~28px at mobile with line-height holding at ~1.15.
-- **Section spacing:** `{spacing.section}` (88px) desktop → 64px tablet → 48px mobile.
-- **Install-snippet pill:** wraps `curl` text to a second line on narrow screens rather than truncating; the copy-icon stays anchored to the right edge.
+
+- **Top nav**: links collapse to a hamburger overlay below 672px. Logomark and search icon stay on the bar.
+- **Utility bar**: hides below 672px to reclaim vertical space.
+- **Card grid**: 4-up → 2-up at 1056px → 1-up below 672px.
+- **Display type**: `{typography.display-xl}` 76px scales toward 42px on mobile while preserving the weight-300 treatment.
+- **Footer**: 6-column link grid → 3-column at tablet → 1-column at mobile.
 
 ### Image Behavior
-The only image asset is the llama mascot (raster PNG at multiple resolutions: 16/32/48/64/180/192/512px). It is rendered at fixed pixel sizes on the hero and pricing cards rather than scaling responsively — the brand asset is treated like a logo, not a hero image.
+
+- Customer logos in the marquee maintain aspect ratio and may collapse to 2-row scroll below 672px.
+- Hero illustrations scale proportionally; below 672px they may stack above the headline rather than sit beside it.
 
 ## Iteration Guide
 
-1. Focus on ONE component at a time. Pull its YAML entry from the front matter and verify every property resolves.
-2. Reference component names and tokens directly (`{colors.primary}`, `{component.button-primary-active}`, `{rounded.full}`) — do not paraphrase.
-3. Run `npx @google/design.md lint DESIGN.md` after edits — `broken-ref`, `contrast-ratio`, and `orphaned-tokens` warnings flag issues automatically.
-4. Add new variants as separate component entries (`-active`, `-disabled`, `-focused`) — do not bury them inside prose.
-5. Default body to `{typography.body-md}`; reach for `{typography.body-sm}` for footer/utility text; reserve `{typography.display-xl}` strictly for the page-top headline.
-6. Keep `{colors.primary}` scarce per viewport — there should be at most one black pill per fold (counting nav, hero CTA, and pricing-card CTA together). The design's restraint is the design.
-7. When introducing a new component, ask whether it can be expressed with the existing pill + flat-card + terminal-mockup vocabulary before adding new tokens. The system's strength is that it almost never needs new ones.
+1. Focus on ONE component at a time and reference it by its `components:` token name.
+2. Default body to `{typography.body}` at weight 400 with `letter-spacing: 0.16px`. Don't remove the tracking.
+3. When introducing a new section, decide whether it sits on `{colors.canvas}` (default) or on `{colors.surface-1}` (alternate band). The two-surface rhythm is the rhythm.
+4. Run `npx @google/design.md lint DESIGN.md` after edits.
+5. Add new variants as separate component entries (`button-primary-pressed`, `text-input-error`, `text-input-focused`).
+6. Treat IBM Blue as scarce: links, primary CTA, CTA banner, focus underline. Anything beyond that is drift.
+7. Resist rounded corners. If a designer pushes for 4px rounding, the brand is shifting away from Carbon.
 
 ## Known Gaps
 
-- **Mobile screenshots not captured** — responsive behavior synthesizes Ollama's known mobile pattern (hamburger drawer, 1-up pricing stack, install-snippet wrap) from desktop evidence and the extracted breakpoint stack.
-- **Hover states not documented** by system policy.
-- **Form field styling** beyond search and install-snippet is not present in the captured surfaces — there is no visible long-form form on the home or pricing pages.
-- **Authenticated chrome** (account dropdown, billing settings, model dashboard) not in the captured pages.
-- **Models / Docs pages** not in the captured set — those surfaces likely add a sidebar and a docs typography tier that this document does not describe.
+- IBM's product surfaces (cloud-pak, watson, datacap) have richer Carbon component usage (data tables, graph cells, breadcrumbs, contextual menus) that aren't present on the marketing pages inspected — those components live in Carbon's documentation rather than in the marketing extraction.
+- Form-field error and validation styling is documented in Carbon docs; the inspected pages didn't render error states.
+- Dark mode is documented in Carbon as Gray-100 theme but isn't exposed on these marketing pages — only the footer inverts. The full dark theme is a separate Carbon palette not extracted here.
+- The community.ibm.com sub-domain uses a different chrome (community-platform white-label) that approximates Carbon but isn't strict — the documented system applies to ibm.com proper.

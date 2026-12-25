@@ -1,100 +1,138 @@
 ---
+import { ArrowRight, Pause, Play } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolCard from '../components/ToolCard.astro';
+import ToolIcon from '../components/ToolIcon.astro';
 import ToolPreview from '../components/ToolPreview.astro';
 import toolsData from '../data/tools.json';
 import { categories, categoryPaths, type CategoryId, type Tool } from '../lib/tool-types';
 import { guides } from '../data/guide-content';
+import { updates } from '../data/updates';
 const tools = (toolsData as Tool[]).filter((tool) => tool.enabled);
+const pick = (ids: string[]) => ids.flatMap((id) => tools.filter((tool) => tool.id === id));
 const order: CategoryId[] = ['vtuber', 'text', 'development', 'image', 'random'];
-const groups = order.map((id) => ({ id, name: categories[id], href: categoryPaths[id], tools: tools.filter((tool) => tool.category === id) })).filter((group) => group.tools.length);
-const featured = ['pre-stream-checklist', 'thumbnail-text-editor', 'obs-countdown', 'stream-schedule-maker', 'roulette', 'name-checker']
-  .flatMap((id) => tools.filter((tool) => tool.id === id));
-// 配信までの流れ。どの段階で何を使うかを示す
+const leads: Record<CategoryId, { title: string; text: string; samples: string[] }> = {
+  vtuber: { title: '本番の前に、抜けをなくす', text: '確認項目、活動日数、海外向けの時刻。始める前に必要なことをそろえます。', samples: ['pre-stream-checklist', 'name-checker'] },
+  text: { title: '伝わる文章を、すぐ用意する', text: 'タイトル、告知文、概要欄、チャプター。入力した内容から形を整えます。', samples: ['stream-title-generator', 'stream-announcement-generator'] },
+  development: { title: '配信画面と設定を整える', text: 'タイマー、文字装飾、ビットレート、マイク音量。OBSの準備を支えます。', samples: ['obs-countdown', 'mic-level-checker'] },
+  image: { title: '見てもらえる画像を作る', text: 'サムネイル、週間予定、ビンゴカード。画像はアップロードせずに作れます。', samples: ['thumbnail-text-editor', 'stream-schedule-maker'] },
+  random: { title: '参加型の企画を回す', text: '順番管理、チーム分け、ルーレット。視聴者と遊ぶ時間を止めません。', samples: ['roulette', 'viewer-queue'] },
+};
+const groups = order.map((id) => ({ id, name: categories[id], href: categoryPaths[id], tools: tools.filter((tool) => tool.category === id), ...leads[id] }));
+const slides = [
+  { id: 'thumbnail-text-editor', category: 'image', kicker: '画像・素材', title: 'サムネイルを、ブラウザで。', text: '背景を選んで文字を置くだけ。1280×720のPNGで保存できます。' },
+  { id: 'viewer-queue', category: 'random', kicker: '新しいツール', title: '参加型の順番を、迷わず回す。', text: '今の回と順番待ちを分けて表示。ボタンひとつで次の回へ進みます。' },
+  { id: 'obs-countdown', category: 'development', kicker: '配信・OBS', title: '待機画面の時間を、正確に。', text: 'OBSで使えるカウントダウン。全画面表示にも対応します。' },
+  { id: 'name-checker', category: 'vtuber', kicker: '配信準備', title: '活動名を、決める前に調べる。', text: '読み方でも検索できる、参加型の名前データベースです。' },
+].flatMap((slide) => tools.filter((tool) => tool.id === slide.id).map((tool) => ({ ...slide, tool })));
+const quick = pick(['pre-stream-checklist', 'thumbnail-text-editor', 'stream-title-generator', 'stream-announcement-generator', 'obs-countdown', 'roulette', 'mic-level-checker', 'name-checker']);
 const flow = [
-  { step: '企画', note: 'お題を決める', href: '/vtuber/stream-idea-generator/' },
-  { step: '準備', note: 'タイトルとサムネイル', href: '/vtuber/stream-title-generator/' },
-  { step: '告知', note: '日時とURLを投稿', href: '/vtuber/stream-announcement-generator/' },
-  { step: '確認', note: '音声と画面を点検', href: '/vtuber/pre-stream-checklist/' },
-  { step: '配信後', note: 'チャプターを整える', href: '/vtuber/youtube-chapter-formatter/' },
+  { step: '企画', note: 'お題を決めて、参加条件を整理する', ids: ['stream-idea-generator', 'talk-topic-generator'] },
+  { step: '準備', note: 'タイトルとサムネイルを作る', ids: ['stream-title-generator', 'thumbnail-text-editor'] },
+  { step: '告知', note: '日時とURLをまとめて投稿する', ids: ['stream-announcement-generator', 'timezone-converter'] },
+  { step: '本番', note: '音声を確認し、参加者を回す', ids: ['mic-level-checker', 'viewer-queue'] },
+  { step: '配信後', note: '見どころと節目を残す', ids: ['youtube-chapter-formatter', 'activity-days'] },
 ];
 ---
 <BaseLayout title="VTuber・配信者向け無料ツール | VToolDock" description="VToolDockは、VTuber・配信者の準備、告知、OBS、画像制作、企画を支える無料オンラインツールを提供します。">
-  <div class="container">
-    <section class="home-head">
-      <div class="head-main">
-      <p class="head-tag">全{tools.length}ツール・登録不要</p>
-      <h1>VTuber・配信者の<span>無料ツール</span></h1>
-      <p>登録なしで使えます。多くのツールは、入力内容を外に送らずブラウザの中だけで処理します。</p>
-      <div class="home-search" hidden>
-        <label class="search-field" for="tool-search">ツール名や、やりたいことで探す<input id="tool-search" type="search" placeholder="例：サムネイル、タイトル、抽選（「/」キーでここへ）" autocomplete="off" /></label>
-      </div>
-      </div>
-      <div class="head-flow">
-        <h2>配信までの流れで選ぶ</h2>
-        <ol>{flow.map((item) => <li><a href={item.href}><strong>{item.step}</strong><span>{item.note}</span></a></li>)}</ol>
-        <a class="flow-all" href="/setup/">順番に準備する（配信セットアップ）</a>
-      </div>
-    </section>
+  <h1 class="sr-only">VTuber・配信者向けの無料ツール VToolDock</h1>
 
-    <section class="featured" aria-labelledby="featured-title">
-      <h2 class="band-title" id="featured-title">よく使うツール</h2>
-      <ul>{featured.map((tool) => <li class={`cat-${tool.category}`}><a href={`${tool.path}/`}><ToolPreview id={tool.id} /><span class="featured-text"><em>{categories[tool.category]}</em><strong>{tool.name}</strong><span>{tool.description}</span></span></a></li>)}</ul>
-    </section>
-
-    <div class="home-layout">
-      <aside class="side-index">
-        <nav aria-label="カテゴリ">{groups.map((group) => <a class={`cat-${group.id}`} href={`#${group.id}`}>{group.name}<span>{group.tools.length}</span></a>)}<a href="#guides">配信ガイド<span>{guides.length}</span></a></nav>
-        <div class="side-box"><strong>VTuberニュース</strong><p>界隈の話題をまとめた姉妹サイトです。</p><a href="https://news.vtooldock.com/">news.vtooldock.com</a></div>
-        <div class="side-box"><strong>OBS素材・配信ツール</strong><p>配信時計やタイマーをBOOTHで公開しています。</p><a href="https://cotton593.booth.pm/" target="_blank" rel="noopener noreferrer">Cotton Tools（BOOTH）</a></div>
-      </aside>
-
-      <div class="home-main">
-        <section class="personal" aria-label="あなたのツール" hidden>
-          <div data-list="favorite"><h2 class="band-title">お気に入り</h2><ul class="tool-rows"></ul></div>
-          <div data-list="recent"><h2 class="band-title">最近使ったツール</h2><ul class="tool-rows"></ul></div>
-        </section>
-        <p class="home-empty" role="status" hidden>該当するツールがありません。</p>
-        {groups.map((group, index) => <section class={`tool-group cat-${group.id}`} id={group.id}>
-          <div class="group-head"><h2><i>{index + 1}</i>{group.name}</h2><a href={group.href}>{group.name}のページ</a></div>
-          <ul class="tool-rows">{group.tools.map((tool) => <li data-search={[tool.name, tool.description, group.name, ...(tool.keywords ?? [])].join(' ')}><ToolCard tool={tool} /></li>)}</ul>
-        </section>)}
-
-        <section class="tool-group" id="guides">
-          <div class="group-head"><h2>配信ガイド</h2><a href="/guides/">すべて見る</a></div>
-          <ul class="link-list">{guides.slice(0, 6).map((guide) => <li><a href={`/guides/${guide.slug}/`}>{guide.title}</a><span>{guide.category}</span></li>)}</ul>
-        </section>
-      </div>
+  <section class="spotlight" aria-roledescription="カルーセル" aria-label="特集">
+    <div class="slides">
+      {slides.map((slide, index) => <article class={`slide cat-${slide.category}`} aria-label={`${index + 1} / ${slides.length}`} data-active={index === 0 ? '' : undefined}>
+        <div class="container slide-inner">
+          <div class="slide-copy"><p class="kicker">{slide.kicker}</p><p class="slide-title">{slide.title}</p><p>{slide.text}</p><a class="cta" href={`${slide.tool.path}/`}>{slide.tool.name}を使う<ArrowRight size={18} aria-hidden="true" /></a></div>
+          <div class="slide-visual"><ToolPreview id={slide.id} /></div>
+        </div>
+      </article>)}
     </div>
+    <div class="container slide-controls" hidden>
+      <button type="button" class="slide-pause" aria-label="自動切り替えを止める"><Pause class="when-playing" size={16} aria-hidden="true" /><Play class="when-paused" size={16} aria-hidden="true" /></button>
+      {slides.map((slide, index) => <button type="button" class="slide-tab" aria-current={index === 0 ? 'true' : undefined}><span>{slide.kicker}</span>{slide.tool.name}<i aria-hidden="true"></i></button>)}
+    </div>
+  </section>
+
+  <section class="quick" aria-labelledby="quick-title">
+    <div class="container">
+      <h2 id="quick-title">すぐに使う</h2>
+      <ul>{quick.map((tool) => <li class={`cat-${tool.category}`}><a href={`${tool.path}/`}><span><ToolIcon name={tool.icon} size={26} /></span>{tool.name}</a></li>)}</ul>
+      <button type="button" class="search-open wide">全{tools.length}ツールから探す</button>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="personal" aria-label="あなたのツール" hidden>
+      <div data-list="favorite"><h2 class="section-title">お気に入り</h2><ul class="tool-rows"></ul></div>
+      <div data-list="recent"><h2 class="section-title">最近使ったツール</h2><ul class="tool-rows"></ul></div>
+    </section>
+
+    <section class="showcase" aria-labelledby="showcase-title">
+      <header class="section-head"><p class="kicker">CATEGORY</p><h2 id="showcase-title">目的から探す</h2></header>
+      {groups.map((group) => <article class={`showcase-row cat-${group.id}`} id={group.id}>
+        <div class="showcase-visual">{group.samples.map((id) => <ToolPreview id={id} />)}</div>
+        <div class="showcase-copy"><p class="showcase-name">{group.name}<span>{group.tools.length}ツール</span></p><h3>{group.title}</h3><p>{group.text}</p>
+          <ul>{group.tools.slice(0, 6).map((tool) => <li><a href={`${tool.path}/`}>{tool.name}</a></li>)}</ul>
+          <a class="cta ghost" href={group.href}>{group.name}の一覧を見る<ArrowRight size={16} aria-hidden="true" /></a></div>
+      </article>)}
+    </section>
+  </div>
+
+  <section class="band flow-band" aria-labelledby="flow-title">
+    <div class="container">
+      <header class="section-head"><p class="kicker">WORKFLOW</p><h2 id="flow-title">配信の流れに合わせて使う</h2></header>
+      <ol>{flow.map((item, index) => <li><span class="flow-num">{index + 1}</span><strong>{item.step}</strong><p>{item.note}</p><ul>{pick(item.ids).map((tool) => <li><a href={`${tool.path}/`}>{tool.name}</a></li>)}</ul></li>)}</ol>
+      <a class="cta light" href="/setup/">配信セットアップで順番に進める<ArrowRight size={16} aria-hidden="true" /></a>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="guides-block" aria-labelledby="guides-title">
+      <header class="section-head"><p class="kicker">GUIDES</p><h2 id="guides-title">配信ガイド</h2><a href="/guides/">すべて見る</a></header>
+      <ul class="guide-cards">{guides.slice(0, 3).map((guide) => <li><a href={`/guides/${guide.slug}/`}><img src={guide.image.src} alt="" width="1680" height="945" loading="lazy" /><span>{guide.category}</span><strong>{guide.title}</strong></a></li>)}</ul>
+    </section>
+
+    <section class="updates" aria-labelledby="updates-title">
+      <header class="section-head"><p class="kicker">NEWS</p><h2 id="updates-title">お知らせ</h2></header>
+      <ul>{updates.map((item) => <li><a href={item.href}><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time><em>{item.kind}</em><span>{item.text}</span></a></li>)}</ul>
+    </section>
+
+    <section class="all-tools home-main" aria-labelledby="all-title">
+      <header class="section-head"><p class="kicker">ALL TOOLS</p><h2 id="all-title">すべてのツール</h2></header>
+      {groups.map((group) => <div class={`tool-group cat-${group.id}`}><h3>{group.name}</h3><ul class="tool-rows">{group.tools.map((tool) => <li><ToolCard tool={tool} /></li>)}</ul></div>)}
+    </section>
+
+    <section class="sister" aria-label="関連サイト">
+      <a href="https://news.vtooldock.com/"><span class="kicker">姉妹サイト</span><strong>VTuberニュース</strong><p>VTuber界隈の出来事と論点をまとめています。</p></a>
+      <a href="https://cotton593.booth.pm/" target="_blank" rel="noopener noreferrer"><span class="kicker">ショップ</span><strong>Cotton Tools（BOOTH）</strong><p>配信時計、タイマー、参加型ミニゲームなどを公開しています。</p></a>
+    </section>
   </div>
 </BaseLayout>
 <script>
-  const box = document.querySelector<HTMLElement>('.home-search')!;
-  const input = box.querySelector<HTMLInputElement>('input')!;
-  const groups = [...document.querySelectorAll<HTMLElement>('.tool-group:not(#guides)')];
-  const featured = document.querySelector<HTMLElement>('.featured')!;
-  const empty = document.querySelector<HTMLElement>('.home-empty')!;
-  const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase('ja');
-  input.addEventListener('input', () => {
-    const words = normalize(input.value).trim().split(/\s+/).filter(Boolean);
-    let total = 0;
-    groups.forEach((group) => {
-      let visible = 0;
-      group.querySelectorAll<HTMLElement>('li').forEach((item) => {
-        item.hidden = !words.every((word) => normalize(item.dataset.search ?? '').includes(word));
-        if (!item.hidden) visible++;
-      });
-      group.hidden = visible === 0;
-      total += visible;
-    });
-    empty.hidden = total > 0;
-    document.querySelector<HTMLElement>('#guides')!.hidden = words.length > 0;
-    featured.hidden = words.length > 0;
-    const personal = document.querySelector<HTMLElement>('.personal')!;
-    personal.classList.toggle('searching', words.length > 0);
-  });
-  // JavaScriptが使えないときは検索欄を出さない（一覧はそのまま使える）
-  box.hidden = false;
-  if (location.hash === '#tool-search') input.focus();
-  addEventListener('hashchange', () => { if (location.hash === '#tool-search') input.focus(); });
+  const root = document.querySelector<HTMLElement>('.spotlight')!;
+  const slides = [...root.querySelectorAll<HTMLElement>('.slide')];
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('.slide-tab')];
+  const pause = root.querySelector<HTMLButtonElement>('.slide-pause')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = 0;
+  let stopped = reduced;
+  let held = false;
+  const show = (index: number) => {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => { slide.toggleAttribute('data-active', i === current); slide.inert = i !== current; });
+    tabs.forEach((tab, i) => tab.toggleAttribute('aria-current', i === current));
+    // 進み具合の線を最初から動かし直す
+    const bar = tabs[current].querySelector('i')!;
+    bar.getAnimations().forEach((animation) => { animation.cancel(); animation.play(); });
+  };
+  const render = () => { root.classList.toggle('stopped', stopped); root.classList.toggle('held', held); pause.setAttribute('aria-label', stopped ? '自動切り替えを始める' : '自動切り替えを止める'); };
+  // 下の線が最後まで伸びたら次へ進む
+  tabs.forEach((tab, i) => { tab.addEventListener('click', () => show(i)); tab.querySelector('i')!.addEventListener('animationend', () => { if (!stopped) show(current + 1); }); });
+  pause.addEventListener('click', () => { stopped = !stopped; render(); });
+  root.addEventListener('mouseenter', () => { held = true; render(); });
+  root.addEventListener('mouseleave', () => { held = false; render(); });
+  root.addEventListener('focusin', () => { held = true; render(); });
+  root.addEventListener('focusout', () => { held = false; render(); });
+  root.querySelector<HTMLElement>('.slide-controls')!.hidden = false;
+  show(0);
+  render();
 </script>

@@ -1,5 +1,5 @@
 ---
-// お気に入り・最近使ったツールと、キーボード操作。保存先はこのブラウザだけ
+// お気に入り・最近使ったツール。保存先はこのブラウザだけ
 ---
 
 <script>
@@ -34,13 +34,4 @@
     const total = fill('favorite', favorites) + fill('recent', read(recentKey).filter((id) => !favorites.includes(id)).slice(0, 3));
     personal.hidden = total === 0;
   }
-
-  // 「/」キーで検索欄へ
-  addEventListener('keydown', (event) => {
-    const target = event.target as HTMLElement;
-    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || target.closest('input, textarea, select, [contenteditable]')) return;
-    event.preventDefault();
-    const search = document.querySelector<HTMLInputElement>('#tool-search');
-    if (search) search.focus(); else location.href = '/#tool-search';
-  });
 </script>

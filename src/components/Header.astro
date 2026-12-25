@@ -1,26 +1,81 @@
 ---
-import { Search } from '@lucide/astro';
-import { categories, categoryPaths, type CategoryId } from '../lib/tool-types';
+import { ChevronDown, Menu, Search, X } from '@lucide/astro';
+import ToolIcon from './ToolIcon.astro';
+import { categories, categoryPaths, type CategoryId, type Tool } from '../lib/tool-types';
 import toolsData from '../data/tools.json';
 const path = Astro.url.pathname;
+const tools = (toolsData as Tool[]).filter((tool) => tool.enabled);
 const order: CategoryId[] = ['vtuber', 'text', 'development', 'image', 'random'];
-// 今いるツールのカテゴリも、ナビで選択中にする
-const current = toolsData.find((tool) => path.startsWith(`${tool.path}/`))?.category as CategoryId | undefined;
-const links = [...order.map((id) => ({ label: categories[id], href: categoryPaths[id], active: path === categoryPaths[id] || current === id })),
-  { label: 'ガイド', href: '/guides/', active: path.startsWith('/guides/') }];
+const summaries: Record<CategoryId, string> = { vtuber: '本番までの準備を整える', text: '告知と説明文を作る', development: 'OBSと配信設定を支える', image: 'サムネイルや素材を作る', random: '企画と抽選を盛り上げる' };
+const current = tools.find((tool) => path.startsWith(`${tool.path}/`))?.category;
+const menu = order.map((id) => ({ id, label: categories[id], href: categoryPaths[id], summary: summaries[id], tools: tools.filter((tool) => tool.category === id), active: path === categoryPaths[id] || current === id }));
 ---
 <header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="/" aria-label="VToolDock ホーム"><span class="brand-mark" aria-hidden="true">V</span><span>VToolDock</span></a>
-    <nav aria-label="メインナビゲーション">
-      {links.map((item) => <a aria-current={item.active ? 'page' : undefined} href={item.href}>{item.label}</a>)}
-    </nav>
-    <a class="header-search-link" href="/#tool-search"><Search size={17} aria-hidden="true" /><span>ツールを探す</span></a>
+  <div class="utility"><div class="container"><span>VTuber・配信者向け無料ツール</span><nav aria-label="関連リンク"><a href="https://news.vtooldock.com/">VTuberニュース</a><a href="https://cotton593.booth.pm/" target="_blank" rel="noopener noreferrer">BOOTHショップ</a><a href="/info/about/">運営について</a></nav></div></div>
+  <div class="masthead">
+    <div class="container masthead-inner">
+      <a class="brand" href="/" aria-label="VToolDock ホーム"><span class="brand-mark" aria-hidden="true">V</span><span>VToolDock</span></a>
+      <nav class="global-nav" aria-label="メインナビゲーション">
+        {menu.map((item) => <div class={`nav-item cat-${item.id}`}>
+          <a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}<ChevronDown size={14} aria-hidden="true" /></a>
+          <div class="mega"><div class="container mega-inner">
+            <div class="mega-lead"><strong>{item.label}</strong><p>{item.summary}</p><a href={item.href}>一覧を見る</a></div>
+            <ul>{item.tools.map((tool) => <li><a href={`${tool.path}/`}><ToolIcon name={tool.icon} size={18} /><span>{tool.name}</span></a></li>)}</ul>
+          </div></div>
+        </div>)}
+        <div class="nav-item"><a href="/guides/" aria-current={path.startsWith('/guides/') ? 'page' : undefined}>ガイド</a></div>
+      </nav>
+      <button type="button" class="search-open" aria-haspopup="dialog"><Search size={18} aria-hidden="true" /><span>検索</span></button>
+      <details class="drawer">
+        <summary aria-label="メニュー"><Menu class="when-closed" size={22} aria-hidden="true" /><X class="when-open" size={22} aria-hidden="true" /></summary>
+        <div class="drawer-panel">
+          {menu.map((item) => <details class={`drawer-group cat-${item.id}`} open={item.active}><summary>{item.label}<ChevronDown size={16} aria-hidden="true" /></summary><ul><li><a href={item.href}>{item.label}の一覧</a></li>{item.tools.map((tool) => <li><a href={`${tool.path}/`}>{tool.name}</a></li>)}</ul></details>)}
+          <a href="/guides/">配信ガイド</a><a href="/setup/">配信セットアップ</a><a href="https://news.vtooldock.com/">VTuberニュース</a>
+        </div>
+      </details>
+    </div>
   </div>
 </header>
+
+<dialog class="search-dialog" aria-label="ツールを検索">
+  <div class="search-box">
+    <div class="search-head"><Search size={20} aria-hidden="true" /><input type="search" id="tool-search" placeholder="ツール名や、やりたいことを入力" autocomplete="off" aria-label="ツールを検索" /><button type="button" class="search-close" aria-label="閉じる"><X size={20} aria-hidden="true" /></button></div>
+    <p class="search-count" role="status">{tools.length}件</p>
+    <ul>{tools.map((tool) => <li class={`cat-${tool.category}`} data-search={[tool.name, tool.description, categories[tool.category], ...(tool.keywords ?? [])].join(' ')}><a href={`${tool.path}/`}><ToolIcon name={tool.icon} size={20} /><span><strong>{tool.name}</strong><small>{categories[tool.category]}</small></span></a></li>)}</ul>
+    <p class="search-empty" hidden>該当するツールがありません。言葉を変えて試してください。</p>
+  </div>
+</dialog>
+
 <script>
-  // 選択中の項目が画面外にあれば、横方向だけ寄せる
-  const nav = document.querySelector<HTMLElement>('.site-header nav');
-  const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
-  if (nav && active) nav.scrollLeft = active.offsetLeft - nav.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+  const dialog = document.querySelector<HTMLDialogElement>('.search-dialog')!;
+  const input = dialog.querySelector<HTMLInputElement>('input')!;
+  const items = [...dialog.querySelectorAll<HTMLElement>('li')];
+  const count = dialog.querySelector<HTMLElement>('.search-count')!;
+  const empty = dialog.querySelector<HTMLElement>('.search-empty')!;
+  const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase('ja');
+  const filter = () => {
+    const words = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+    let visible = 0;
+    items.forEach((item) => { item.hidden = !words.every((word) => normalize(item.dataset.search ?? '').includes(word)); if (!item.hidden) visible++; });
+    count.textContent = `${visible}件`;
+    empty.hidden = visible > 0;
+  };
+  const open = () => { if (!dialog.open) dialog.showModal(); input.focus(); };
+  input.addEventListener('input', filter);
+  // Enterで最初の候補を開く
+  input.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) items.find((item) => !item.hidden)?.querySelector('a')?.click(); });
+  document.querySelectorAll('.search-open').forEach((button) => button.addEventListener('click', open));
+  dialog.querySelector('.search-close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement;
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !target.closest('input, textarea, select, [contenteditable]')) { event.preventDefault(); open(); }
+  });
+  if (location.hash === '#tool-search') open();
+  addEventListener('hashchange', () => { if (location.hash === '#tool-search') open(); });
+  // スクロールしたらヘッダーの影を出す
+  const header = document.querySelector('.site-header')!;
+  const shade = () => header.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', shade, { passive: true });
+  shade();
 </script>
