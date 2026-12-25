@@ -26,7 +26,7 @@ export async function saveThumbnail(bucket: R2Bucket | undefined, source: string
   try {
     let response = await get(source);
     if (response.ok && typeOf(response) === 'text/html') {
-      const image = findOgImage((await response.text()).slice(0, 500_000), response.url || source);
+      const image = findOgImage((await response.text()).slice(0, 3_000_000), response.url || source);
       if (!image) return null;
       response = await get(image);
     }

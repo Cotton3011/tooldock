@@ -139,3 +139,15 @@ for(const [id,mimeType] of [['i',undefined],['j','application/vnd.openxmlformats
   assert.ok(shown.includes('<blockquote class="twitter-tweet">'),shown);
 }
 console.log('inline images: ok');
+
+// スラッグ・番号でも更新先を指定できる
+const base=draft('更新先の指定を確かめる原稿','https://example.com/target').replace('TITLE:','ARTICLE_ACTION: UPDATE\r\nTARGET_ARTICLE_ID: ID\r\nTITLE:');
+assert.equal(parseArticle(base.replace('ID: ID','ID: vt-d4869362b6a871ff')).updateSlug,'vt-d4869362b6a871ff');
+assert.equal(parseArticle(base.replace('ID: ID','ID: 16')).updateSlug,'16');
+const target=sqlite.prepare("SELECT id,slug FROM articles WHERE status='published' ORDER BY id DESC LIMIT 1").get();
+for(const [file,key] of [['s',target.slug],['n',String(target.id)]]){
+  files=[{id:file,modifiedTime:'1'}];bodies[file]=base.replace('ID: ID','ID: '+key).replace('確かめる原稿','確かめる原稿'+file);
+  assert.deepEqual(await importDrafts({...env,AUTO_PUBLISH:'1'}),{imported:1,ignored:0,failed:0});
+  assert.equal(sqlite.prepare('SELECT title FROM articles WHERE id=?').get(target.id).title,'更新先の指定を確かめる原稿'+file);
+}
+console.log('update target: ok');

@@ -119,6 +119,11 @@ function checkImages(article: ParsedArticle, images: (DocImage | null)[]) {
   if (used.some(image => image!.bytes.byteLength > maxImageBytes)) throw new Error('本文の画像が5MBを超えています。');
 }
 
+// 指定されたサムネイルが取れなかったときは、取り込み履歴に残す
+async function noteThumbnail(db: D1Database, fileId: string, article: ParsedArticle, thumbnail: string | null) {
+  if (article.thumbnailSource && !thumbnail) await db.prepare("UPDATE drive_imports SET message='記事は取り込みましたが、サムネイルを取得できませんでした。' WHERE drive_file_id=?").bind(fileId).run();
+}
+
 export async function importDrafts(env: Env, limit = 5) {
   const result = { imported: 0, ignored: 0, failed: 0 };
   if (!env.VTNEWS_DRIVE_FOLDER_ID || !env.GOOGLE_DRIVE_CLIENT_ID || !env.GOOGLE_DRIVE_CLIENT_SECRET || !env.GOOGLE_DRIVE_REFRESH_TOKEN) {
@@ -168,7 +173,7 @@ export async function importDrafts(env: Env, limit = 5) {
       }
       const publish = env.AUTO_PUBLISH === '1';
       if (article.updateSlug) {
-        const target = await env.NEWS_DB.prepare('SELECT id,status FROM articles WHERE slug=?').bind(article.updateSlug).first<{ id: number; status: string }>();
+        const target = await env.NEWS_DB.prepare('SELECT id,slug,status FROM articles WHERE slug=? OR id=? ORDER BY slug=? DESC LIMIT 1').bind(article.updateSlug, /^\d+$/.test(article.updateSlug) ? Number(article.updateSlug) : -1, article.updateSlug).first<{ id: number; slug: string; status: string }>();
         // 公開中の記事は、自動公開できる原稿でなければ書き換えない
         const problem = !target ? '更新先の記事が見つかりません。' : target.status === 'published' && !publish ? '下書き運用中のため、公開中の記事の更新は反映しません。管理画面で直してください。' : null;
         if (problem) {
@@ -177,7 +182,9 @@ export async function importDrafts(env: Env, limit = 5) {
           continue;
         }
         await saveImages(env.NEWS_IMAGES, article, images);
-        await updateArticle(env.NEWS_DB, file.id, file.modifiedTime, article, target!.id, article.updateSlug, await saveThumbnail(env.NEWS_IMAGES, article.thumbnailSource));
+        const thumbnail = await saveThumbnail(env.NEWS_IMAGES, article.thumbnailSource);
+        await updateArticle(env.NEWS_DB, file.id, file.modifiedTime, article, target!.id, target!.slug, thumbnail);
+        await noteThumbnail(env.NEWS_DB, file.id, article, thumbnail);
         result.imported++;
         continue;
       }
@@ -188,7 +195,9 @@ export async function importDrafts(env: Env, limit = 5) {
         continue;
       }
       await saveImages(env.NEWS_IMAGES, article, images);
-      await saveDraft(env.NEWS_DB, file.id, file.modifiedTime, article, publish, await saveThumbnail(env.NEWS_IMAGES, article.thumbnailSource));
+      const thumbnail = await saveThumbnail(env.NEWS_IMAGES, article.thumbnailSource);
+      await saveDraft(env.NEWS_DB, file.id, file.modifiedTime, article, publish, thumbnail);
+      await noteThumbnail(env.NEWS_DB, file.id, article, thumbnail);
       result.imported++;
     } catch (error) {
       console.error('Drive import failed', file.id, error instanceof Error ? error.message : 'unknown');

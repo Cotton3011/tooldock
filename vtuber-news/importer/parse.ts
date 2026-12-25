@@ -70,8 +70,10 @@ export function parseArticle(document: string): ParsedArticle {
 
   let updateSlug: string | null = null;
   if (field('ARTICLE_ACTION').toUpperCase() === 'UPDATE') {
-    updateSlug = (field('TARGET_ARTICLE_ID') || field('UPDATE_URL')).match(/^https:\/\/news\.vtooldock\.com\/articles\/([A-Za-z0-9_%-]+)\/?$/)?.[1] ?? null;
-    if (!updateSlug) throw new Error('UPDATEには、TARGET_ARTICLE_ID に更新する記事のURLが必要です。');
+    // 記事のURL、スラッグ（vt-…）、記事番号のどれでも指定できる
+    const target = [field('TARGET_ARTICLE_ID'), field('UPDATE_URL')].find(value => value && value.toUpperCase() !== 'NONE') ?? '';
+    updateSlug = target.match(/^(?:https:\/\/news\.vtooldock\.com\/articles\/)?([A-Za-z0-9_%-]+)\/?$/)?.[1] ?? null;
+    if (!updateSlug) throw new Error('UPDATEには、TARGET_ARTICLE_ID に記事のURL・スラッグ・番号のどれかが必要です。');
   }
   const thumbnail = field('THUMBNAIL_SOURCE');
   // 任意の欄。NONE や空欄は「なし」

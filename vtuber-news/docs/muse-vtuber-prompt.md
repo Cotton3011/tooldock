@@ -25,3 +25,4 @@ https://出典2のURL
 ■ 本文の決まり
 - 発端の投稿のスクリーンショットは、本文に画像として直接貼る。
 - Xの投稿は、URLだけを1行で書くと埋め込みになる。
+- 記事を書き直すときは ARTICLE_ACTION を UPDATE にし、TARGET_ARTICLE_ID に記事のURLを書く。
