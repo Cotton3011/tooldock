@@ -57,7 +57,6 @@ export function parseArticle(document: string): ParsedArticle {
   const category = field('CATEGORY');
   if (!title || title.length > 80) throw new Error('TITLEがないか、80文字を超えています。');
   if (!summary || summary.length > 300) throw new Error('SUMMARYがないか、300文字を超えています。');
-  if (category && !Object.hasOwn(categorySlugs, category)) throw new Error(`CATEGORYが不正です: ${category}`);
   if (!body.trim()) throw new Error('本文がありません。');
 
   const urlPattern = /https:\/\/[^\s<>"'）)」\]]+/g;
@@ -68,8 +67,8 @@ export function parseArticle(document: string): ParsedArticle {
 
   let updateSlug: string | null = null;
   if (field('ARTICLE_ACTION').toUpperCase() === 'UPDATE') {
-    updateSlug = field('UPDATE_URL').match(/^https:\/\/news\.vtooldock\.com\/articles\/([A-Za-z0-9_%-]+)\/?$/)?.[1] ?? null;
-    if (!updateSlug) throw new Error('UPDATEには、UPDATE_URL に更新する記事のURLが必要です。');
+    updateSlug = (field('TARGET_ARTICLE_ID') || field('UPDATE_URL')).match(/^https:\/\/news\.vtooldock\.com\/articles\/([A-Za-z0-9_%-]+)\/?$/)?.[1] ?? null;
+    if (!updateSlug) throw new Error('UPDATEには、TARGET_ARTICLE_ID に更新する記事のURLが必要です。');
   }
   const thumbnail = field('THUMBNAIL_SOURCE');
 

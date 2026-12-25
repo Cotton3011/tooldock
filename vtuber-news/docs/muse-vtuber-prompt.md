@@ -29,20 +29,31 @@
 - 本名・顔写真・住所・勤務先・学校・家族など、生活を特定できる情報を書かない。
 - 炎上の話題では、当事者側の説明があれば必ず書く。
 
-■ 出力形式（この形を崩さない）
+■ 出力形式（この形を1文字も崩さない。1行目と最終行のタグも必須）
 <VTNEWS_ARTICLE>
-ARTICLE_ACTION: CREATE（続報で既存記事を書き直すときは UPDATE）
-UPDATE_URL: UPDATE のときだけ、書き直す記事のURL。CREATE のときは NONE
+ARTICLE_ACTION: CREATE
+TARGET_ARTICLE_ID: NONE
+CONFIDENCE: HIGH
+REASON: この題材を選んだ理由を1文
 TITLE: 20〜45字のタイトル。根拠のない煽りを使わない
 SUMMARY: 100〜130字の要約
-CATEGORY: 話題 / 賛否両論 / 騒動 / 活動休止・卒業 / 発表 / その他 のどれか1つ（サイトには表示しない）
+CATEGORY: 話題 / 賛否両論 / 騒動 / 活動休止・卒業 / 発表 / その他 のどれか1つ
 TAGS: VTuber名, 事務所名, 出来事（カンマ区切りで3〜8個）
-THUMBNAIL_SOURCE: 公式のお知らせ・プレスリリースのページ、または公式が配布している画像のURL。なければ NONE
+THUMBNAIL_SOURCE: サムネイルにする画像があるページのURL（公式ページ優先）。なければ NONE
+<IMAGE>
+MIME_TYPE: image/png
+BASE64: NONE
+</IMAGE>
 BODY_MARKDOWN:
-（本文。段落の間は空行）
+（ここに本文。段落の間は空行。見出しは ## ）
 出典
-https://確認した出典のURL（1行に1つ。最低1つ）
+https://出典1のURL
+https://出典2のURL
 </VTNEWS_ARTICLE>
+
+補足:
+- 「出典」の行の下には、実際に開いて確認したページのURLだけを、1行に1つ書く（文字や記号は付けない）。最低1つ、できれば2つ以上。
+- 既存の記事を書き直すときは ARTICLE_ACTION を UPDATE にし、TARGET_ARTICLE_ID に書き直す記事のURLを書く。
 
 ■ サムネイルの選び方
 - 事務所・本人・運営の公式発表ページか公式の画像だけを使う。

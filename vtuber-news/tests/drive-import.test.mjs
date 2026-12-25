@@ -81,7 +81,7 @@ const created=sqlite.prepare('SELECT * FROM articles ORDER BY id DESC LIMIT 1').
 assert.match(created.thumbnail_key,/^articles\/drive-.+\.png$/);
 assert.ok(stored.has(created.thumbnail_key));
 
-const update=draft('周年記念ライブの追加情報','https://example.com/anniversary-2').replace('TITLE:',`ARTICLE_ACTION: UPDATE\r\nUPDATE_URL: https://news.vtooldock.com/articles/${created.slug}\r\nTITLE:`);
+const update=draft('周年記念ライブの追加情報','https://example.com/anniversary-2').replace('TITLE:',`ARTICLE_ACTION: UPDATE\r\nTARGET_ARTICLE_ID: https://news.vtooldock.com/articles/${created.slug}\r\nTITLE:`);
 files=[{id:'g',modifiedTime:'1'}];bodies.g=update;
 assert.deepEqual(await importDrafts(env),{imported:0,ignored:1,failed:0}); // 下書き運用では公開中の記事を書き換えない
 files=[{id:'h',modifiedTime:'1'}];bodies.h=update;
@@ -93,3 +93,11 @@ assert.equal(updated.published_at,created.published_at);
 assert.equal(updated.thumbnail_key,created.thumbnail_key);
 assert.deepEqual(sqlite.prepare('SELECT url FROM sources WHERE article_id=?').all(created.id).map(row=>row.url),['https://example.com/anniversary-2']);
 console.log('drive import: ok');
+
+const sample=readFileSync('docs/muse-vtuber-prompt.md','utf8').replace(/\r\n/g,'\n').match(/^<VTNEWS_ARTICLE>$[\s\S]*?^<\/VTNEWS_ARTICLE>$/m)[0].replace('CATEGORY: 話題 / 賛否両論 / 騒動 / 活動休止・卒業 / 発表 / その他 のどれか1つ','CATEGORY: 話題').replace('20〜45字のタイトル。根拠のない煽りを使わない','見本のタイトル').replace('https://出典1のURL','https://example.com/1').replace('https://出典2のURL','https://example.com/2').replace('サムネイルにする画像があるページのURL（公式ページ優先）。なければ NONE','NONE');
+const example=parseArticle(sample);
+assert.equal(example.title,'見本のタイトル');
+assert.equal(example.updateSlug,null);
+assert.equal(example.thumbnailSource,null);
+assert.deepEqual(example.sources,['https://example.com/1','https://example.com/2']);
+console.log('prompt sample: ok');
