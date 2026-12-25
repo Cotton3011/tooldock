@@ -159,3 +159,6 @@ body.news .art .art-next{grid-column:1}
 body.news .art #comment-form textarea{border:1px solid #bbb!important;box-shadow:none!important}
 body.news .art #comment-form textarea:focus{border-color:var(--black)!important;box-shadow:0 0 0 3px #ffd6d6!important}
 body.news .art #comment-form>button[type=submit]{border:2px solid var(--black)!important;box-shadow:none!important}
+body.news .art-columns .sidebar-ranking a{display:flex;gap:10px;align-items:flex-start;min-height:0}
+body.news .art-columns .sidebar-ranking img,body.news .art-columns .sidebar-ranking .ranking-placeholder{flex:none;align-self:flex-start}
+body.news .art-columns .sidebar-ranking strong{flex:1;min-width:0;align-self:flex-start}
