@@ -6,6 +6,12 @@ import type { Tool } from '../../lib/tool-types';
 export function getStaticPaths(){return (toolsData as Tool[]).filter((tool)=>tool.enabled&&tool.path.startsWith('/vtuber/')).map((tool)=>({params:{id:tool.id},props:{tool}}))}
 const { tool } = Astro.props as { tool: Tool };
 const usage:Record<string,string[]>={
+  'transparent-trimmer':["透過画像を選びます。","残す余白を指定します。","大きさを確認してPNGを保存します。"],
+  'bingo-card':["マスに入れる言葉を1行ずつ入力します。","マス数と色を選びます。","並びを確認してPNGを保存します。"],
+  'timezone-converter':["配信日と開始時刻を日本時間で入力します。","各地域の日時を確認します。","一覧をコピーして告知に使います。"],
+  'activity-days':["デビュー日を選びます。","今日の日数と次の節目を確認します。","告知用の文章をコピーします。"],
+  'team-splitter':["参加者を1行ずつ入力します。","チーム数を決めます。","「チームに分ける」を押して結果をコピーします。"],
+  'viewer-queue':["参加希望者の名前を1行ずつ追加します。","1回の参加人数を決めます。","終わったら「次の回へ」を押します。"],
   'name-checker':['VTuber名または読み方を入力して検索します。','未登録の場合は名前・読み方と任意のSNS URLを入力し、Turnstile認証を完了します。','登録済み情報の確認、X共有、PNG保存、問題のある情報の通報ができます。'],
   'stream-title-generator':['ゲーム名や配信内容を入力します。','雰囲気と配信条件を選びます。','候補を生成し、使いたいタイトルをコピーします。'],
   'stream-announcement-generator':['配信情報とハッシュタグを入力します。','3種類の告知文を生成します。','文字数を確認してコピーします。'],

@@ -1,8 +1,8 @@
 ---
-import { Braces, CalendarDays, Clock, Dices, Gauge, Hash, Image, Lightbulb, ListChecks, Megaphone, MessageCircle, MessageSquareText, MicVocal, Search, Target, TextCursorInput, TextQuote, Timer, Type, WandSparkles, Wrench } from '@lucide/astro';
+import { Braces, Cake, CalendarDays, Crop, Globe, Grid3x3, ListOrdered, Users, Clock, Dices, Gauge, Hash, Image, Lightbulb, ListChecks, Megaphone, MessageCircle, MessageSquareText, MicVocal, Search, Target, TextCursorInput, TextQuote, Timer, Type, WandSparkles, Wrench } from '@lucide/astro';
 interface Props { name: string; size?: number; strokeWidth?: number; }
 const { name, size = 20, strokeWidth = 1.8 } = Astro.props;
-const icons = { Braces, CalendarDays, Clock, Dices, Gauge, Hash, Image, Lightbulb, ListChecks, Megaphone, MessageCircle, MessageSquareText, MicVocal, Search, Target, TextCursorInput, TextQuote, Timer, Type, WandSparkles };
+const icons = { Braces, Cake, CalendarDays, Crop, Globe, Grid3x3, ListOrdered, Users, Clock, Dices, Gauge, Hash, Image, Lightbulb, ListChecks, Megaphone, MessageCircle, MessageSquareText, MicVocal, Search, Target, TextCursorInput, TextQuote, Timer, Type, WandSparkles };
 const Icon = icons[name as keyof typeof icons] ?? Wrench;
 ---
 <Icon size={size} stroke-width={strokeWidth} aria-hidden="true" />

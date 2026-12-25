@@ -9,10 +9,20 @@
     "isNew": true,
     "icon": "TextQuote",
     "badge": "新着",
-    "uses": ["配信告知の文字数確認", "台本の分量確認", "概要欄の行数・単語数確認"],
+    "uses": [
+      "配信告知の文字数確認",
+      "台本の分量確認",
+      "概要欄の行数・単語数確認"
+    ],
     "faq": [
-      {"q": "入力した文章は送信されますか？", "a": "送信されません。すべてブラウザ内で集計します。"},
-      {"q": "絵文字は何文字として数えますか？", "a": "見た目に近い単位で数えます。結合された一部の絵文字は1文字として扱われます。"}
+      {
+        "q": "入力した文章は送信されますか？",
+        "a": "送信されません。すべてブラウザ内で集計します。"
+      },
+      {
+        "q": "絵文字は何文字として数えますか？",
+        "a": "見た目に近い単位で数えます。結合された一部の絵文字は1文字として扱われます。"
+      }
     ]
   },
   {
@@ -25,10 +35,20 @@
     "isNew": true,
     "icon": "Braces",
     "badge": "おすすめ",
-    "uses": ["OBS連携設定の確認", "配信サービス設定の整形", "JSONの構文チェック"],
+    "uses": [
+      "OBS連携設定の確認",
+      "配信サービス設定の整形",
+      "JSONの構文チェック"
+    ],
     "faq": [
-      {"q": "JSONデータは外部へ送信されますか？", "a": "送信されません。ブラウザ内のJavaScriptだけで処理します。"},
-      {"q": "どのインデント幅を選べますか？", "a": "2または4スペースから選べます。"}
+      {
+        "q": "JSONデータは外部へ送信されますか？",
+        "a": "送信されません。ブラウザ内のJavaScriptだけで処理します。"
+      },
+      {
+        "q": "どのインデント幅を選べますか？",
+        "a": "2または4スペースから選べます。"
+      }
     ]
   },
   {
@@ -41,10 +61,20 @@
     "isNew": true,
     "icon": "WandSparkles",
     "badge": "新着",
-    "uses": ["配信素材の管理ID作成", "連携設定用IDの準備", "配信企画の仮識別子作成"],
+    "uses": [
+      "配信素材の管理ID作成",
+      "連携設定用IDの準備",
+      "配信企画の仮識別子作成"
+    ],
     "faq": [
-      {"q": "重複することはありますか？", "a": "理論上はありますが、適切な乱数で生成したUUID v4が重複する確率は極めて低いです。"},
-      {"q": "一度に何件生成できますか？", "a": "画面の操作では1〜100件を生成できます。"}
+      {
+        "q": "重複することはありますか？",
+        "a": "理論上はありますが、適切な乱数で生成したUUID v4が重複する確率は極めて低いです。"
+      },
+      {
+        "q": "一度に何件生成できますか？",
+        "a": "画面の操作では1〜100件を生成できます。"
+      }
     ]
   },
   {
@@ -58,10 +88,20 @@
     "icon": "Image",
     "badge": "人気",
     "featured": true,
-    "uses": ["配信サムネイルの軽量化", "告知画像のサイズ調整", "配信素材のPNG・JPEG・WebP変換"],
+    "uses": [
+      "配信サムネイルの軽量化",
+      "告知画像のサイズ調整",
+      "配信素材のPNG・JPEG・WebP変換"
+    ],
     "faq": [
-      {"q": "画像はサーバーへアップロードされますか？", "a": "アップロードされません。読み込みから変換までブラウザ内で完結します。"},
-      {"q": "透過画像をJPEGにできますか？", "a": "できます。JPEGは透過を保持できないため、透明部分は白色になります。"}
+      {
+        "q": "画像はサーバーへアップロードされますか？",
+        "a": "アップロードされません。読み込みから変換までブラウザ内で完結します。"
+      },
+      {
+        "q": "透過画像をJPEGにできますか？",
+        "a": "できます。JPEGは透過を保持できないため、透明部分は白色になります。"
+      }
     ]
   },
   {
@@ -74,74 +114,950 @@
     "isNew": true,
     "icon": "Dices",
     "badge": "人気",
-    "uses": ["配信企画のお題決め", "コラボの順番決め", "参加型配信の抽選"],
+    "uses": [
+      "配信企画のお題決め",
+      "コラボの順番決め",
+      "参加型配信の抽選"
+    ],
     "faq": [
-      {"q": "同じ項目を複数登録できますか？", "a": "できます。同じ項目を増やすと、その項目が選ばれる確率も増えます。"},
-      {"q": "結果はどのように選ばれますか？", "a": "ブラウザの暗号学的に安全な乱数を使って選びます。"}
+      {
+        "q": "同じ項目を複数登録できますか？",
+        "a": "できます。同じ項目を増やすと、その項目が選ばれる確率も増えます。"
+      },
+      {
+        "q": "結果はどのように選ばれますか？",
+        "a": "ブラウザの暗号学的に安全な乱数を使って選びます。"
+      }
     ]
   },
   {
-    "id": "stream-title-generator", "name": "配信タイトルジェネレーター", "description": "ゲーム名や配信内容から、YouTube配信・Twitch配信で使えるタイトル候補を無料生成します。", "category": "text", "path": "/vtuber/stream-title-generator", "enabled": true, "isNew": true, "popular": true, "icon": "TextCursorInput", "badge": "人気", "featured": true, "keywords": ["VTuber", "配信者", "配信タイトル"], "relatedTools": ["stream-announcement-generator", "stream-schedule-maker", "youtube-thumbnail-resizer"], "uses": ["YouTube配信のタイトル作成", "Twitch配信のタイトル案", "参加型配信の告知準備"], "faq": [{"q":"AI APIを使っていますか？","a":"使っていません。用意したテンプレートをブラウザ内で組み合わせます。"},{"q":"生成したタイトルは自由に使えますか？","a":"はい。配信やSNS告知に無料で利用できます。"}]
+    "id": "stream-title-generator",
+    "name": "配信タイトルジェネレーター",
+    "description": "ゲーム名や配信内容から、YouTube配信・Twitch配信で使えるタイトル候補を無料生成します。",
+    "category": "text",
+    "path": "/vtuber/stream-title-generator",
+    "enabled": true,
+    "isNew": true,
+    "popular": true,
+    "icon": "TextCursorInput",
+    "badge": "人気",
+    "featured": true,
+    "keywords": [
+      "VTuber",
+      "配信者",
+      "配信タイトル"
+    ],
+    "relatedTools": [
+      "stream-announcement-generator",
+      "stream-schedule-maker",
+      "youtube-thumbnail-resizer"
+    ],
+    "uses": [
+      "YouTube配信のタイトル作成",
+      "Twitch配信のタイトル案",
+      "参加型配信の告知準備"
+    ],
+    "faq": [
+      {
+        "q": "AI APIを使っていますか？",
+        "a": "使っていません。用意したテンプレートをブラウザ内で組み合わせます。"
+      },
+      {
+        "q": "生成したタイトルは自由に使えますか？",
+        "a": "はい。配信やSNS告知に無料で利用できます。"
+      }
+    ]
   },
   {
-    "id": "stream-announcement-generator", "name": "配信告知文ジェネレーター", "description": "日時・URL・ハッシュタグをまとめた配信告知文を複数パターン作成します。", "category": "text", "path": "/vtuber/stream-announcement-generator", "enabled": true, "isNew": true, "popular": true, "icon": "Megaphone", "badge": "人気", "featured": true, "keywords": ["配信告知", "VTuber", "X"], "relatedTools": ["stream-title-generator", "stream-schedule-maker", "hashtag-formatter"], "uses": ["Xでの配信告知", "YouTube配信の事前案内", "Twitch配信の開始告知"], "faq": [{"q":"告知文は何パターン作れますか？","a":"入力内容から3パターン作成します。"},{"q":"文字数を確認できますか？","a":"はい。各候補に文字数を表示します。"}]
+    "id": "stream-announcement-generator",
+    "name": "配信告知文ジェネレーター",
+    "description": "日時・URL・ハッシュタグをまとめた配信告知文を複数パターン作成します。",
+    "category": "text",
+    "path": "/vtuber/stream-announcement-generator",
+    "enabled": true,
+    "isNew": true,
+    "popular": true,
+    "icon": "Megaphone",
+    "badge": "人気",
+    "featured": true,
+    "keywords": [
+      "配信告知",
+      "VTuber",
+      "X"
+    ],
+    "relatedTools": [
+      "stream-title-generator",
+      "stream-schedule-maker",
+      "hashtag-formatter"
+    ],
+    "uses": [
+      "Xでの配信告知",
+      "YouTube配信の事前案内",
+      "Twitch配信の開始告知"
+    ],
+    "faq": [
+      {
+        "q": "告知文は何パターン作れますか？",
+        "a": "入力内容から3パターン作成します。"
+      },
+      {
+        "q": "文字数を確認できますか？",
+        "a": "はい。各候補に文字数を表示します。"
+      }
+    ]
   },
   {
-    "id": "stream-schedule-maker", "name": "配信スケジュール画像メーカー", "description": "曜日別の予定を入力し、配信スケジュール画像をPNGで作成できます。", "category": "image", "path": "/vtuber/stream-schedule-maker", "enabled": true, "isNew": true, "popular": true, "icon": "CalendarDays", "badge": "人気", "featured": true, "keywords": ["配信スケジュール", "配信素材", "VTuber"], "relatedTools": ["stream-announcement-generator", "youtube-thumbnail-resizer", "stream-time-calculator"], "uses": ["週間配信予定の共有", "SNS用の配信素材作成", "YouTubeコミュニティ投稿"], "faq": [{"q":"画像はどこで作られますか？","a":"Canvas APIを使いブラウザ内で作成します。"},{"q":"何曜日まで入力できますか？","a":"月曜日から日曜日まで入力できます。"}]
+    "id": "stream-schedule-maker",
+    "name": "配信スケジュール画像メーカー",
+    "description": "曜日別の予定を入力し、配信スケジュール画像をPNGで作成できます。",
+    "category": "image",
+    "path": "/vtuber/stream-schedule-maker",
+    "enabled": true,
+    "isNew": true,
+    "popular": true,
+    "icon": "CalendarDays",
+    "badge": "人気",
+    "featured": true,
+    "keywords": [
+      "配信スケジュール",
+      "配信素材",
+      "VTuber"
+    ],
+    "relatedTools": [
+      "stream-announcement-generator",
+      "youtube-thumbnail-resizer",
+      "stream-time-calculator"
+    ],
+    "uses": [
+      "週間配信予定の共有",
+      "SNS用の配信素材作成",
+      "YouTubeコミュニティ投稿"
+    ],
+    "faq": [
+      {
+        "q": "画像はどこで作られますか？",
+        "a": "Canvas APIを使いブラウザ内で作成します。"
+      },
+      {
+        "q": "何曜日まで入力できますか？",
+        "a": "月曜日から日曜日まで入力できます。"
+      }
+    ]
   },
   {
-    "id": "youtube-thumbnail-resizer", "name": "YouTubeサムネイルサイズ調整ツール", "description": "画像を1280×720へトリミングまたは余白付きで調整します。", "category": "image", "path": "/vtuber/youtube-thumbnail-resizer", "enabled": true, "isNew": true, "popular": true, "icon": "Image", "badge": "人気", "featured": true, "keywords": ["YouTubeサムネイル", "1280x720", "配信素材"], "relatedTools": ["stream-title-generator", "stream-schedule-maker", "image-resizer"], "uses": ["YouTube配信サムネイル作成", "16:9画像への調整", "配信素材の形式変換"], "faq": [{"q":"画像はアップロードされますか？","a":"されません。ブラウザ内だけで変換します。"},{"q":"出力サイズは固定ですか？","a":"YouTube推奨比率の1280×720で出力します。"}]
+    "id": "youtube-thumbnail-resizer",
+    "name": "YouTubeサムネイルサイズ調整ツール",
+    "description": "画像を1280×720へトリミングまたは余白付きで調整します。",
+    "category": "image",
+    "path": "/vtuber/youtube-thumbnail-resizer",
+    "enabled": true,
+    "isNew": true,
+    "popular": true,
+    "icon": "Image",
+    "badge": "人気",
+    "featured": true,
+    "keywords": [
+      "YouTubeサムネイル",
+      "1280x720",
+      "配信素材"
+    ],
+    "relatedTools": [
+      "stream-title-generator",
+      "stream-schedule-maker",
+      "image-resizer"
+    ],
+    "uses": [
+      "YouTube配信サムネイル作成",
+      "16:9画像への調整",
+      "配信素材の形式変換"
+    ],
+    "faq": [
+      {
+        "q": "画像はアップロードされますか？",
+        "a": "されません。ブラウザ内だけで変換します。"
+      },
+      {
+        "q": "出力サイズは固定ですか？",
+        "a": "YouTube推奨比率の1280×720で出力します。"
+      }
+    ]
   },
   {
-    "id": "obs-countdown", "name": "OBS用カウントダウンタイマー", "description": "配信開始前や休憩中に使える、見やすい無料カウントダウンタイマーです。", "category": "development", "path": "/vtuber/obs-countdown", "enabled": true, "isNew": true, "popular": true, "icon": "Timer", "badge": "おすすめ", "featured": true, "keywords": ["OBS", "カウントダウン", "配信ツール"], "relatedTools": ["stream-time-calculator", "stream-goal-counter", "stream-schedule-maker"], "uses": ["OBSブラウザソース表示", "配信開始前の待機画面", "休憩時間の表示"], "faq": [{"q":"全画面表示できますか？","a":"はい。タイマー画面を全画面表示できます。"},{"q":"OBSで使えますか？","a":"公開URLをOBSのブラウザソースで開く設計です。"}]
+    "id": "obs-countdown",
+    "name": "OBS用カウントダウンタイマー",
+    "description": "配信開始前や休憩中に使える、見やすい無料カウントダウンタイマーです。",
+    "category": "development",
+    "path": "/vtuber/obs-countdown",
+    "enabled": true,
+    "isNew": true,
+    "popular": true,
+    "icon": "Timer",
+    "badge": "おすすめ",
+    "featured": true,
+    "keywords": [
+      "OBS",
+      "カウントダウン",
+      "配信ツール"
+    ],
+    "relatedTools": [
+      "stream-time-calculator",
+      "stream-goal-counter",
+      "stream-schedule-maker"
+    ],
+    "uses": [
+      "OBSブラウザソース表示",
+      "配信開始前の待機画面",
+      "休憩時間の表示"
+    ],
+    "faq": [
+      {
+        "q": "全画面表示できますか？",
+        "a": "はい。タイマー画面を全画面表示できます。"
+      },
+      {
+        "q": "OBSで使えますか？",
+        "a": "公開URLをOBSのブラウザソースで開く設計です。"
+      }
+    ]
   },
   {
-    "id": "stream-idea-generator", "name": "配信企画お題ジェネレーター", "description": "ゲーム・雑談・歌・チャレンジなどの配信企画をランダムに提案します。", "category": "random", "path": "/vtuber/stream-idea-generator", "enabled": true, "isNew": true, "icon": "Lightbulb", "badge": "新着", "keywords": ["配信企画", "配信便利ツール", "VTuber"], "relatedTools": ["talk-topic-generator", "stream-title-generator"], "uses": ["配信企画のアイデア出し", "マンネリ防止", "コラボ企画の準備"], "faq": [{"q":"企画はAIが作りますか？","a":"いいえ。ジャンル別に用意した候補から抽選します。"},{"q":"同じ企画が出ることはありますか？","a":"再抽選すると同じ候補が出る場合があります。"}]
+    "id": "stream-idea-generator",
+    "name": "配信企画お題ジェネレーター",
+    "description": "ゲーム・雑談・歌・チャレンジなどの配信企画をランダムに提案します。",
+    "category": "random",
+    "path": "/vtuber/stream-idea-generator",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Lightbulb",
+    "badge": "新着",
+    "keywords": [
+      "配信企画",
+      "配信便利ツール",
+      "VTuber"
+    ],
+    "relatedTools": [
+      "talk-topic-generator",
+      "stream-title-generator"
+    ],
+    "uses": [
+      "配信企画のアイデア出し",
+      "マンネリ防止",
+      "コラボ企画の準備"
+    ],
+    "faq": [
+      {
+        "q": "企画はAIが作りますか？",
+        "a": "いいえ。ジャンル別に用意した候補から抽選します。"
+      },
+      {
+        "q": "同じ企画が出ることはありますか？",
+        "a": "再抽選すると同じ候補が出る場合があります。"
+      }
+    ]
   },
   {
-    "id": "talk-topic-generator", "name": "雑談テーマジェネレーター", "description": "8カテゴリから配信で話しやすい雑談テーマをランダム表示します。", "category": "random", "path": "/vtuber/talk-topic-generator", "enabled": true, "isNew": true, "icon": "MessageCircle", "badge": "新着", "keywords": ["雑談テーマ", "VTuber活動", "配信者"], "relatedTools": ["stream-idea-generator", "stream-title-generator"], "uses": ["雑談配信の話題探し", "配信中の話題切れ対策", "コラボトークのお題"], "faq": [{"q":"どんなカテゴリがありますか？","a":"日常、ゲーム、食べ物、恋愛、趣味、思い出、季節、VTuber活動です。"},{"q":"話題は外部から取得しますか？","a":"いいえ。サイト内の候補からブラウザで抽選します。"}]
+    "id": "talk-topic-generator",
+    "name": "雑談テーマジェネレーター",
+    "description": "8カテゴリから配信で話しやすい雑談テーマをランダム表示します。",
+    "category": "random",
+    "path": "/vtuber/talk-topic-generator",
+    "enabled": true,
+    "isNew": true,
+    "icon": "MessageCircle",
+    "badge": "新着",
+    "keywords": [
+      "雑談テーマ",
+      "VTuber活動",
+      "配信者"
+    ],
+    "relatedTools": [
+      "stream-idea-generator",
+      "stream-title-generator"
+    ],
+    "uses": [
+      "雑談配信の話題探し",
+      "配信中の話題切れ対策",
+      "コラボトークのお題"
+    ],
+    "faq": [
+      {
+        "q": "どんなカテゴリがありますか？",
+        "a": "日常、ゲーム、食べ物、恋愛、趣味、思い出、季節、VTuber活動です。"
+      },
+      {
+        "q": "話題は外部から取得しますか？",
+        "a": "いいえ。サイト内の候補からブラウザで抽選します。"
+      }
+    ]
   },
   {
-    "id": "stream-time-calculator", "name": "配信予定時間計算ツール", "description": "開始時刻と配信時間から、日付をまたぐ終了予定時刻を計算します。", "category": "vtuber", "path": "/vtuber/stream-time-calculator", "enabled": true, "isNew": true, "icon": "Clock", "keywords": ["配信時間", "終了時刻", "配信ツール"], "relatedTools": ["stream-schedule-maker", "obs-countdown"], "uses": ["配信予定の終了時刻計算", "深夜配信の日付確認", "告知文作成前の時間確認"], "faq": [{"q":"日付をまたぐ計算に対応しますか？","a":"はい。翌日以降の日付も表示します。"},{"q":"最大何時間まで計算できますか？","a":"168時間まで計算できます。"}]
+    "id": "stream-time-calculator",
+    "name": "配信予定時間計算ツール",
+    "description": "開始時刻と配信時間から、日付をまたぐ終了予定時刻を計算します。",
+    "category": "vtuber",
+    "path": "/vtuber/stream-time-calculator",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Clock",
+    "keywords": [
+      "配信時間",
+      "終了時刻",
+      "配信ツール"
+    ],
+    "relatedTools": [
+      "stream-schedule-maker",
+      "obs-countdown"
+    ],
+    "uses": [
+      "配信予定の終了時刻計算",
+      "深夜配信の日付確認",
+      "告知文作成前の時間確認"
+    ],
+    "faq": [
+      {
+        "q": "日付をまたぐ計算に対応しますか？",
+        "a": "はい。翌日以降の日付も表示します。"
+      },
+      {
+        "q": "最大何時間まで計算できますか？",
+        "a": "168時間まで計算できます。"
+      }
+    ]
   },
   {
-    "id": "hashtag-formatter", "name": "ハッシュタグ整形ツール", "description": "単語をハッシュタグ形式へ整形し、重複や余分な空白を除去します。", "category": "text", "path": "/vtuber/hashtag-formatter", "enabled": true, "isNew": true, "icon": "Hash", "keywords": ["ハッシュタグ", "配信告知", "VTuber"], "relatedTools": ["stream-announcement-generator", "stream-title-generator"], "uses": ["配信タグの一括整形", "SNS告知文の準備", "重複タグの整理"], "faq": [{"q":"区切り方を選べますか？","a":"改行区切りとスペース区切りを選べます。"},{"q":"先頭の#は必要ですか？","a":"不要です。入力済みの#も自動で整えます。"}]
+    "id": "hashtag-formatter",
+    "name": "ハッシュタグ整形ツール",
+    "description": "単語をハッシュタグ形式へ整形し、重複や余分な空白を除去します。",
+    "category": "text",
+    "path": "/vtuber/hashtag-formatter",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Hash",
+    "keywords": [
+      "ハッシュタグ",
+      "配信告知",
+      "VTuber"
+    ],
+    "relatedTools": [
+      "stream-announcement-generator",
+      "stream-title-generator"
+    ],
+    "uses": [
+      "配信タグの一括整形",
+      "SNS告知文の準備",
+      "重複タグの整理"
+    ],
+    "faq": [
+      {
+        "q": "区切り方を選べますか？",
+        "a": "改行区切りとスペース区切りを選べます。"
+      },
+      {
+        "q": "先頭の#は必要ですか？",
+        "a": "不要です。入力済みの#も自動で整えます。"
+      }
+    ]
   },
   {
-    "id": "stream-goal-counter", "name": "配信目標カウンター", "description": "登録者数や耐久配信の目標について、達成率と残り数を表示します。", "category": "development", "path": "/vtuber/stream-goal-counter", "enabled": true, "isNew": true, "icon": "Target", "keywords": ["配信目標", "達成率", "VTuber"], "relatedTools": ["obs-countdown", "stream-time-calculator"], "uses": ["登録者目標の進捗確認", "耐久配信の目標表示", "企画達成率の共有"], "faq": [{"q":"数値は保存されますか？","a":"いいえ。現在はブラウザ上での表示のみです。"},{"q":"目標を超えた場合はどうなりますか？","a":"達成率は100%を超えて表示し、バーは100%で満杯になります。"}]
+    "id": "stream-goal-counter",
+    "name": "配信目標カウンター",
+    "description": "登録者数や耐久配信の目標について、達成率と残り数を表示します。",
+    "category": "development",
+    "path": "/vtuber/stream-goal-counter",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Target",
+    "keywords": [
+      "配信目標",
+      "達成率",
+      "VTuber"
+    ],
+    "relatedTools": [
+      "obs-countdown",
+      "stream-time-calculator"
+    ],
+    "uses": [
+      "登録者目標の進捗確認",
+      "耐久配信の目標表示",
+      "企画達成率の共有"
+    ],
+    "faq": [
+      {
+        "q": "数値は保存されますか？",
+        "a": "いいえ。現在はブラウザ上での表示のみです。"
+      },
+      {
+        "q": "目標を超えた場合はどうなりますか？",
+        "a": "達成率は100%を超えて表示し、バーは100%で満杯になります。"
+      }
+    ]
   },
   {
-    "id": "name-checker", "name": "VTuber名前検索・登録チェッカー", "description": "VTuber名や読み方を無料で検索できる名前データベースです。未登録ならその場で登録し、結果をXで共有できます。", "category": "vtuber", "path": "/vtuber/name-checker", "enabled": true, "isNew": true, "popular": true, "icon": "Search", "badge": "おすすめ", "featured": true, "keywords": ["VTuber 名前検索", "VTuber 名前 登録", "VTuber 読み方", "VTuber 辞書", "VTuber 名前 チェッカー", "VTuber 一覧"], "relatedTools": ["stream-title-generator", "stream-announcement-generator", "hashtag-formatter"], "uses": ["VTuber名と読み方の検索", "未登録VTuber名の登録", "登録番号付き検索結果の共有"], "faq": [{"q":"誰でも登録できますか？","a":"はい。ログイン不要で、自動チェックとTurnstile認証を通過した情報を登録できます。"},{"q":"登録内容に問題がある場合は？","a":"検索結果から通報できます。有効な通報が一定数に達した登録は一時的に非表示になります。"},{"q":"他のVTuber辞書と関係がありますか？","a":"いいえ。VToolDockが独自に運営するユーザー参加型データベースです。"}]
+    "id": "name-checker",
+    "name": "VTuber名前検索・登録チェッカー",
+    "description": "VTuber名や読み方を無料で検索できる名前データベースです。未登録ならその場で登録し、結果をXで共有できます。",
+    "category": "vtuber",
+    "path": "/vtuber/name-checker",
+    "enabled": true,
+    "isNew": true,
+    "popular": true,
+    "icon": "Search",
+    "badge": "おすすめ",
+    "featured": true,
+    "keywords": [
+      "VTuber 名前検索",
+      "VTuber 名前 登録",
+      "VTuber 読み方",
+      "VTuber 辞書",
+      "VTuber 名前 チェッカー",
+      "VTuber 一覧"
+    ],
+    "relatedTools": [
+      "stream-title-generator",
+      "stream-announcement-generator",
+      "hashtag-formatter"
+    ],
+    "uses": [
+      "VTuber名と読み方の検索",
+      "未登録VTuber名の登録",
+      "登録番号付き検索結果の共有"
+    ],
+    "faq": [
+      {
+        "q": "誰でも登録できますか？",
+        "a": "はい。ログイン不要で、自動チェックとTurnstile認証を通過した情報を登録できます。"
+      },
+      {
+        "q": "登録内容に問題がある場合は？",
+        "a": "検索結果から通報できます。有効な通報が一定数に達した登録は一時的に非表示になります。"
+      },
+      {
+        "q": "他のVTuber辞書と関係がありますか？",
+        "a": "いいえ。VToolDockが独自に運営するユーザー参加型データベースです。"
+      }
+    ]
   },
   {
-    "id":"stream-description-generator","name":"配信概要欄ジェネレーター","description":"チャンネル紹介、配信予定、リンク、タグをまとめた概要欄を作成します。","category":"text","path":"/vtuber/stream-description-generator","enabled":true,"isNew":true,"icon":"TextQuote","badge":"新着","keywords":["配信概要欄","YouTube概要欄","VTuber"],"relatedTools":["stream-title-generator","hashtag-formatter"],"uses":["YouTube概要欄の作成","定型リンクの整理","配信予定の掲載"],"faq":[{"q":"入力内容は送信されますか？","a":"いいえ。ブラウザ内だけで文章を組み立てます。"},{"q":"作成した文章は編集できますか？","a":"コピー後に自由に編集できます。"}]
+    "id": "stream-description-generator",
+    "name": "配信概要欄ジェネレーター",
+    "description": "チャンネル紹介、配信予定、リンク、タグをまとめた概要欄を作成します。",
+    "category": "text",
+    "path": "/vtuber/stream-description-generator",
+    "enabled": true,
+    "isNew": true,
+    "icon": "TextQuote",
+    "badge": "新着",
+    "keywords": [
+      "配信概要欄",
+      "YouTube概要欄",
+      "VTuber"
+    ],
+    "relatedTools": [
+      "stream-title-generator",
+      "hashtag-formatter"
+    ],
+    "uses": [
+      "YouTube概要欄の作成",
+      "定型リンクの整理",
+      "配信予定の掲載"
+    ],
+    "faq": [
+      {
+        "q": "入力内容は送信されますか？",
+        "a": "いいえ。ブラウザ内だけで文章を組み立てます。"
+      },
+      {
+        "q": "作成した文章は編集できますか？",
+        "a": "コピー後に自由に編集できます。"
+      }
+    ]
   },
   {
-    "id":"obs-text-decorator","name":"OBSテキスト装飾ジェネレーター","description":"配信画面向けの見やすい文字装飾をプレビューし、CSSをコピーできます。","category":"development","path":"/vtuber/obs-text-decorator","enabled":true,"isNew":true,"icon":"Type","badge":"新着","keywords":["OBS テキスト","配信画面","CSS"],"relatedTools":["obs-countdown","stream-goal-counter"],"uses":["待機画面の文字装飾","OBSブラウザソース用CSS","配信テロップの確認"],"faq":[{"q":"OBSで利用できますか？","a":"コピーしたCSSを対応するブラウザソース等で利用できます。"},{"q":"外部APIを使いますか？","a":"使用しません。プレビューはブラウザ内で行います。"}]
+    "id": "obs-text-decorator",
+    "name": "OBSテキスト装飾ジェネレーター",
+    "description": "配信画面向けの見やすい文字装飾をプレビューし、CSSをコピーできます。",
+    "category": "development",
+    "path": "/vtuber/obs-text-decorator",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Type",
+    "badge": "新着",
+    "keywords": [
+      "OBS テキスト",
+      "配信画面",
+      "CSS"
+    ],
+    "relatedTools": [
+      "obs-countdown",
+      "stream-goal-counter"
+    ],
+    "uses": [
+      "待機画面の文字装飾",
+      "OBSブラウザソース用CSS",
+      "配信テロップの確認"
+    ],
+    "faq": [
+      {
+        "q": "OBSで利用できますか？",
+        "a": "コピーしたCSSを対応するブラウザソース等で利用できます。"
+      },
+      {
+        "q": "外部APIを使いますか？",
+        "a": "使用しません。プレビューはブラウザ内で行います。"
+      }
+    ]
   },
   {
-    "id":"comment-lottery","name":"配信コメント抽選ツール","description":"貼り付けたコメントや参加者名から、ブラウザ内で1件をランダム抽選します。","category":"random","path":"/vtuber/comment-lottery","enabled":true,"isNew":true,"icon":"Dices","badge":"新着","keywords":["コメント抽選","配信抽選","VTuber"],"relatedTools":["stream-idea-generator","roulette"],"uses":["プレゼント企画の抽選","参加者選び","コメント企画"],"faq":[{"q":"コメントを自動取得しますか？","a":"いいえ。入力欄へ貼り付けた内容だけを使います。"},{"q":"重複コメントは使えますか？","a":"はい。同じ内容を複数行入力できます。"}]
+    "id": "comment-lottery",
+    "name": "配信コメント抽選ツール",
+    "description": "貼り付けたコメントや参加者名から、ブラウザ内で1件をランダム抽選します。",
+    "category": "random",
+    "path": "/vtuber/comment-lottery",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Dices",
+    "badge": "新着",
+    "keywords": [
+      "コメント抽選",
+      "配信抽選",
+      "VTuber"
+    ],
+    "relatedTools": [
+      "stream-idea-generator",
+      "roulette"
+    ],
+    "uses": [
+      "プレゼント企画の抽選",
+      "参加者選び",
+      "コメント企画"
+    ],
+    "faq": [
+      {
+        "q": "コメントを自動取得しますか？",
+        "a": "いいえ。入力欄へ貼り付けた内容だけを使います。"
+      },
+      {
+        "q": "重複コメントは使えますか？",
+        "a": "はい。同じ内容を複数行入力できます。"
+      }
+    ]
   },
   {
-    "id":"collab-role-maker","name":"コラボ配信役割分担メーカー","description":"参加者と役割を入力し、コラボ配信の担当をランダムに割り当てます。","category":"random","path":"/vtuber/collab-role-maker","enabled":true,"isNew":true,"icon":"WandSparkles","badge":"新着","keywords":["コラボ配信","役割分担","VTuber"],"relatedTools":["stream-idea-generator","talk-topic-generator"],"uses":["コラボの進行分担","ゲーム担当の抽選","企画準備"],"faq":[{"q":"人数と役割数が違っても使えますか？","a":"はい。役割が少ない場合は繰り返して割り当てます。"},{"q":"結果は保存されますか？","a":"保存されません。必要な結果をコピーしてください。"}]
+    "id": "collab-role-maker",
+    "name": "コラボ配信役割分担メーカー",
+    "description": "参加者と役割を入力し、コラボ配信の担当をランダムに割り当てます。",
+    "category": "random",
+    "path": "/vtuber/collab-role-maker",
+    "enabled": true,
+    "isNew": true,
+    "icon": "WandSparkles",
+    "badge": "新着",
+    "keywords": [
+      "コラボ配信",
+      "役割分担",
+      "VTuber"
+    ],
+    "relatedTools": [
+      "stream-idea-generator",
+      "talk-topic-generator"
+    ],
+    "uses": [
+      "コラボの進行分担",
+      "ゲーム担当の抽選",
+      "企画準備"
+    ],
+    "faq": [
+      {
+        "q": "人数と役割数が違っても使えますか？",
+        "a": "はい。役割が少ない場合は繰り返して割り当てます。"
+      },
+      {
+        "q": "結果は保存されますか？",
+        "a": "保存されません。必要な結果をコピーしてください。"
+      }
+    ]
   },
   {
-    "id":"youtube-chapter-formatter","name":"YouTubeチャプター整形ツール","description":"時刻と見出しをYouTube概要欄で使えるチャプター形式へ整えます。","category":"text","path":"/vtuber/youtube-chapter-formatter","enabled":true,"isNew":true,"icon":"Clock","badge":"新着","keywords":["YouTubeチャプター","タイムスタンプ","配信アーカイブ"],"relatedTools":["stream-description-generator","stream-time-calculator"],"uses":["配信アーカイブの章分け","動画概要欄の整理","タイムスタンプ整形"],"faq":[{"q":"どの形式を入力できますか？","a":"0:00または1:02:03の後に見出しを入力してください。"},{"q":"不正な行はどうなりますか？","a":"時刻として認識できない行は結果から除外します。"}]
+    "id": "youtube-chapter-formatter",
+    "name": "YouTubeチャプター整形ツール",
+    "description": "時刻と見出しをYouTube概要欄で使えるチャプター形式へ整えます。",
+    "category": "text",
+    "path": "/vtuber/youtube-chapter-formatter",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Clock",
+    "badge": "新着",
+    "keywords": [
+      "YouTubeチャプター",
+      "タイムスタンプ",
+      "配信アーカイブ"
+    ],
+    "relatedTools": [
+      "stream-description-generator",
+      "stream-time-calculator"
+    ],
+    "uses": [
+      "配信アーカイブの章分け",
+      "動画概要欄の整理",
+      "タイムスタンプ整形"
+    ],
+    "faq": [
+      {
+        "q": "どの形式を入力できますか？",
+        "a": "0:00または1:02:03の後に見出しを入力してください。"
+      },
+      {
+        "q": "不正な行はどうなりますか？",
+        "a": "時刻として認識できない行は結果から除外します。"
+      }
+    ]
   },
   {
-    "id":"pre-stream-checklist","name":"配信前チェックリスト","description":"音声、OBS、告知、録画など、配信開始前に確認したい項目をまとめてチェックできます。","category":"vtuber","path":"/vtuber/pre-stream-checklist","enabled":true,"isNew":true,"popular":true,"icon":"ListChecks","badge":"新着","featured":true,"keywords":["配信前チェック","OBS準備","配信ミス防止"],"relatedTools":["mic-level-checker","stream-settings-calculator","stream-time-calculator"],"uses":["配信前の確認漏れ防止","OBSと音声の最終確認","告知と録画設定の確認"],"faq":[{"q":"チェック状態は保存されますか？","a":"はい。このブラウザ内に保存され、次回アクセス時にも復元されます。"},{"q":"確認内容は外部へ送信されますか？","a":"送信されません。チェック状態は端末内だけに保存します。"}]
+    "id": "pre-stream-checklist",
+    "name": "配信前チェックリスト",
+    "description": "音声、OBS、告知、録画など、配信開始前に確認したい項目をまとめてチェックできます。",
+    "category": "vtuber",
+    "path": "/vtuber/pre-stream-checklist",
+    "enabled": true,
+    "isNew": true,
+    "popular": true,
+    "icon": "ListChecks",
+    "badge": "新着",
+    "featured": true,
+    "keywords": [
+      "配信前チェック",
+      "OBS準備",
+      "配信ミス防止"
+    ],
+    "relatedTools": [
+      "mic-level-checker",
+      "stream-settings-calculator",
+      "stream-time-calculator"
+    ],
+    "uses": [
+      "配信前の確認漏れ防止",
+      "OBSと音声の最終確認",
+      "告知と録画設定の確認"
+    ],
+    "faq": [
+      {
+        "q": "チェック状態は保存されますか？",
+        "a": "はい。このブラウザ内に保存され、次回アクセス時にも復元されます。"
+      },
+      {
+        "q": "確認内容は外部へ送信されますか？",
+        "a": "送信されません。チェック状態は端末内だけに保存します。"
+      }
+    ]
   },
   {
-    "id":"mic-level-checker","name":"マイク音量チェッカー","description":"マイク入力をリアルタイムで確認し、配信前の音量不足や音割れの目安を表示します。","category":"development","path":"/vtuber/mic-level-checker","enabled":true,"isNew":true,"popular":true,"icon":"MicVocal","badge":"新着","featured":true,"keywords":["マイクテスト","音量チェック","OBS音声"],"relatedTools":["pre-stream-checklist","stream-settings-calculator","obs-countdown"],"uses":["配信前のマイクテスト","入力音量の調整","音割れの簡易確認"],"faq":[{"q":"音声は録音・送信されますか？","a":"録音も送信もされません。音量の計測はブラウザ内で行います。"},{"q":"数値はOBSと完全に一致しますか？","a":"端末やブラウザで差があるため目安です。最後はOBSの音声ミキサーでも確認してください。"}]
+    "id": "mic-level-checker",
+    "name": "マイク音量チェッカー",
+    "description": "マイク入力をリアルタイムで確認し、配信前の音量不足や音割れの目安を表示します。",
+    "category": "development",
+    "path": "/vtuber/mic-level-checker",
+    "enabled": true,
+    "isNew": true,
+    "popular": true,
+    "icon": "MicVocal",
+    "badge": "新着",
+    "featured": true,
+    "keywords": [
+      "マイクテスト",
+      "音量チェック",
+      "OBS音声"
+    ],
+    "relatedTools": [
+      "pre-stream-checklist",
+      "stream-settings-calculator",
+      "obs-countdown"
+    ],
+    "uses": [
+      "配信前のマイクテスト",
+      "入力音量の調整",
+      "音割れの簡易確認"
+    ],
+    "faq": [
+      {
+        "q": "音声は録音・送信されますか？",
+        "a": "録音も送信もされません。音量の計測はブラウザ内で行います。"
+      },
+      {
+        "q": "数値はOBSと完全に一致しますか？",
+        "a": "端末やブラウザで差があるため目安です。最後はOBSの音声ミキサーでも確認してください。"
+      }
+    ]
   },
   {
-    "id":"stream-settings-calculator","name":"配信設定計算ツール","description":"解像度、FPS、上り回線速度から、配信に使う映像ビットレートの目安を計算します。","category":"development","path":"/vtuber/stream-settings-calculator","enabled":true,"isNew":true,"icon":"Gauge","badge":"新着","keywords":["配信ビットレート","OBS設定","回線速度"],"relatedTools":["mic-level-checker","pre-stream-checklist","obs-countdown"],"uses":["OBS映像ビットレートの検討","解像度とFPSの選択","回線速度に合う配信設定の確認"],"faq":[{"q":"表示された数値をそのまま使えますか？","a":"目安として利用し、配信サービスの上限と実際の回線安定性も確認してください。"},{"q":"なぜ回線速度の70%で計算しますか？","a":"通信の揺れや音声データなどに余裕を残すためです。"}]
+    "id": "stream-settings-calculator",
+    "name": "配信設定計算ツール",
+    "description": "解像度、FPS、上り回線速度から、配信に使う映像ビットレートの目安を計算します。",
+    "category": "development",
+    "path": "/vtuber/stream-settings-calculator",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Gauge",
+    "badge": "新着",
+    "keywords": [
+      "配信ビットレート",
+      "OBS設定",
+      "回線速度"
+    ],
+    "relatedTools": [
+      "mic-level-checker",
+      "pre-stream-checklist",
+      "obs-countdown"
+    ],
+    "uses": [
+      "OBS映像ビットレートの検討",
+      "解像度とFPSの選択",
+      "回線速度に合う配信設定の確認"
+    ],
+    "faq": [
+      {
+        "q": "表示された数値をそのまま使えますか？",
+        "a": "目安として利用し、配信サービスの上限と実際の回線安定性も確認してください。"
+      },
+      {
+        "q": "なぜ回線速度の70%で計算しますか？",
+        "a": "通信の揺れや音声データなどに余裕を残すためです。"
+      }
+    ]
   },
   {
-    "id":"thumbnail-text-editor","name":"サムネイル文字入れツール","description":"背景画像へ文字を自由に配置し、書体、サイズ、縁取り、影、色を調整して1280×720のPNGで保存できます。","category":"image","path":"/vtuber/thumbnail-text-editor","enabled":true,"isNew":true,"popular":true,"icon":"Type","badge":"新着","featured":true,"keywords":["サムネ文字入れ","YouTubeサムネイル","配信素材"],"relatedTools":["youtube-thumbnail-resizer","stream-title-generator","stream-schedule-maker"],"uses":["配信サムネイルの文字入れ","文字位置と装飾の調整","1280×720画像の書き出し"],"faq":[{"q":"画像はアップロードされますか？","a":"アップロードされません。編集と保存はブラウザ内で完結します。"},{"q":"文字は自由に移動できますか？","a":"はい。プレビュー上をドラッグするか、上下位置のスライダーで調整できます。"}]
+    "id": "thumbnail-text-editor",
+    "name": "サムネイル文字入れツール",
+    "description": "背景画像へ文字を自由に配置し、書体、サイズ、縁取り、影、色を調整して1280×720のPNGで保存できます。",
+    "category": "image",
+    "path": "/vtuber/thumbnail-text-editor",
+    "enabled": true,
+    "isNew": true,
+    "popular": true,
+    "icon": "Type",
+    "badge": "新着",
+    "featured": true,
+    "keywords": [
+      "サムネ文字入れ",
+      "YouTubeサムネイル",
+      "配信素材"
+    ],
+    "relatedTools": [
+      "youtube-thumbnail-resizer",
+      "stream-title-generator",
+      "stream-schedule-maker"
+    ],
+    "uses": [
+      "配信サムネイルの文字入れ",
+      "文字位置と装飾の調整",
+      "1280×720画像の書き出し"
+    ],
+    "faq": [
+      {
+        "q": "画像はアップロードされますか？",
+        "a": "アップロードされません。編集と保存はブラウザ内で完結します。"
+      },
+      {
+        "q": "文字は自由に移動できますか？",
+        "a": "はい。プレビュー上をドラッグするか、上下位置のスライダーで調整できます。"
+      }
+    ]
   },
   {
-    "id":"pinned-comment-generator","name":"固定コメント・配信ルール生成","description":"挨拶、参加方法、配信ルール、案内URLをまとめた固定コメントを作成できます。","category":"text","path":"/vtuber/pinned-comment-generator","enabled":true,"isNew":true,"icon":"MessageSquareText","badge":"新着","keywords":["固定コメント","配信ルール","参加型配信"],"relatedTools":["stream-announcement-generator","stream-description-generator","hashtag-formatter"],"uses":["YouTube固定コメントの作成","参加型配信のルール案内","視聴者へのURL共有"],"faq":[{"q":"YouTubeへ自動投稿されますか？","a":"自動投稿はしません。生成した文章をコピーして配信ページへ貼り付けてください。"},{"q":"文章は自由に編集できますか？","a":"はい。入力欄を変更すると結果へすぐ反映されます。"}]
+    "id": "pinned-comment-generator",
+    "name": "固定コメント・配信ルール生成",
+    "description": "挨拶、参加方法、配信ルール、案内URLをまとめた固定コメントを作成できます。",
+    "category": "text",
+    "path": "/vtuber/pinned-comment-generator",
+    "enabled": true,
+    "isNew": true,
+    "icon": "MessageSquareText",
+    "badge": "新着",
+    "keywords": [
+      "固定コメント",
+      "配信ルール",
+      "参加型配信"
+    ],
+    "relatedTools": [
+      "stream-announcement-generator",
+      "stream-description-generator",
+      "hashtag-formatter"
+    ],
+    "uses": [
+      "YouTube固定コメントの作成",
+      "参加型配信のルール案内",
+      "視聴者へのURL共有"
+    ],
+    "faq": [
+      {
+        "q": "YouTubeへ自動投稿されますか？",
+        "a": "自動投稿はしません。生成した文章をコピーして配信ページへ貼り付けてください。"
+      },
+      {
+        "q": "文章は自由に編集できますか？",
+        "a": "はい。入力欄を変更すると結果へすぐ反映されます。"
+      }
+    ]
+  },
+  {
+    "id": "viewer-queue",
+    "name": "参加型の順番管理",
+    "description": "参加型配信の順番待ちを管理します。今の回と待ちの人が分かり、ボタンで次の回へ進めます。",
+    "category": "random",
+    "path": "/vtuber/viewer-queue",
+    "enabled": true,
+    "isNew": true,
+    "icon": "ListOrdered",
+    "badge": "新着",
+    "uses": [
+      "参加型ゲーム配信の順番管理",
+      "視聴者対戦の待ち列",
+      "通話枠の順番"
+    ],
+    "faq": [
+      {
+        "q": "名前は保存されますか？",
+        "a": "このブラウザのlocalStorageに保存され、外部へは送信されません。"
+      }
+    ],
+    "relatedTools": [
+      "team-splitter",
+      "comment-lottery",
+      "stream-announcement-generator"
+    ]
+  },
+  {
+    "id": "team-splitter",
+    "name": "チーム分けメーカー",
+    "description": "参加者をランダムに指定のチーム数へ分けます。人数の差は1人以内です。",
+    "category": "random",
+    "path": "/vtuber/team-splitter",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Users",
+    "badge": "新着",
+    "uses": [
+      "参加型対戦のチーム分け",
+      "コラボ企画の組分け",
+      "大会の振り分け"
+    ],
+    "faq": [
+      {
+        "q": "同じ結果になりますか？",
+        "a": "毎回ランダムに分けます。結果は保存されないため、必要ならコピーしてください。"
+      }
+    ],
+    "relatedTools": [
+      "viewer-queue",
+      "comment-lottery",
+      "stream-announcement-generator"
+    ]
+  },
+  {
+    "id": "activity-days",
+    "name": "活動日数・周年カウンター",
+    "description": "デビュー日から今日で何日目か、次の100日区切りと周年までの日数を表示します。",
+    "category": "vtuber",
+    "path": "/vtuber/activity-days",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Cake",
+    "badge": "新着",
+    "uses": [
+      "活動日数の告知",
+      "周年記念の準備",
+      "記念配信の日程決め"
+    ],
+    "faq": [
+      {
+        "q": "入力した日付は送信されますか？",
+        "a": "送信されません。次回のためにこのブラウザに保存します。"
+      }
+    ],
+    "relatedTools": [
+      "timezone-converter",
+      "comment-lottery",
+      "stream-announcement-generator"
+    ]
+  },
+  {
+    "id": "timezone-converter",
+    "name": "海外視聴者向け時差変換",
+    "description": "日本時間の配信開始時刻を、韓国・欧米など8地域の現地時刻へまとめて変換します。",
+    "category": "vtuber",
+    "path": "/vtuber/timezone-converter",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Globe",
+    "badge": "新着",
+    "uses": [
+      "海外向けの配信告知",
+      "海外VTuberとのコラボ調整",
+      "英語圏向けの予定共有"
+    ],
+    "faq": [
+      {
+        "q": "サマータイムは反映されますか？",
+        "a": "ブラウザの時間帯データをもとに、指定した日付のサマータイムを反映します。"
+      }
+    ],
+    "relatedTools": [
+      "activity-days",
+      "comment-lottery",
+      "stream-announcement-generator"
+    ]
+  },
+  {
+    "id": "bingo-card",
+    "name": "配信ビンゴカードメーカー",
+    "description": "配信中に起こりそうなことを並べたビンゴカードを作り、PNG画像で保存します。",
+    "category": "image",
+    "path": "/vtuber/bingo-card",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Grid3x3",
+    "badge": "新着",
+    "uses": [
+      "視聴者参加の配信企画",
+      "記念配信のゲーム",
+      "告知画像"
+    ],
+    "faq": [
+      {
+        "q": "言葉は自分で変えられますか？",
+        "a": "はい。1行に1つずつ自由に入力できます。"
+      }
+    ],
+    "relatedTools": [
+      "transparent-trimmer",
+      "comment-lottery",
+      "stream-announcement-generator"
+    ]
+  },
+  {
+    "id": "transparent-trimmer",
+    "name": "立ち絵の余白トリミング",
+    "description": "透過PNG・WebPのまわりの透明な余白を自動で切り取り、OBSで扱いやすくします。",
+    "category": "image",
+    "path": "/vtuber/transparent-trimmer",
+    "enabled": true,
+    "isNew": true,
+    "icon": "Crop",
+    "badge": "新着",
+    "uses": [
+      "立ち絵の余白削除",
+      "OBS素材の整理",
+      "配置のずれの解消"
+    ],
+    "faq": [
+      {
+        "q": "画像はアップロードされますか？",
+        "a": "されません。すべてブラウザの中で処理します。"
+      }
+    ],
+    "relatedTools": [
+      "bingo-card",
+      "comment-lottery",
+      "stream-announcement-generator"
+    ]
   }
 ]
-

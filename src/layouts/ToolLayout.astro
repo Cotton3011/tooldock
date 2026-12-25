@@ -96,7 +96,7 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
     <nav class="breadcrumb" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><a href={categoryPaths[tool.category]}>{categories[tool.category]}</a><span>/</span><span>{tool.name}</span></nav>
     <header class="tool-heading">
       <span class="tool-row-icon"><ToolIcon name={tool.icon} size={26} /></span>
-      <div class="heading-text"><h1>{pageHeading}</h1><p>{tool.description}{privacyNote}</p></div>
+      <div class="heading-text"><h1>{pageHeading}</h1><p>{tool.description}{privacyNote}</p><button type="button" class="favorite-button" data-tool={tool.id} aria-pressed="false" hidden><b aria-hidden="true">★</b><span>お気に入りに追加</span></button></div>
       <ToolPreview id={tool.id} />
     </header>
     <nav class="page-jump" aria-label="このページの内容"><a href="#tool">ツールを使う</a><a href="#how">使い方</a><a href="#uses">用途</a><a href="#tips">使いどころ</a><a href="#faq">よくある質問</a></nav>

@@ -1,0 +1,46 @@
+---
+// お気に入り・最近使ったツールと、キーボード操作。保存先はこのブラウザだけ
+---
+
+<script>
+  const read = (key: string): string[] => { try { const value = JSON.parse(localStorage.getItem(key) ?? '[]'); return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : []; } catch { return []; } };
+  const write = (key: string, value: string[]) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* 保存できない設定では何もしない */ } };
+  const favoriteKey = 'vtooldock-favorites';
+  const recentKey = 'vtooldock-recent';
+
+  // ツールページ: 開いた記録を残し、お気に入りを切り替える
+  const button = document.querySelector<HTMLButtonElement>('.favorite-button');
+  if (button) {
+    const id = button.dataset.tool!;
+    write(recentKey, [id, ...read(recentKey).filter((item) => item !== id)].slice(0, 6));
+    const render = () => { const on = read(favoriteKey).includes(id); button.setAttribute('aria-pressed', String(on)); button.querySelector('span')!.textContent = on ? 'お気に入りに登録済み' : 'お気に入りに追加'; };
+    button.addEventListener('click', () => { const list = read(favoriteKey); write(favoriteKey, list.includes(id) ? list.filter((item) => item !== id) : [...list, id]); render(); });
+    button.hidden = false;
+    render();
+  }
+
+  // トップ: 一覧にある行を複製して並べる
+  const personal = document.querySelector<HTMLElement>('.personal');
+  if (personal) {
+    const row = (id: string) => document.querySelector<HTMLElement>(`.home-main .tool-row[data-tool-id="${CSS.escape(id)}"]`);
+    const fill = (name: string, ids: string[]) => {
+      const box = personal.querySelector<HTMLElement>(`[data-list="${name}"]`)!;
+      const items = ids.flatMap((id) => { const source = row(id); if (!source) return []; const item = document.createElement('li'); item.append(source.cloneNode(true)); return [item]; });
+      box.querySelector('ul')!.replaceChildren(...items);
+      box.hidden = items.length === 0;
+      return items.length;
+    };
+    const favorites = read(favoriteKey);
+    const total = fill('favorite', favorites) + fill('recent', read(recentKey).filter((id) => !favorites.includes(id)).slice(0, 3));
+    personal.hidden = total === 0;
+  }
+
+  // 「/」キーで検索欄へ
+  addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement;
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || target.closest('input, textarea, select, [contenteditable]')) return;
+    event.preventDefault();
+    const search = document.querySelector<HTMLInputElement>('#tool-search');
+    if (search) search.focus(); else location.href = '/#tool-search';
+  });
+</script>

@@ -9,6 +9,7 @@ const lines: Record<string, string[]> = {
   'hashtag-formatter': ['#配信タグ', '#VTuber', '#新人Vtuber'],
   'youtube-chapter-formatter': ['0:00 オープニング', '1:25 本編開始', '42:10 お知らせ'],
   'pinned-comment-generator': ['来てくれてありがとう！', '参加希望はコメントで', 'ネタバレは控えてね'],
+  'viewer-queue': ['1. あかり（今の回）', '2. しろ（今の回）', '3. あお（待ち）'],
 };
 const code: Record<string, string[]> = {
   'json-formatter': ['{', '  "scene": "待機",', '  "duration": 300', '}'],
@@ -22,6 +23,8 @@ const results: Record<string, [string, string]> = {
   'stream-time-calculator': ['終了予定', '翌 02:00'],
   'stream-settings-calculator': ['映像ビットレート', '6,000 kbps'],
   'character-counter': ['文字数', '138'],
+  'activity-days': ['今日で活動', '365日目'],
+  'timezone-converter': ['アメリカ西部', '（土）4:00'],
 };
 ---
 
@@ -34,6 +37,9 @@ const results: Record<string, [string, string]> = {
   {id === 'obs-countdown' && <span class="pv-timer"><b>04:59</b><small>まもなく開始します</small></span>}
   {id === 'stream-schedule-maker' && <span class="pv-week">{['月', '火', '水', '木', '金', '土', '日'].map((day, index) => <i class={[1, 3, 5, 6].includes(index) ? 'on' : ''}><b>{day}</b></i>)}</span>}
   {id === 'roulette' && <span class="pv-wheel"><i></i></span>}
+  {id === 'team-splitter' && <span class="pv-roles">{[['チーム1', 'あかり・しろ'], ['チーム2', 'あお・みどり']].map(([name, members]) => <i><span>{name}</span><b>{members}</b></i>)}</span>}
+  {id === 'bingo-card' && <span class="pv-bingo">{Array.from({ length: 9 }, (_, index) => <i class={[0, 4, 8].includes(index) ? 'on' : ''}></i>)}</span>}
+  {id === 'transparent-trimmer' && <span class="pv-trim"><i></i></span>}
   {id === 'name-checker' && <span class="pv-name"><span>玄海シャチク</span><b>登録されています</b></span>}
   {id === 'image-resizer' && <span class="pv-resize"><i class="big">1920×1080</i><b>→</b><i class="small">640×360</i></span>}
   {id === 'youtube-thumbnail-resizer' && <span class="pv-crop"><i>1280×720</i></span>}

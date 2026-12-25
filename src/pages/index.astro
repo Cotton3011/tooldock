@@ -27,7 +27,7 @@ const flow = [
       <h1>VTuber・配信者の<span>無料ツール</span></h1>
       <p>登録なしで使えます。多くのツールは、入力内容を外に送らずブラウザの中だけで処理します。</p>
       <div class="home-search" hidden>
-        <label class="search-field" for="tool-search">ツール名や、やりたいことで探す<input id="tool-search" type="search" placeholder="例：サムネイル、タイトル、抽選" autocomplete="off" /></label>
+        <label class="search-field" for="tool-search">ツール名や、やりたいことで探す<input id="tool-search" type="search" placeholder="例：サムネイル、タイトル、抽選（「/」キーでここへ）" autocomplete="off" /></label>
       </div>
       </div>
       <div class="head-flow">
@@ -50,6 +50,10 @@ const flow = [
       </aside>
 
       <div class="home-main">
+        <section class="personal" aria-label="あなたのツール" hidden>
+          <div data-list="favorite"><h2 class="band-title">お気に入り</h2><ul class="tool-rows"></ul></div>
+          <div data-list="recent"><h2 class="band-title">最近使ったツール</h2><ul class="tool-rows"></ul></div>
+        </section>
         <p class="home-empty" role="status" hidden>該当するツールがありません。</p>
         {groups.map((group, index) => <section class={`tool-group cat-${group.id}`} id={group.id}>
           <div class="group-head"><h2><i>{index + 1}</i>{group.name}</h2><a href={group.href}>{group.name}のページ</a></div>
@@ -86,6 +90,8 @@ const flow = [
     empty.hidden = total > 0;
     document.querySelector<HTMLElement>('#guides')!.hidden = words.length > 0;
     featured.hidden = words.length > 0;
+    const personal = document.querySelector<HTMLElement>('.personal')!;
+    personal.classList.toggle('searching', words.length > 0);
   });
   // JavaScriptが使えないときは検索欄を出さない（一覧はそのまま使える）
   box.hidden = false;

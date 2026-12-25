@@ -27,4 +27,10 @@ export const toolContent: Record<string, ToolContent> = {
   'stream-settings-calculator': { audience: 'OBS映像ビットレートの目安を探す人', example: '1920×1080、60fps、上り20Mbpsを入力して目安を確認する。', caution: '上り速度の70%を上限の目安に使います。回線の揺れ、配信サービスの上限、エンコーダーの負荷は測定しません。', guideSlugs: ['blurry-stream-image', 'obs-before-stream'] },
   'thumbnail-text-editor': { audience: '配信サムネイルへ見やすい文字を入れたい人', example: '画像を選び「初見プレイ」を大きく、「20:00 START」を補助に置き、縮小して読めるか見る。', caution: '背景画像をブラウザ内で処理して1280×720のPNGを保存します。長い文字や細い縁取りは小画面で読めない場合があります。', guideSlugs: ['youtube-thumbnail'] },
   'pinned-comment-generator': { audience: '参加型配信で参加方法とルールを案内したい人', example: '挨拶、参加希望の書き方、ネタバレ禁止、案内URLを入力して固定コメントをコピーする。', caution: 'YouTubeへ自動投稿しません。短めの文体ではルール欄を出力しないので、必要なら標準かやわらかい文体を選んでください。', guideSlugs: ['browser-tools-workflow', 'stream-lottery'] },
+  'viewer-queue': {"audience":"視聴者参加型の配信をする人","example":"参加希望者の名前を貼り付け、1回3人で「次の回へ」を押して回していく。","caution":"コメントは自動で取り込みません。名前は自分で入力してください。","guideSlugs":["stream-lottery"]},
+  'team-splitter': {"audience":"チーム戦の参加型配信やコラボをする人","example":"8人の名前を入力し、2チームに分けて結果を画面に映す。","caution":"腕前や希望の役割は考慮しません。","guideSlugs":["stream-lottery"]},
+  'activity-days': {"audience":"記念日の告知や準備をしたいVTuber・配信者","example":"デビュー日を入力し、次の節目の日付を確認して記念配信を予定する。","caution":"開始日を1日目として数えます。2月29日開始の周年は、うるう年でない年は3月1日になります。","guideSlugs":["weekly-stream-schedule"]},
+  'timezone-converter': {"audience":"海外の視聴者や共演者がいる配信者","example":"土曜20:00の配信を入力し、アメリカ西部が何日の何時かを確認して告知に添える。","caution":"地域内で時間帯が複数ある国は、代表的な都市の時刻です。","guideSlugs":["weekly-stream-schedule"]},
+  'bingo-card': {"audience":"視聴者と一緒に楽しむ企画を用意したい人","example":"「噛む」「水を飲む」などを並べた5×5のカードを保存し、配信前に投稿する。","caution":"ビンゴの判定は自動では行いません。","guideSlugs":["browser-tools-workflow"]},
+  'transparent-trimmer': {"audience":"立ち絵や素材の透明な余白を整えたい人","example":"大きな余白がある立ち絵を読み込み、余白20pxを残して保存する。","caution":"背景の切り抜きはしません。すでに透過されている画像が対象です。非常に大きい画像は処理に時間がかかります。","guideSlugs":["browser-tools-workflow"]},
 };
