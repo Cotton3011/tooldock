@@ -37,7 +37,6 @@ CONFIDENCE: HIGH
 REASON: この題材を選んだ理由を1文
 TITLE: 20〜45字のタイトル。根拠のない煽りを使わない
 SUMMARY: 100〜130字の要約
-CATEGORY: 話題 / 賛否両論 / 騒動 / 活動休止・卒業 / 発表 / その他 のどれか1つ
 TAGS: VTuber名, 事務所名, 出来事（カンマ区切りで3〜8個）
 THUMBNAIL_SOURCE: サムネイルにする画像があるページのURL（公式ページ優先）。なければ NONE
 <IMAGE>
