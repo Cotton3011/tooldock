@@ -69,3 +69,12 @@ body.news .vcards .vcard .vcard-media{flex:0 0 42%;align-self:center;aspect-rati
 }
 /* 右の欄の小さい写真も同じ扱い */
 body.news .sidebar-ranking img{object-fit:contain!important;background:#f4f4f4}
+
+/* 広い画面: 横の2枚は写真を上にして、大きいカードと同じ高さに伸ばす（下に空白を残さない） */
+@media(min-width:761px){
+body.news .news-focus-section .portal-focus-grid{align-items:stretch}
+body.news .news-focus-section .portal-focus-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+body.news .news-focus-section .portal-focus-side .vcard.vcard-side{flex:1 1 0;flex-direction:column;margin:0}
+body.news .news-focus-section .portal-focus-side .vcard.vcard-side .vcard-media{flex:1 1 auto;align-self:stretch;aspect-ratio:auto;min-height:120px;margin:8px 8px 0}
+body.news .news-focus-section .portal-focus-side .vcard.vcard-side .vcard-body{flex:0 0 auto;gap:6px}
+}
