@@ -1,4 +1,4 @@
 ---
-import Base from '../layouts/Base.astro'; import ArticleList from '../components/ArticleList.astro'; import { published } from '../lib/news'; const { results } = await published(Astro.locals);
+import Base from '../layouts/Base.astro'; import ArticleList from '../components/ArticleList.astro'; import PageHead from '../components/PageHead.astro'; import { published } from '../lib/news'; const { results } = await published(Astro.locals);
 ---
-<Base title="記事一覧 | VTuberニュース"><section class="portal-section latest-section"><div class="section-head"><h1>記事一覧</h1></div><ArticleList articles={results} /></section></Base>
+<Base title="記事一覧 | VTuberニュース"><section class="portal-section latest-section"><PageHead kicker="ARCHIVE" title="記事一覧" note={`全${results.length}件の記事を新しい順に表示しています。`} /><ArticleList articles={results} /></section></Base>

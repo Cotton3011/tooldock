@@ -1,0 +1,11 @@
+---
+// 一覧・固定ページの見出し
+const { kicker, title, note } = Astro.props as { kicker: string; title: string; note?: string };
+---
+
+<div class="page-head">
+  <p class="page-kicker">{kicker}</p>
+  <h1>{title}</h1>
+  {note && <p class="page-note">{note}</p>}
+  <slot />
+</div>

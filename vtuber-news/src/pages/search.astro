@@ -2,6 +2,8 @@
 import Base from '../layouts/Base.astro';
 import ArticleList from '../components/ArticleList.astro';
 import { published } from '../lib/news';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
 
 const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
 const like = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
@@ -9,7 +11,9 @@ const results = query ? (await published(Astro.locals, "AND (a.title LIKE ? ESCA
 Astro.response.headers.set('X-Robots-Tag', 'noindex, follow');
 ---
 <Base title="検索 | VTuberニュース">
-  <section class="portal-section"><div class="section-head"><h1>{query ? `「${query}」の検索結果` : '記事を検索'}</h1></div>
-    {query ? <ArticleList articles={results} /> : <p class="news-empty">キーワードを入力してください。</p>}
+  <section class="portal-section"><PageHead kicker="SEARCH" title={query ? `「${query}」の検索結果` : '記事を検索'} note={query ? `${results.length}件の記事が見つかりました。` : 'VTuber名や出来事のキーワードで探せます。'}>
+      <form class="page-search" action="/search" method="get"><label class="sr-only" for="page-search-query">キーワード</label><input id="page-search-query" type="search" name="q" maxlength="100" value={query} placeholder="キーワードを入力" required /><button type="submit"><Icon name="search" />検索</button></form>
+    </PageHead>
+    {query && (results.length ? <ArticleList articles={results} /> : <p class="page-empty">該当する記事はありません。言葉を変えて検索するか、<a href="/archive">記事一覧</a>をご覧ください。</p>)}
   </section>
 </Base>

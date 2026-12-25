@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleList from '../components/ArticleList.astro';
+import PageHead from '../components/PageHead.astro';
+import { published } from '../lib/news';
+const latest = (await published(Astro.locals)).results.slice(0, 4);
+Astro.response.status = 404;
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+---
+<Base title="ページが見つかりません | VTuberニュース">
+  <section class="portal-section latest-section">
+    <PageHead kicker="404" title="ページが見つかりません" note="削除されたか、URLが間違っている可能性があります。">
+      <p class="page-actions"><a href="/">トップへ</a><a href="/archive">記事一覧へ</a></p>
+    </PageHead>
+    {latest.length > 0 && <ArticleList articles={latest} />}
+  </section>
+</Base>
