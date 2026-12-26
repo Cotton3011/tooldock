@@ -2,6 +2,10 @@ import { defineMiddleware } from 'astro:middleware';
 import { identity, json, validOrigin } from './lib/writer-auth';
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // 本番のドメインに暗号化なしで来たら https へ送る（ローカル開発は対象外）
+  if (context.url.protocol === 'http:' && context.url.hostname === 'news.vtooldock.com' && !context.request.headers.get('host')?.includes(':')) {
+    return new Response(null, { status: 308, headers: { Location: `https://news.vtooldock.com${context.url.pathname}${context.url.search}`, 'X-Robots-Tag': 'noindex' } });
+  }
   const path = context.url.pathname;
   if (path.startsWith('/writer') || path.startsWith('/api/writer')) {
     if (!['GET','HEAD'].includes(context.request.method) && !validOrigin(context.request)) return json({ error: '許可されていないリクエストです。' }, 403);
