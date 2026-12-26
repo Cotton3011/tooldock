@@ -3,7 +3,7 @@ export const categorySlugs: Record<string, string> = {
   '話題': 'topic', '賛否両論': 'debate', '騒動': 'incident', '活動休止・卒業': 'hiatus-graduation', '発表': 'announcement', 'その他': 'other',
 };
 
-export type ParsedArticle = { title: string; summary: string; categorySlug: string; tags: string[]; html: string; sources: string[]; updateSlug: string | null; thumbnailSource: string | null; pollQuestion: string | null; adminNote: string | null };
+export type ParsedArticle = { title: string; summary: string; categorySlug: string; tags: string[]; html: string; sources: string[]; updateSlug: string | null; thumbnailSource: string | null; pollQuestion: string | null; adminNote: string | null; thumbnailOnly: boolean };
 
 const xPost = /^https:\/\/(?:www\.)?(?:x|twitter)\.com\/[A-Za-z0-9_]+\/status\/\d+(?:\?[^\s]*)?$/;
 const httpsUrl = /^https:\/\/[^\s<>"']+$/;
@@ -60,13 +60,17 @@ export function parseArticle(document: string): ParsedArticle {
   const category = field('CATEGORY');
   if (!title || title.length > 80) throw new Error('TITLEがないか、80文字を超えています。');
   if (!summary || summary.length > 300) throw new Error('SUMMARYがないか、300文字を超えています。');
-  if (!body.trim()) throw new Error('本文がありません。');
 
   const urlPattern = /https:\/\/[^\s<>"'）)」\]]+/g;
   const sources = [...new Set(sourcePart.join('\n').match(urlPattern) ?? [])];
   // 出典欄にURLがないときは、本文の最初のURLを情報元にする
   if (!sources.length) sources.push(...(body.replace(/!\[[^\]]*\]\([^)]*\)/g, '').match(urlPattern) ?? []).slice(0, 1));
-  if (!sources.length) throw new Error('出典URLがありません。');
+  // サムネイルだけを差し替える UPDATE。本文は書き換えないので、本文と出典は要らない
+  const thumbnail = field('THUMBNAIL_SOURCE');
+  const thumbnailOnly = field('ARTICLE_ACTION').toUpperCase() === 'UPDATE' && httpsUrl.test(thumbnail) && !/^##\s/m.test(body)
+    && (!sources.length || /^(?:NONE)?$/i.test(body.trim()) || /本文の?変更(?:は)?なし|差し替えのみ/.test(body));
+  if (!thumbnailOnly && !body.trim()) throw new Error('本文がありません。');
+  if (!thumbnailOnly && !sources.length) throw new Error('出典URLがありません。');
 
   let updateSlug: string | null = null;
   if (field('ARTICLE_ACTION').toUpperCase() === 'UPDATE') {
@@ -75,12 +79,11 @@ export function parseArticle(document: string): ParsedArticle {
     updateSlug = target.match(/^(?:https:\/\/news\.vtooldock\.com\/articles\/)?([A-Za-z0-9_%-]+)\/?$/)?.[1] ?? null;
     if (!updateSlug) throw new Error('UPDATEには、TARGET_ARTICLE_ID に記事のURL・スラッグ・番号のどれかが必要です。');
   }
-  const thumbnail = field('THUMBNAIL_SOURCE');
   // 任意の欄。NONE や空欄は「なし」
   const optional = (name: string, max: number) => { const value = field(name); return value && value.toUpperCase() !== 'NONE' ? value.slice(0, max) : null; };
 
   const tags = [...new Set(field('TAGS').split(/[,、]/).map(tag => tag.trim()).filter(tag => tag && tag.length <= 40))].slice(0, 10);
-  return { title, summary, categorySlug: categorySlugs[category] ?? 'other', tags, html: toHtml(body), sources, updateSlug, thumbnailSource: httpsUrl.test(thumbnail) ? thumbnail : null, pollQuestion: optional('POLL_QUESTION', 200), adminNote: optional('ADMIN_NOTE', 500) };
+  return { title, summary, categorySlug: categorySlugs[category] ?? 'other', tags, html: toHtml(body), sources, updateSlug, thumbnailSource: httpsUrl.test(thumbnail) ? thumbnail : null, pollQuestion: optional('POLL_QUESTION', 200), adminNote: optional('ADMIN_NOTE', 500), thumbnailOnly };
 }
 
 // 同じ話題の二重投稿を避けるための、タイトルの2文字組の一致率（0〜1）。

@@ -181,6 +181,21 @@ export async function importDrafts(env: Env, limit = 5) {
           result.ignored++;
           continue;
         }
+        if (article.thumbnailOnly) {
+          const image = await saveThumbnail(env.NEWS_IMAGES, article.thumbnailSource);
+          if (!image) {
+            await record(env.NEWS_DB, file.id, 'failed', 'サムネイルを取得できませんでした。', file.modifiedTime).run();
+            result.failed++;
+            continue;
+          }
+          await env.NEWS_DB.batch([
+            env.NEWS_DB.prepare('UPDATE articles SET thumbnail_key=?,updated_at=? WHERE id=?').bind(image, new Date().toISOString(), target!.id),
+            record(env.NEWS_DB, file.id, 'imported', 'サムネイルを差し替えました。', file.modifiedTime),
+            env.NEWS_DB.prepare('UPDATE drive_imports SET article_id=? WHERE drive_file_id=?').bind(target!.id, file.id),
+          ]);
+          result.imported++;
+          continue;
+        }
         await saveImages(env.NEWS_IMAGES, article, images);
         const thumbnail = await saveThumbnail(env.NEWS_IMAGES, article.thumbnailSource);
         await updateArticle(env.NEWS_DB, file.id, file.modifiedTime, article, target!.id, target!.slug, thumbnail);

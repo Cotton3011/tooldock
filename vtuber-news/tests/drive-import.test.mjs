@@ -151,3 +151,11 @@ for(const [file,key] of [['s',target.slug],['n',String(target.id)]]){
   assert.equal(sqlite.prepare('SELECT title FROM articles WHERE id=?').get(target.id).title,'更新先の指定を確かめる原稿'+file);
 }
 console.log('update target: ok');
+
+// サムネイルだけの UPDATE は、本文と出典がなくても通り、本文の書き換えにはしない
+const thumbOnly=parseArticle('<VTNEWS_ARTICLE>\nARTICLE_ACTION: UPDATE\nTARGET_ARTICLE_ID: vt-abc\nTITLE: t\nSUMMARY: s\nTHUMBNAIL_SOURCE: https://example.com/p\nBODY_MARKDOWN:\nサムネイル差し替えのみ。本文の変更なし。\n</VTNEWS_ARTICLE>');
+assert.equal(thumbOnly.thumbnailOnly,true);
+assert.equal(thumbOnly.updateSlug,'vt-abc');
+assert.equal(parsed.thumbnailOnly,false);
+assert.throws(()=>parseArticle('<VTNEWS_ARTICLE>\nTITLE: t\nSUMMARY: s\nTHUMBNAIL_SOURCE: https://example.com/p\nBODY_MARKDOWN:\n本文の変更なし\n</VTNEWS_ARTICLE>'),/出典/);
+console.log('thumbnail-only ok');
